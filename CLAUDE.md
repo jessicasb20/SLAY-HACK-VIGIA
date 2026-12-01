@@ -59,4 +59,5 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 - Hecho: `.env` de Jessica completo (`EE_PROJECT=vigia-chosica`); `verificar_entorno.py` dice "Todo listo".
 - Hecho (día 1): el mapa carga con las 6 capas y los 44 sectores; el bot arranca y conecta con Telegram.
 - Hecho: Earth Engine responde en la PC de Jessica (`scripts/probar_earthengine.py`: 858 m en Chosica).
-- Falta: dar acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud para que Earth Engine le funcione en su PC.
+- Hecho: Jessica le dio acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud.
+- Falta: que Eduardo corra `scripts/probar_earthengine.py` en su PC para confirmar que Earth Engine le funciona.
