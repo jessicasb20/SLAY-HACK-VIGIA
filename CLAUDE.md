@@ -11,8 +11,8 @@ Proyecto para el hackathon SLAY HACKS (entrega: 7 dic 2026, 17:00 Lima). Asisten
    - Python fijado en 3.12 (`.python-version`). No lo cambies.
    - No subas `.venv/`. No cambies `.gitignore` para incluir `.env` o `.venv`.
 3. **Terminal:** Windows PowerShell. Da comandos para PowerShell, no para bash.
-4. **Datos:** no corras `scripts/descargar_osm.py` ni los scripts de Earth Engine salvo que te lo pida: sus resultados ya están en `data/` y deben ser iguales en ambas PCs.
-5. **Git:** no hagas `git push`, `git reset --hard` ni `git push --force` sin preguntarme. Antes de un commit, muestra `git status` y confirma que no aparecen `.env` ni `.venv`.
+4. **Correr cosas:** puedes correr sin preguntar todo lo que el proyecto necesite: scripts, servidor, bot, pruebas y Earth Engine. Los archivos de `data/` deben ser iguales en ambas PCs: si vuelves a generar alguno (`descargar_osm.py`, `crear_sectores.py`, Earth Engine), avisa qué cambió y súbelo para que el otro lo baje con `git pull`.
+5. **Git:** puedes hacer commit y `git push` normal sin preguntar. Antes de cada commit, muestra `git status` y confirma que no aparecen `.env` ni `.venv`. `git reset --hard` y `git push --force` siguen prohibidos sin preguntarme.
 
 ## Estructura
 
@@ -58,4 +58,5 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 - Hecho: `TELEGRAM_BOT_TOKEN` en el `.env` de Jessica; Telegram lo acepta (bot de prueba `@vigia_chosica_bot`).
 - Hecho: `.env` de Jessica completo (`EE_PROJECT=vigia-chosica`); `verificar_entorno.py` dice "Todo listo".
 - Hecho (día 1): el mapa carga con las 6 capas y los 44 sectores; el bot arranca y conecta con Telegram.
-- Falta: probar Earth Engine (`scripts/probar_earthengine.py`) y dar acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud.
+- Hecho: Earth Engine responde en la PC de Jessica (`scripts/probar_earthengine.py`: 858 m en Chosica).
+- Falta: dar acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud para que Earth Engine le funcione en su PC.
