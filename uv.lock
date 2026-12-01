@@ -819,9 +819,11 @@ dependencies = [
     { name = "earthengine-api" },
     { name = "fastapi" },
     { name = "google-genai" },
+    { name = "httpx2" },
     { name = "python-dotenv" },
     { name = "python-telegram-bot" },
     { name = "shapely" },
+    { name = "truststore" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -830,9 +832,11 @@ requires-dist = [
     { name = "earthengine-api", specifier = ">=1.0" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "google-genai", specifier = ">=1.0" },
+    { name = "httpx2", specifier = ">=2.17.0" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "python-telegram-bot", specifier = ">=21.0" },
     { name = "shapely", specifier = ">=2.0" },
+    { name = "truststore", specifier = ">=0.10.5" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
 

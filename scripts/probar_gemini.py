@@ -4,7 +4,7 @@ import os
 import time
 from pathlib import Path
 
-import httpx
+import httpx2  # la librería de red que usa google-genai; sus errores de conexión salen de aquí
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
@@ -39,7 +39,7 @@ for modelo in modelos:
             if e.code not in (429, 500, 503, 504):
                 raise  # error inesperado: mostrarlo completo
             print(f"⏳ {modelo}: saturado o lento ({e.code}, {time.time() - inicio:.0f} s)")
-        except httpx.TransportError as e:  # tiempo agotado o sin internet
+        except httpx2.TransportError as e:  # tiempo agotado o sin internet
             print(f"⏳ {modelo}: sin respuesta ({type(e).__name__})")
         time.sleep(2)
 
@@ -48,5 +48,5 @@ try:
     for m in cliente.models.list():
         if "generateContent" in (m.supported_actions or []) and "flash" in m.name:
             print("  ", m.name.removeprefix("models/"))
-except (errors.APIError, httpx.TransportError) as e:
+except (errors.APIError, httpx2.TransportError) as e:
     print(f"   (no se pudo listar: {type(e).__name__})")

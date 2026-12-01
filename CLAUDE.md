@@ -22,6 +22,7 @@ web/index.html     Mapa con MapLibre GL JS 4.7.1 (sin frameworks ni compilación
 bot/bot.py         Bot de Telegram, python-telegram-bot en modo polling
 scripts/           Descarga de OSM, sectores, pruebas de Gemini/Earth Engine, verificar_entorno.py
 data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores) y data/senamhi/aviso_hoy.json
+data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inventario y zonas_criticas (puntos)
 .claude/settings.json   Permisos de Claude Code: bloquea leer/editar .env, pip install y git push --force
 ```
 
@@ -29,7 +30,7 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 
 - Todo en Python. Código simple que los dos puedan leer; comentarios y mensajes al usuario en español.
 - README, textos de Devpost y la UI pública del video: en inglés (el jurado es internacional).
-- Gemini (librería `google-genai`): siempre con timeout (`types.HttpOptions(timeout=20_000)`), reintentos y modelos de respaldo ante 429/500/503/504: `GEMINI_MODEL` → `gemini-3.6-flash` → `gemini-3.5-flash-lite`. Atrapa `errors.APIError` y `httpx.TransportError`, no `Exception`. El SDK manda ese timeout al servidor como plazo: si el modelo tarda más de 20 s responde 504 (no es que el modelo no exista), así que 504 se trata igual que 503. Con 404 (modelo no disponible para la clave) se pasa al siguiente sin reintentar. Ejemplo de referencia: `scripts/probar_gemini.py`.
+- Gemini (librería `google-genai`): siempre con timeout (`types.HttpOptions(timeout=20_000)`), reintentos y modelos de respaldo ante 429/500/503/504: `GEMINI_MODEL` → `gemini-3.6-flash` → `gemini-3.5-flash-lite`. Atrapa `errors.APIError` y `httpx2.TransportError`, no `Exception` (ojo: `google-genai` usa `httpx2`, no `httpx`; con `httpx.TransportError` los cortes de red no se atrapan). El SDK manda ese timeout al servidor como plazo: si el modelo tarda más de 20 s responde 504 (no es que el modelo no exista), así que 504 se trata igual que 503. Con 404 (modelo no disponible para la clave) se pasa al siguiente sin reintentar. Ejemplo de referencia: `scripts/probar_gemini.py`.
 - No enviar nombres ni teléfonos de usuarios a Gemini (nivel gratuito).
 - Cada respuesta del asistente cita fuente y hora del dato y aclara que no reemplaza alertas oficiales.
 - Earth Engine calcula una vez y guarda GeoJSON en `data/`; la web y el bot solo leen esos archivos.
@@ -40,7 +41,8 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
   - `SERV_PERU_ALERTA/1` (zonas críticas, puntos): 77.
   - Son zonas mapeadas, no eventos con fecha: sirven para susceptibilidad, no para saber qué pasó en marzo de 2017 o 2023.
   - `SERV_PERU_ALERTA/5` (activación de quebradas) solo guarda el último aviso, no el archivo de marzo 2023.
-  - Ese servidor no envía el certificado intermedio: con `httpx` hay que usar `verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)` (nunca `verify=False`).
+  - Ese servidor no envía el certificado intermedio: con `httpx2` hay que usar `verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)` (nunca `verify=False`).
+  - Ya están descargadas en `data/ingemmet/` con `scripts/descargar_ingemmet.py`: `procesos.geojson` (355 polígonos), `inventario.geojson` (432 puntos) y `zonas_criticas.geojson` (77 puntos). Los huaicos son los de `tipo` = "Flujo de detritos".
 
 ## Plan
 
@@ -67,4 +69,6 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 - Hecho (día 1): el mapa carga con las 6 capas y los 44 sectores; el bot arranca y conecta con Telegram.
 - Hecho: Earth Engine responde en la PC de Jessica (`scripts/probar_earthengine.py`: 858 m en Chosica).
 - Hecho: Jessica le dio acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud.
+- Hecho: ejemplos de huaicos del INGEMMET descargados en `data/ingemmet/` (268 polígonos de flujo de detritos).
+- Falta (mié 2): script de Earth Engine con las variables y la tabla de entrenamiento; faltan también los ejemplos de "no huaico" y los avisos de SENAMHI de marzo 2023 para el modo Repetición.
 - Falta: que Eduardo corra `scripts/probar_earthengine.py` en su PC para confirmar que Earth Engine le funciona.

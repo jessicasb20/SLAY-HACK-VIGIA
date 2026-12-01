@@ -29,6 +29,7 @@ Data (already committed in `data/`; only regenerate on purpose):
 ```powershell
 uv run python scripts/descargar_osm.py
 uv run python scripts/crear_sectores.py
+uv run python scripts/descargar_ingemmet.py   # mapped debris-flow zones -> data/ingemmet/
 ```
 
 ## Structure
@@ -45,4 +46,5 @@ data/       GeoJSON layers and SENAMHI notices (committed)
 
 - © OpenStreetMap contributors (ODbL), via Overpass API
 - SENAMHI — short-term notices for possible ravine activation
+- INGEMMET (GEOCATMIN) — geological hazard inventory, mapped debris-flow zones and critical zones
 - Google Earth Engine datasets (SRTM, Sentinel-1/2, JRC, GHSL, CHIRPS, GFS) — coming next
