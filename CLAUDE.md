@@ -52,7 +52,8 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 - Hecho: entorno con `uv`; `scripts/probar_gemini.py` responde con `gemini-3.6-flash` (la clave funciona).
 - Hecho: repo git propio dentro de `vigia/` (rama `main`) con el primer commit.
 - Hecho: repo en GitHub, `https://github.com/jessicasb20/SLAY-HACK-VIGIA` (`origin`), con el primer push.
-- Falta: invitar a Eduardo como colaborador y que clone, corra `uv sync` y reciba el `.env` por canal privado.
+- Hecho: Eduardo invitado como colaborador y con el `.env` de Jessica (enviado por WhatsApp).
+- Falta: que Eduardo acepte la invitación, clone, corra `uv sync` y `scripts/verificar_entorno.py`, y ponga en su `.env` el token de su propio bot de prueba.
 - Hecho: `data/` ya tiene los 6 GeoJSON (limite, barrios, colegios, salud, refugios, sectores), incluidos en el primer commit.
 - Hecho: `TELEGRAM_BOT_TOKEN` en el `.env` de Jessica; Telegram lo acepta (bot de prueba `@vigia_chosica_bot`).
 - Falta en `.env`: `EE_PROJECT`.
