@@ -10,7 +10,7 @@ Requires [uv](https://docs.astral.sh/uv/). It installs the exact Python and pack
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"   # once per machine
-git clone https://github.com/<user>/vigia.git
+git clone https://github.com/jessicasb20/SLAY-HACK-VIGIA.git vigia
 cd vigia
 uv sync                       # creates .venv from uv.lock
 copy .env.example .env        # fill in your keys (never commit .env)
