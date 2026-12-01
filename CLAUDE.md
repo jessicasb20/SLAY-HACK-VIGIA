@@ -34,6 +34,13 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 - Cada respuesta del asistente cita fuente y hora del dato y aclara que no reemplaza alertas oficiales.
 - Earth Engine calcula una vez y guarda GeoJSON en `data/`; la web y el bot solo leen esos archivos.
 - Ojo: `FAO/GAUL/2015/level2` en Perú es nivel provincia; para recortar el distrito usa `data/limite.geojson`.
+- Ejemplos de huaicos (INGEMMET, revisado 1 dic): servidor `https://geocatmin.ingemmet.gob.pe/arcgis/rest/services`, consulta `/<servicio>/MapServer/<n>/query` con `f=geojson`. Dentro del distrito hay:
+  - `SERV_PELIGROS_GEOLOGICOS/7` (polígonos fotointerpretados, jun 2022): 268 de flujo de detritos (28 km², 11,5 % del distrito), 6 de inundación fluvial. Es la mejor fuente para entrenar.
+  - `SERV_PELIGROS_GEOLOGICOS/0` (inventario, puntos): 377, de ellos 270 flujos de detritos.
+  - `SERV_PERU_ALERTA/1` (zonas críticas, puntos): 77.
+  - Son zonas mapeadas, no eventos con fecha: sirven para susceptibilidad, no para saber qué pasó en marzo de 2017 o 2023.
+  - `SERV_PERU_ALERTA/5` (activación de quebradas) solo guarda el último aviso, no el archivo de marzo 2023.
+  - Ese servidor no envía el certificado intermedio: con `httpx` hay que usar `verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)` (nunca `verify=False`).
 
 ## Plan
 
