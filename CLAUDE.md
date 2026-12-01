@@ -56,4 +56,6 @@ data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores
 - Falta: que Eduardo acepte la invitación, clone, corra `uv sync` y `scripts/verificar_entorno.py`, y ponga en su `.env` el token de su propio bot de prueba.
 - Hecho: `data/` ya tiene los 6 GeoJSON (limite, barrios, colegios, salud, refugios, sectores), incluidos en el primer commit.
 - Hecho: `TELEGRAM_BOT_TOKEN` en el `.env` de Jessica; Telegram lo acepta (bot de prueba `@vigia_chosica_bot`).
-- Falta en `.env`: `EE_PROJECT`.
+- Hecho: `.env` de Jessica completo (`EE_PROJECT=vigia-chosica`); `verificar_entorno.py` dice "Todo listo".
+- Hecho (día 1): el mapa carga con las 6 capas y los 44 sectores; el bot arranca y conecta con Telegram.
+- Falta: probar Earth Engine (`scripts/probar_earthengine.py`) y dar acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud.
