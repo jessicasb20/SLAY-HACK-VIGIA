@@ -1,0 +1,12 @@
+{
+  "vigente": false,
+  "fecha_consulta": "2026-12-01",
+  "nivel": null,
+  "cubre_lurigancho": false,
+  "inicio": null,
+  "fin": null,
+  "fuente": "SENAMHI - Aviso de corto plazo ante posible activación de quebradas",
+  "url": "https://www.senamhi.gob.pe/mapas/mapa-quebradas/index.php",
+  "archivo": null,
+  "nota": "Consultado el 1 dic 2026, 00:30. El aviso vigente incluye Yauyos (Alis, Laraos, Tomas) en Lima, pero no Lurigancho ni Huarochirí."
+}

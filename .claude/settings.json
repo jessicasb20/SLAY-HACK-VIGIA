@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Bash(git push --force:*)",
+      "Bash(pip install:*)",
+      "PowerShell(git push --force:*)",
+      "PowerShell(pip install:*)"
+    ]
+  }
+}

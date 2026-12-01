@@ -1,0 +1,57 @@
+# VIGÍA — instrucciones para Claude Code
+
+Proyecto para el hackathon SLAY HACKS (entrega: 7 dic 2026, 17:00 Lima). Asistente de IA que dice si una zona de Lurigancho-Chosica (Lima, Perú) está en riesgo de huaico o inundación en las próximas 48 h y qué hacer. Equipo: Jessica y Eduardo, cada uno en su PC con Windows.
+
+## Reglas que no se rompen
+
+1. **Secretos.** Nunca leas, muestres, edites ni subas `.env`. Las variables que existen están en `.env.example` (`GEMINI_API_KEY`, `GEMINI_MODEL`, `TELEGRAM_BOT_TOKEN`, `EE_PROJECT`). El código las lee con `python-dotenv`. Si hace falta una variable nueva, agrégala a `.env.example` con un valor de ejemplo y avísame para que yo la llene en mi `.env`. No pongas claves en el código, en logs ni en mensajes de commit. No cifres ni muevas `.env`. Jessica y Eduardo se pasan el archivo `.env` entre ellos por un canal privado (WhatsApp, Drive privado), nunca por git.
+2. **Entorno idéntico en las dos PCs.** Usa solo `uv`:
+   - Correr: `uv run python ...` / `uv run uvicorn app.main:app --reload`
+   - Agregar librería: `uv add nombre` (nunca `pip install`, nunca editar `uv.lock` a mano).
+   - Python fijado en 3.12 (`.python-version`). No lo cambies.
+   - No subas `.venv/`. No cambies `.gitignore` para incluir `.env` o `.venv`.
+3. **Terminal:** Windows PowerShell. Da comandos para PowerShell, no para bash.
+4. **Datos:** no corras `scripts/descargar_osm.py` ni los scripts de Earth Engine salvo que te lo pida: sus resultados ya están en `data/` y deben ser iguales en ambas PCs.
+5. **Git:** no hagas `git push`, `git reset --hard` ni `git push --force` sin preguntarme. Antes de un commit, muestra `git status` y confirma que no aparecen `.env` ni `.venv`.
+
+## Estructura
+
+```
+app/main.py        FastAPI: sirve web/index.html y /api/capas, /api/sectores, /api/aviso
+web/index.html     Mapa con MapLibre GL JS 4.7.1 (sin frameworks ni compilación)
+bot/bot.py         Bot de Telegram, python-telegram-bot en modo polling
+scripts/           Descarga de OSM, sectores, pruebas de Gemini/Earth Engine, verificar_entorno.py
+data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores) y data/senamhi/aviso_hoy.json
+.claude/settings.json   Permisos de Claude Code: bloquea leer/editar .env, pip install y git push --force
+```
+
+## Convenciones
+
+- Todo en Python. Código simple que los dos puedan leer; comentarios y mensajes al usuario en español.
+- README, textos de Devpost y la UI pública del video: en inglés (el jurado es internacional).
+- Gemini (librería `google-genai`): siempre con timeout (`types.HttpOptions(timeout=20_000)`), reintentos y modelos de respaldo ante 429/500/503/504: `GEMINI_MODEL` → `gemini-3.6-flash` → `gemini-3.5-flash-lite`. Atrapa `errors.APIError` y `httpx.TransportError`, no `Exception`. El SDK manda ese timeout al servidor como plazo: si el modelo tarda más de 20 s responde 504 (no es que el modelo no exista), así que 504 se trata igual que 503. Con 404 (modelo no disponible para la clave) se pasa al siguiente sin reintentar. Ejemplo de referencia: `scripts/probar_gemini.py`.
+- No enviar nombres ni teléfonos de usuarios a Gemini (nivel gratuito).
+- Cada respuesta del asistente cita fuente y hora del dato y aclara que no reemplaza alertas oficiales.
+- Earth Engine calcula una vez y guarda GeoJSON en `data/`; la web y el bot solo leen esos archivos.
+- Ojo: `FAO/GAUL/2015/level2` en Perú es nivel provincia; para recortar el distrito usa `data/limite.geojson`.
+
+## Plan
+
+| Día | Objetivo |
+|---|---|
+| Lun 30 nov | Preparar todo: repo, cuentas, datos OSM, mapa con sectores, bot responde "hola" |
+| Mié 2 | Capas en el mapa + script de Earth Engine con variables y ejemplos de huaicos |
+| Jue 3 | Random Forest en Earth Engine, riesgo por sector, endpoints del backend |
+| Vie 4 | Asistente: Gemini con llamadas a funciones y chat en la web |
+| Sáb 5 | Bot completo, fotos con Gemini visión, modo Repetición marzo 2023, página "Cómo funciona la IA". Congelado 20:00 |
+| Dom 6 | Video y textos |
+| Lun 7 | Enviar en Devpost antes de las 12:00 |
+
+## Estado (actualizado mar 1 dic)
+
+- Hecho: entorno con `uv`; `scripts/probar_gemini.py` responde con `gemini-3.6-flash` (la clave funciona).
+- Hecho: repo git propio dentro de `vigia/` (rama `main`) con el primer commit.
+- Falta: crear el repo en GitHub, conectarlo (`git remote add origin ...`) y hacer el primer push; luego invitar a Eduardo como colaborador.
+- Hecho: `data/` ya tiene los 6 GeoJSON (limite, barrios, colegios, salud, refugios, sectores), incluidos en el primer commit.
+- Hecho: `TELEGRAM_BOT_TOKEN` en el `.env` de Jessica; Telegram lo acepta (bot de prueba `@vigia_chosica_bot`).
+- Falta en `.env`: `EE_PROJECT`.

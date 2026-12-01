@@ -1,0 +1,18 @@
+[project]
+name = "vigia"
+version = "0.1.0"
+description = "VIGÍA: AI assistant for debris-flow and flood risk in Lurigancho-Chosica, Peru"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-dotenv>=1.0",
+    "python-telegram-bot>=21.0",
+    "google-genai>=1.0",
+    "earthengine-api>=1.0",
+    "shapely>=2.0",
+]
+
+[tool.uv]
+package = false

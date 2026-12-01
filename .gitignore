@@ -1,0 +1,17 @@
+# Secretos: cada PC tiene su propio .env (se copia de .env.example)
+.env
+.env.*
+!.env.example
+
+# Entorno virtual: uv lo reconstruye idéntico desde uv.lock
+.venv/
+
+# Generados por Python
+__pycache__/
+*.pyc
+
+# Base de datos local de pruebas (suscriptores y reportes de cada PC)
+*.db
+
+# Descargas crudas pesadas (lo procesado sí se sube en data/)
+data/raw/

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIGÍA · Lurigancho-Chosica</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root { --borde:#e2e5ea; --texto:#1d2430; --suave:#5d6675; --acento:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--texto);
+         display:grid; grid-template-columns:340px 1fr; height:100vh; }
+  aside { border-right:1px solid var(--borde); display:flex; flex-direction:column; min-height:0; }
+  header { padding:16px 18px 12px; border-bottom:1px solid var(--borde); }
+  h1 { margin:0; font-size:22px; letter-spacing:.5px; }
+  h1 span { color:var(--acento); }
+  .sub { margin:4px 0 0; font-size:13px; color:var(--suave); }
+  #aviso { margin:10px 0 0; padding:8px 10px; border-radius:8px; font-size:13px; background:#f3f4f6; }
+  #aviso.on { background:#fff1e6; color:#9a3412; }
+  #buscar { margin:10px 18px; padding:8px 10px; border:1px solid var(--borde); border-radius:8px; font:inherit; }
+  #lista { list-style:none; margin:0; padding:0 8px 12px; overflow-y:auto; flex:1; }
+  #lista li { padding:9px 10px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
+  #lista li:hover, #lista li.sel { background:#f3f4f6; }
+  .nom { font-size:14px; font-weight:600; }
+  .det { font-size:12px; color:var(--suave); white-space:nowrap; }
+  #mapa { height:100vh; }
+  .leyenda { position:absolute; right:12px; bottom:28px; background:#fff; padding:8px 10px; border-radius:8px;
+             font-size:12px; box-shadow:0 1px 4px rgba(0,0,0,.15); line-height:1.7; }
+  .pt { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>VIG<span>Í</span>A</h1>
+    <p class="sub">Riesgo de huaico e inundación · Lurigancho-Chosica</p>
+    <div id="aviso">Consultando aviso del SENAMHI…</div>
+  </header>
+  <input id="buscar" placeholder="Buscar sector…" autocomplete="off">
+  <ul id="lista"></ul>
+</aside>
+<div id="mapa"></div>
+<div class="leyenda">
+  <div><span class="pt" style="background:#2563eb"></span>Colegio</div>
+  <div><span class="pt" style="background:#059669"></span>Salud</div>
+  <div><span class="pt" style="background:#7c3aed"></span>Refugio / punto de reunión</div>
+</div>
+
+<script>
+const mapa = new maplibregl.Map({
+  container: "mapa",
+  center: [-76.69, -11.94],
+  zoom: 11.3,
+  style: {
+    version: 8,
+    sources: { osm: { type: "raster", tileSize: 256,
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      attribution: "© colaboradores de OpenStreetMap" } },
+    layers: [{ id: "osm", type: "raster", source: "osm" }]
+  }
+});
+mapa.addControl(new maplibregl.NavigationControl(), "top-right");
+
+const COLOR_RIESGO = ["case",
+  ["==", ["get", "riesgo"], null], "#94a3b8",
+  ["interpolate", ["linear"], ["get", "riesgo"], 0, "#22c55e", 0.5, "#f59e0b", 1, "#dc2626"]];
+
+async function capa(nombre) { return (await fetch(`/api/capas/${nombre}`)).json(); }
+
+mapa.on("load", async () => {
+  const [limite, sectores, colegios, salud, refugios] =
+    await Promise.all(["limite", "sectores", "colegios", "salud", "refugios"].map(capa));
+
+  mapa.addSource("sectores", { type: "geojson", data: sectores, promoteId: "id" });
+  mapa.addLayer({ id: "sectores-fill", type: "fill", source: "sectores",
+    paint: { "fill-color": COLOR_RIESGO,
+             "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.55, 0.28] } });
+  mapa.addLayer({ id: "sectores-line", type: "line", source: "sectores",
+    paint: { "line-color": "#475569", "line-width": 0.8 } });
+  mapa.addLayer({ id: "sectores-label", type: "symbol", source: "sectores", minzoom: 12.5,
+    layout: { "text-field": ["get", "nombre"], "text-size": 11 },
+    paint: { "text-color": "#1e293b", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
+
+  mapa.addSource("limite", { type: "geojson", data: limite });
+  mapa.addLayer({ id: "limite", type: "line", source: "limite",
+    paint: { "line-color": "#c2410c", "line-width": 2.5 } });
+
+  for (const [id, data, color] of [["colegios", colegios, "#2563eb"], ["salud", salud, "#059669"],
+                                   ["refugios", refugios, "#7c3aed"]]) {
+    mapa.addSource(id, { type: "geojson", data });
+    mapa.addLayer({ id, type: "circle", source: id,
+      paint: { "circle-radius": 4.5, "circle-color": color, "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 } });
+    mapa.on("click", id, e => popup(e, f => `<b>${f.properties.nombre || "(sin nombre)"}</b><br>${id}`));
+    mapa.on("mouseenter", id, () => mapa.getCanvas().style.cursor = "pointer");
+    mapa.on("mouseleave", id, () => mapa.getCanvas().style.cursor = "");
+  }
+
+  mapa.on("click", "sectores-fill", e => {
+    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios"] }).length) return;
+    seleccionar(e.features[0].properties.id, false);
+    popup(e, f => `<b>${f.properties.nombre}</b><br>${f.properties.colegios} colegios · ${f.properties.salud} salud`);
+  });
+
+  // Encuadrar el distrito
+  const b = new maplibregl.LngLatBounds();
+  limite.features.forEach(f => JSON.stringify(f.geometry.coordinates)
+    .match(/-?\d+\.\d+,-?\d+\.\d+/g).forEach(p => b.extend(p.split(",").map(Number))));
+  if (!b.isEmpty()) mapa.fitBounds(b, { padding: 30 });
+
+  pintarLista(sectores.features);
+});
+
+function popup(e, html) {
+  new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html(e.features[0])).addTo(mapa);
+}
+
+let seleccionado = null, todos = [];
+function seleccionar(id, volar = true) {
+  if (seleccionado) mapa.setFeatureState({ source: "sectores", id: seleccionado }, { sel: false });
+  seleccionado = id;
+  mapa.setFeatureState({ source: "sectores", id }, { sel: true });
+  document.querySelectorAll("#lista li").forEach(li => li.classList.toggle("sel", li.dataset.id === id));
+  if (volar) {
+    const f = todos.find(f => f.properties.id === id);
+    const b = new maplibregl.LngLatBounds();
+    JSON.stringify(f.geometry.coordinates).match(/-?\d+\.\d+,-?\d+\.\d+/g)
+      .forEach(p => b.extend(p.split(",").map(Number)));
+    mapa.fitBounds(b, { padding: 80, maxZoom: 15 });
+  }
+}
+
+function pintarLista(feats) {
+  todos = feats;
+  const ul = document.getElementById("lista");
+  const filtro = document.getElementById("buscar").value.toLowerCase();
+  ul.innerHTML = "";
+  feats.filter(f => (f.properties.nombre || "").toLowerCase().includes(filtro))
+       .sort((a, b) => (b.properties.riesgo ?? -1) - (a.properties.riesgo ?? -1)
+                       || a.properties.nombre.localeCompare(b.properties.nombre))
+       .forEach(f => {
+    const p = f.properties, li = document.createElement("li");
+    li.dataset.id = p.id;
+    const riesgo = p.riesgo == null ? "riesgo pendiente" : `riesgo ${Math.round(p.riesgo * 100)} %`;
+    li.innerHTML = `<span class="nom">${p.nombre}</span>
+      <span class="det">${riesgo} · ${p.colegios} col. · ${p.salud} salud</span>`;
+    li.onclick = () => seleccionar(p.id);
+    ul.appendChild(li);
+  });
+  if (!feats.length) ul.innerHTML = '<li class="det">Sin sectores. Corre los scripts de data/.</li>';
+}
+document.getElementById("buscar").oninput = () => pintarLista(todos);
+
+fetch("/api/aviso").then(r => r.json()).then(a => {
+  const el = document.getElementById("aviso");
+  if (a.vigente && a.cubre_lurigancho) {
+    el.className = "on";
+    el.textContent = `⚠ Aviso SENAMHI nivel ${a.nivel} vigente hasta ${a.fin}`;
+  } else {
+    el.textContent = `Sin aviso de quebradas para Lurigancho (consulta: ${a.fecha_consulta || "—"})`;
+  }
+});
+</script>
+</body>
+</html>

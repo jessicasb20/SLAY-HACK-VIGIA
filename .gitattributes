@@ -1,0 +1,6 @@
+# Mismos finales de línea en ambas PCs
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.zip binary
