@@ -46,6 +46,8 @@
   <div><span class="pt" style="background:#059669"></span>Salud</div>
   <div><span class="pt" style="background:#7c3aed"></span>Refugio / punto de reunión</div>
   <hr style="border:0;border-top:1px solid #e2e5ea;margin:6px 0">
+  <div><label><input type="checkbox" onchange="verCapa('modelo', this.checked)">
+    <span class="pt" style="background:linear-gradient(90deg,#22c55e,#f59e0b,#dc2626);border-radius:2px;width:18px"></span>Probabilidad del modelo</label></div>
   <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)">
     <span class="pt" style="background:#0891b2"></span>Espacios abiertos</label></div>
   <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)">
@@ -90,6 +92,16 @@ mapa.on("load", async () => {
   mapa.addLayer({ id: "sectores-label", type: "symbol", source: "sectores", minzoom: 12.5,
     layout: { "text-field": ["get", "nombre"], "text-size": 11 },
     paint: { "text-color": "#1e293b", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
+
+  // Mapa de probabilidad del modelo (PNG de Earth Engine), debajo de las líneas y los puntos
+  const modelo = await fetch("/api/modelo").then(r => r.ok ? r.json() : null).catch(() => null);
+  if (modelo?.png?.limites) {
+    const [o, s, e, n] = modelo.png.limites;
+    mapa.addSource("modelo", { type: "image", url: "/api/riesgo.png",
+      coordinates: [[o, n], [e, n], [e, s], [o, s]] });
+    mapa.addLayer({ id: "modelo", type: "raster", source: "modelo", layout: { visibility: "none" },
+      paint: { "raster-opacity": 0.7 } }, "sectores-line");
+  }
 
   mapa.addSource("limite", { type: "geojson", data: limite });
   mapa.addLayer({ id: "limite", type: "line", source: "limite",
@@ -136,7 +148,13 @@ mapa.on("load", async () => {
   mapa.on("click", "sectores-fill", e => {
     if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas"] }).length) return;
     seleccionar(e.features[0].properties.id, false);
-    popup(e, f => `<b>${f.properties.nombre}</b><br>${personas(f.properties)}${f.properties.colegios} colegios · ${f.properties.salud} salud`);
+    popup(e, f => {
+      // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
+      const fac = typeof f.properties.factores === "string" ? JSON.parse(f.properties.factores) : (f.properties.factores || []);
+      return `<b>${f.properties.nombre}</b><br>${textoRiesgo(f.properties)}<br>
+        ${fac.length ? `<ul style="margin:4px 0;padding-left:16px">${fac.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+        ${personas(f.properties)}${f.properties.colegios} colegios · ${f.properties.salud} salud`;
+    });
   });
 
   // Encuadrar el distrito
@@ -150,6 +168,9 @@ mapa.on("load", async () => {
 
 window.verCapa = (id, on) => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", on ? "visible" : "none");
 const personas = p => p.poblacion ? `${Number(p.poblacion).toLocaleString("es-PE")} pers. · ` : "";
+// El riesgo es un índice relativo (0-100), no una probabilidad: nunca mostrarlo como "%"
+const textoRiesgo = p => p.riesgo == null ? "riesgo pendiente"
+  : `riesgo ${p.nivel || ""} · índice ${Math.round(p.riesgo * 100)}/100`;
 
 function popup(e, html) {
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html(e.features[0])).addTo(mapa);
@@ -181,9 +202,8 @@ function pintarLista(feats) {
        .forEach(f => {
     const p = f.properties, li = document.createElement("li");
     li.dataset.id = p.id;
-    const riesgo = p.riesgo == null ? "riesgo pendiente" : `riesgo ${Math.round(p.riesgo * 100)} %`;
     li.innerHTML = `<span class="nom">${p.nombre}</span>
-      <span class="det">${riesgo} · ${personas(p)}${p.colegios} col. · ${p.salud} salud</span>`;
+      <span class="det">${textoRiesgo(p)} · ${personas(p)}${p.colegios} col. · ${p.salud} salud</span>`;
     li.onclick = () => seleccionar(p.id);
     ul.appendChild(li);
   });

@@ -51,22 +51,49 @@ def capa(nombre: str):
     return JSONResponse(leer_geojson(nombre))
 
 
+RIESGO_EXPLICACION = ("índice relativo de susceptibilidad del terreno (0-100), "
+                      "no es la probabilidad de que ocurra un huaico")
+
+
 @app.get("/api/sectores")
 def sectores():
-    """Lista lateral: nombre del sector y lo que hay dentro."""
+    """Lista lateral: nombre del sector, lo que hay dentro y su riesgo según el modelo."""
     fc = leer_geojson("sectores")
     filas = []
     for f in fc["features"]:
         p = f.get("properties", {})
+        r = p.get("riesgo")  # en el GeoJSON va de 0 a 1; aquí se da como índice de 0 a 100
         filas.append({
             "id": p.get("id"),
             "nombre": p.get("nombre"),
             "colegios": p.get("colegios", 0),
             "salud": p.get("salud", 0),
             "poblacion": p.get("poblacion"),
-            "riesgo": p.get("riesgo"),  # lo llenará el modelo el día 3
+            "riesgo": None if r is None else round(r * 100),
+            "nivel": p.get("nivel"),
+            "factores": p.get("factores", []),
+            "riesgo_sin_zona_construida": p.get("riesgo_sin_zona_construida", False),
+            "riesgo_explicacion": RIESGO_EXPLICACION,
         })
     return sorted(filas, key=lambda r: (r["nombre"] or ""))
+
+
+@app.get("/api/modelo")
+def modelo():
+    """Métricas, importancia de variables y limitaciones del modelo (página "Cómo funciona la IA")."""
+    ruta = DATA / "modelo_metricas.json"
+    if not ruta.exists():
+        raise HTTPException(404, "Modelo aún no entrenado: corre scripts/ee_modelo_riesgo.py")
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+@app.get("/api/riesgo.png")
+def riesgo_png():
+    """Mapa de probabilidad del modelo (sus límites están en /api/modelo → png.limites)."""
+    ruta = DATA / "riesgo.png"
+    if not ruta.exists():
+        raise HTTPException(404, "Falta data/riesgo.png")
+    return FileResponse(ruta, media_type="image/png")
 
 
 @app.get("/api/aviso")

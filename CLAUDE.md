@@ -72,3 +72,9 @@ data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inv
 - Hecho: ejemplos de huaicos del INGEMMET descargados en `data/ingemmet/` (268 polígonos de flujo de detritos).
 - Falta (mié 2): script de Earth Engine con las variables y la tabla de entrenamiento; faltan también los ejemplos de "no huaico" y los avisos de SENAMHI de marzo 2023 para el modo Repetición.
 - Falta: que Eduardo corra `scripts/probar_earthengine.py` en su PC para confirmar que Earth Engine le funciona.
+- En curso (día 3, modelo): `scripts/ee_modelo_riesgo.py` (Random Forest en Earth Engine, validación espacial por bloques de 2 km). Elegida la versión d (sin Sentinel y sin frac_construida): AUC espacial 0,940 ± 0,020. Cortes de nivel 0,3 / 0,6 (decidido). El riesgo es un índice relativo 0-100, nunca "%".
+- Ojo: los `data/sectores.geojson`, `data/riesgo.png` y `data/modelo_metricas.json` subidos son de una corrida ANTERIOR a las frases nuevas de los factores. Hay que volver a correr el script completo.
+- Pendiente de decidir antes de esa corrida:
+  1. Regla de inundación (propuesta, sin aplicar): un píxel es inundable si está a < 5 m sobre el cauce y a < 500 m de un cauce con > 100 km² de cuenca (Rímac, Huaycoloro). Riesgo del píxel = mayor(modelo, 0,8 si es inundable). Motivo: la versión d perdió los 120 positivos de inundación de Sentinel-1 y Huachipa/Cajamarquilla salían "bajo". Con la regla: AUC 0,940 → 0,921, inundaciones INGEMMET marcadas 71 % → 88 %, niveles 11/9/24 → 4/15/25. Agregaría `peligro_principal` y `pct_inundable` a cada sector.
+  2. Número "donde vive gente" (negativos difíciles): 0,870 ± 0,074 medido por grupos, igual que el 0,940 (el 0,889 guardado se calculó con todos los puntos juntos).
+- Siguiente: commit del modelo y luego las herramientas del backend (`app/herramientas.py`, `ee_espacios.py`, `ee_pronostico.py`, alerta con 4 niveles y umbral provisional de 10 mm en 48 h). "Rayos de Sol" no aparece en INGEMMET ni en OSM.

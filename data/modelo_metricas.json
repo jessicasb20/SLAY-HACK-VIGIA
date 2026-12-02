@@ -1,0 +1,539 @@
+{
+  "fecha": "2026-12-01T22:25",
+  "modelo": {
+    "algoritmo": "Random Forest (ee.Classifier.smileRandomForest en Google Earth Engine)",
+    "arboles": 200,
+    "min_puntos_por_hoja": 3,
+    "semilla": 42,
+    "pixel_m": 30,
+    "salida": "probabilidad de la clase 1 (fracción de árboles que votan 'huaico/inundación')"
+  },
+  "version_elegida": {
+    "clave": "d",
+    "nombre": "Sin Sentinel y sin frac_construida",
+    "variables": [
+      "elevacion",
+      "pendiente",
+      "log_area_drenaje",
+      "altura_sobre_cauce",
+      "dist_quebrada",
+      "dist_rio",
+      "agua_historica",
+      "lluvia_ene_mar"
+    ],
+    "entrena_con_sentinel": false,
+    "por_que": "Se eligió la versión d (sin sentinel y sin frac_construida): frente a la versión a (AUC espacial 0.929), el AUC no bajó (cambió +0.011) y quedó en 0.940, dentro del máximo de 0.03 que aceptamos. Preferimos el modelo más sencillo y menos expuesto a atajos: frac_construida puede enseñar al modelo dónde mapea el INGEMMET (donde vive gente) en vez de dónde hay peligro, y los puntos de Sentinel son automáticos y menos confiables."
+  },
+  "validacion_espacial": {
+    "bloque_km": 2,
+    "grupos": 5,
+    "se_mide_con": "positivos del INGEMMET y negativos al azar (no puntos de Sentinel)",
+    "por_grupo": [
+      {
+        "auc": 0.9587,
+        "exactitud": 0.8894,
+        "precision": 0.9435,
+        "exhaustividad": 0.7267,
+        "n": 461,
+        "n_positivos": 161,
+        "grupo": 0
+      },
+      {
+        "auc": 0.9663,
+        "exactitud": 0.9174,
+        "precision": 0.8908,
+        "exhaustividad": 0.8857,
+        "n": 472,
+        "n_positivos": 175,
+        "grupo": 1
+      },
+      {
+        "auc": 0.9161,
+        "exactitud": 0.859,
+        "precision": 0.8204,
+        "exhaustividad": 0.7919,
+        "n": 468,
+        "n_positivos": 173,
+        "grupo": 2
+      },
+      {
+        "auc": 0.9228,
+        "exactitud": 0.8706,
+        "precision": 0.8261,
+        "exhaustividad": 0.811,
+        "n": 456,
+        "n_positivos": 164,
+        "grupo": 3
+      },
+      {
+        "auc": 0.9362,
+        "exactitud": 0.8404,
+        "precision": 0.7706,
+        "exhaustividad": 0.7844,
+        "n": 470,
+        "n_positivos": 167,
+        "grupo": 4
+      }
+    ],
+    "promedio": {
+      "auc": 0.94,
+      "exactitud": 0.8754,
+      "precision": 0.8503,
+      "exhaustividad": 0.7999
+    },
+    "desviacion": {
+      "auc": 0.0196,
+      "exactitud": 0.0264,
+      "precision": 0.0603,
+      "exhaustividad": 0.0513
+    }
+  },
+  "validacion_al_azar": {
+    "nota": "Puntos repartidos al azar: puntos vecinos quedan en entrenamiento y prueba, por eso sale más alta. Solo sirve para mostrar la diferencia.",
+    "por_grupo": [
+      {
+        "auc": 0.9409,
+        "exactitud": 0.8723,
+        "precision": 0.8266,
+        "exhaustividad": 0.8266,
+        "n": 470,
+        "n_positivos": 173,
+        "grupo": 0
+      },
+      {
+        "auc": 0.963,
+        "exactitud": 0.8977,
+        "precision": 0.9189,
+        "exhaustividad": 0.7907,
+        "n": 469,
+        "n_positivos": 172,
+        "grupo": 1
+      },
+      {
+        "auc": 0.9594,
+        "exactitud": 0.9034,
+        "precision": 0.8868,
+        "exhaustividad": 0.8393,
+        "n": 466,
+        "n_positivos": 168,
+        "grupo": 2
+      },
+      {
+        "auc": 0.9536,
+        "exactitud": 0.9054,
+        "precision": 0.8968,
+        "exhaustividad": 0.8323,
+        "n": 465,
+        "n_positivos": 167,
+        "grupo": 3
+      },
+      {
+        "auc": 0.9498,
+        "exactitud": 0.9059,
+        "precision": 0.8726,
+        "exhaustividad": 0.8562,
+        "n": 457,
+        "n_positivos": 160,
+        "grupo": 4
+      }
+    ],
+    "promedio": {
+      "auc": 0.9533,
+      "exactitud": 0.8969,
+      "precision": 0.8803,
+      "exhaustividad": 0.829
+    },
+    "desviacion": {
+      "auc": 0.0077,
+      "exactitud": 0.0126,
+      "precision": 0.0308,
+      "exhaustividad": 0.0216
+    }
+  },
+  "comparacion_versiones": {
+    "a": {
+      "nombre": "Todas las variables y todos los puntos",
+      "variables": [
+        "elevacion",
+        "pendiente",
+        "log_area_drenaje",
+        "altura_sobre_cauce",
+        "dist_quebrada",
+        "dist_rio",
+        "frac_construida",
+        "agua_historica",
+        "lluvia_ene_mar"
+      ],
+      "entrena_con_sentinel": true,
+      "por_grupo": [
+        {
+          "auc": 0.944,
+          "exactitud": 0.8764,
+          "precision": 0.8059,
+          "exhaustividad": 0.8509,
+          "n": 461,
+          "n_positivos": 161,
+          "grupo": 0
+        },
+        {
+          "auc": 0.9479,
+          "exactitud": 0.8962,
+          "precision": 0.8351,
+          "exhaustividad": 0.8971,
+          "n": 472,
+          "n_positivos": 175,
+          "grupo": 1
+        },
+        {
+          "auc": 0.9162,
+          "exactitud": 0.8547,
+          "precision": 0.7933,
+          "exhaustividad": 0.8208,
+          "n": 468,
+          "n_positivos": 173,
+          "grupo": 2
+        },
+        {
+          "auc": 0.9086,
+          "exactitud": 0.8355,
+          "precision": 0.7432,
+          "exhaustividad": 0.8293,
+          "n": 456,
+          "n_positivos": 164,
+          "grupo": 3
+        },
+        {
+          "auc": 0.9304,
+          "exactitud": 0.8426,
+          "precision": 0.7541,
+          "exhaustividad": 0.8263,
+          "n": 470,
+          "n_positivos": 167,
+          "grupo": 4
+        }
+      ],
+      "promedio": {
+        "auc": 0.9294,
+        "exactitud": 0.8611,
+        "precision": 0.7863,
+        "exhaustividad": 0.8449
+      },
+      "desviacion": {
+        "auc": 0.0153,
+        "exactitud": 0.0224,
+        "precision": 0.0338,
+        "exhaustividad": 0.0281
+      }
+    },
+    "b": {
+      "nombre": "Sin los puntos de Sentinel-1 y Sentinel-2",
+      "variables": [
+        "elevacion",
+        "pendiente",
+        "log_area_drenaje",
+        "altura_sobre_cauce",
+        "dist_quebrada",
+        "dist_rio",
+        "frac_construida",
+        "agua_historica",
+        "lluvia_ene_mar"
+      ],
+      "entrena_con_sentinel": false,
+      "por_grupo": [
+        {
+          "auc": 0.9584,
+          "exactitud": 0.8937,
+          "precision": 0.9179,
+          "exhaustividad": 0.764,
+          "n": 461,
+          "n_positivos": 161,
+          "grupo": 0
+        },
+        {
+          "auc": 0.9673,
+          "exactitud": 0.9195,
+          "precision": 0.887,
+          "exhaustividad": 0.8971,
+          "n": 472,
+          "n_positivos": 175,
+          "grupo": 1
+        },
+        {
+          "auc": 0.9073,
+          "exactitud": 0.8376,
+          "precision": 0.7939,
+          "exhaustividad": 0.7572,
+          "n": 468,
+          "n_positivos": 173,
+          "grupo": 2
+        },
+        {
+          "auc": 0.9266,
+          "exactitud": 0.8728,
+          "precision": 0.8354,
+          "exhaustividad": 0.8049,
+          "n": 456,
+          "n_positivos": 164,
+          "grupo": 3
+        },
+        {
+          "auc": 0.9381,
+          "exactitud": 0.8532,
+          "precision": 0.7917,
+          "exhaustividad": 0.7964,
+          "n": 470,
+          "n_positivos": 167,
+          "grupo": 4
+        }
+      ],
+      "promedio": {
+        "auc": 0.9395,
+        "exactitud": 0.8754,
+        "precision": 0.8452,
+        "exhaustividad": 0.8039
+      },
+      "desviacion": {
+        "auc": 0.0216,
+        "exactitud": 0.029,
+        "precision": 0.0502,
+        "exhaustividad": 0.05
+      }
+    },
+    "c": {
+      "nombre": "Sin la variable frac_construida",
+      "variables": [
+        "elevacion",
+        "pendiente",
+        "log_area_drenaje",
+        "altura_sobre_cauce",
+        "dist_quebrada",
+        "dist_rio",
+        "agua_historica",
+        "lluvia_ene_mar"
+      ],
+      "entrena_con_sentinel": true,
+      "por_grupo": [
+        {
+          "auc": 0.9378,
+          "exactitud": 0.8633,
+          "precision": 0.7849,
+          "exhaustividad": 0.8385,
+          "n": 461,
+          "n_positivos": 161,
+          "grupo": 0
+        },
+        {
+          "auc": 0.9447,
+          "exactitud": 0.8814,
+          "precision": 0.8115,
+          "exhaustividad": 0.8857,
+          "n": 472,
+          "n_positivos": 175,
+          "grupo": 1
+        },
+        {
+          "auc": 0.9241,
+          "exactitud": 0.8697,
+          "precision": 0.8011,
+          "exhaustividad": 0.8613,
+          "n": 468,
+          "n_positivos": 173,
+          "grupo": 2
+        },
+        {
+          "auc": 0.9005,
+          "exactitud": 0.8268,
+          "precision": 0.7273,
+          "exhaustividad": 0.8293,
+          "n": 456,
+          "n_positivos": 164,
+          "grupo": 3
+        },
+        {
+          "auc": 0.9264,
+          "exactitud": 0.8255,
+          "precision": 0.7273,
+          "exhaustividad": 0.8144,
+          "n": 470,
+          "n_positivos": 167,
+          "grupo": 4
+        }
+      ],
+      "promedio": {
+        "auc": 0.9267,
+        "exactitud": 0.8533,
+        "precision": 0.7704,
+        "exhaustividad": 0.8458
+      },
+      "desviacion": {
+        "auc": 0.0151,
+        "exactitud": 0.0229,
+        "precision": 0.0362,
+        "exhaustividad": 0.0251
+      }
+    },
+    "d": {
+      "nombre": "Sin Sentinel y sin frac_construida",
+      "variables": [
+        "elevacion",
+        "pendiente",
+        "log_area_drenaje",
+        "altura_sobre_cauce",
+        "dist_quebrada",
+        "dist_rio",
+        "agua_historica",
+        "lluvia_ene_mar"
+      ],
+      "entrena_con_sentinel": false,
+      "por_grupo": [
+        {
+          "auc": 0.9587,
+          "exactitud": 0.8894,
+          "precision": 0.9435,
+          "exhaustividad": 0.7267,
+          "n": 461,
+          "n_positivos": 161,
+          "grupo": 0
+        },
+        {
+          "auc": 0.9663,
+          "exactitud": 0.9174,
+          "precision": 0.8908,
+          "exhaustividad": 0.8857,
+          "n": 472,
+          "n_positivos": 175,
+          "grupo": 1
+        },
+        {
+          "auc": 0.9161,
+          "exactitud": 0.859,
+          "precision": 0.8204,
+          "exhaustividad": 0.7919,
+          "n": 468,
+          "n_positivos": 173,
+          "grupo": 2
+        },
+        {
+          "auc": 0.9228,
+          "exactitud": 0.8706,
+          "precision": 0.8261,
+          "exhaustividad": 0.811,
+          "n": 456,
+          "n_positivos": 164,
+          "grupo": 3
+        },
+        {
+          "auc": 0.9362,
+          "exactitud": 0.8404,
+          "precision": 0.7706,
+          "exhaustividad": 0.7844,
+          "n": 470,
+          "n_positivos": 167,
+          "grupo": 4
+        }
+      ],
+      "promedio": {
+        "auc": 0.94,
+        "exactitud": 0.8754,
+        "precision": 0.8503,
+        "exhaustividad": 0.7999
+      },
+      "desviacion": {
+        "auc": 0.0196,
+        "exactitud": 0.0264,
+        "precision": 0.0603,
+        "exhaustividad": 0.0513
+      }
+    }
+  },
+  "prueba_negativos_dificiles": {
+    "auc": 0.8888,
+    "exactitud": 0.814,
+    "pct_dificiles_marcados_riesgo": 15.0,
+    "pct_negativos_normales_marcados_riesgo": 8.3,
+    "pct_positivos_marcados_riesgo": 80.1,
+    "n_positivos_ingemmet": 840,
+    "n_negativos_dificiles": 300,
+    "que_significa": "Probamos el modelo en 300 lugares donde vive gente y que el INGEMMET no marca como zona de huaico o inundación. El modelo marcó como riesgo (≥ 0,5) el 15 % de ellos (en los negativos del entrenamiento, el 8 %). Al separarlos de los huaicos registrados del INGEMMET logra un AUC de 0.89 (1 = perfecto, 0,5 = al azar). Ojo: que el INGEMMET no haya mapeado un lugar no garantiza que sea seguro, así que algunos de estos 'negativos' podrían tener peligro real."
+  },
+  "importancia_variables": {
+    "elevacion": 20.6,
+    "log_area_drenaje": 16.8,
+    "dist_rio": 15.3,
+    "pendiente": 14.5,
+    "altura_sobre_cauce": 14.3,
+    "dist_quebrada": 10.2,
+    "lluvia_ene_mar": 8.4,
+    "agua_historica": 0.0
+  },
+  "puntos": {
+    "total": 2629,
+    "por_clase": {
+      "0": 1487,
+      "1": 1142
+    },
+    "por_fuente": {
+      "INGEMMET inventario": 313,
+      "INGEMMET zonas": 527,
+      "Sentinel-2": 197,
+      "Sentinel-1": 105,
+      "aleatorio": 1487
+    },
+    "usados_en_modelo_final": 2327
+  },
+  "riesgo_sector": {
+    "como": "promedio de la probabilidad en los píxeles con más de 5 % de zona construida (donde vive gente); si el sector no tiene, promedio de todo el sector",
+    "riesgo_explicacion": "índice relativo de susceptibilidad del terreno (0-100), no es la probabilidad de que ocurra un huaico",
+    "promedio_distrito_zona_construida": 0.466
+  },
+  "png": {
+    "archivo": "riesgo.png",
+    "limites": [
+      -76.96976,
+      -12.023023,
+      -76.646678,
+      -11.87454
+    ],
+    "crs": "EPSG:3857",
+    "transparente_bajo": 0.3
+  },
+  "limites": [
+    "El modelo mide qué tan propenso es el terreno a huaicos e inundaciones (susceptibilidad). No predice cuándo ocurrirá uno: eso depende de la lluvia de cada día y de los avisos del SENAMHI.",
+    "El índice de riesgo es relativo: compara zonas del distrito entre sí. No es la probabilidad de que ocurra un huaico, porque en los ejemplos de entrenamiento casi la mitad son positivos, mucho más que en la realidad.",
+    "El radar (Sentinel-1) ve mal el agua en quebradas angostas y laderas empinadas; por eso sus ejemplos se limitaron a zonas planas junto al río.",
+    "Los ejemplos detectados por satélite (Sentinel-1 y Sentinel-2) son automáticos y pueden tener errores; los del INGEMMET (mapas de geólogos) son más confiables.",
+    "Los ejemplos negativos se eligieron a más de 300 m de cualquier positivo, así que el modelo no vio casos difíciles en el borde de las zonas de peligro: sus métricas son algo optimistas, incluso con validación espacial.",
+    "Los mapas del INGEMMET (2022) muestran dónde ya se estudió el peligro; una zona poco estudiada puede salir con riesgo bajo aunque no lo tenga.",
+    "Los datos tienen píxeles de 30 m o más: el modelo no ve muros, canales ni defensas ribereñas recientes.",
+    "La población (GHSL 2020) y la zona construida son estimaciones por satélite, no un censo.",
+    "VIGÍA no reemplaza las alertas oficiales del SENAMHI, INDECI ni de la municipalidad.",
+    "La lluvia (CHIRPS) pesa 8 % en el modelo, pero viene en cuadros de unos 5 km y solo tiene 21 valores distintos en el distrito: más que lluvia, puede estar marcando la ubicación (qué parte del distrito es).",
+    "La variable agua_historica (agua vista por satélite desde 1984) no aporta: pesa 0 % porque casi no varía en los lugares de ejemplo."
+  ],
+  "niveles": {
+    "sectores": 44,
+    "minimo": 0.082,
+    "cuartil_1": 0.342,
+    "mediana": 0.661,
+    "cuartil_3": 0.808,
+    "maximo": 0.873,
+    "cortes": [
+      0.3,
+      0.6
+    ],
+    "por_nivel": {
+      "bajo": 11,
+      "medio": 9,
+      "alto": 24
+    },
+    "cortes_terciles": [
+      0.448,
+      0.779
+    ],
+    "por_nivel_terciles": {
+      "bajo": 15,
+      "medio": 14,
+      "alto": 15
+    }
+  }
+}
