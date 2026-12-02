@@ -25,7 +25,7 @@
   .nom { font-size:14px; font-weight:600; }
   .det { font-size:12px; color:var(--suave); white-space:nowrap; }
   #mapa { height:100vh; }
-  .leyenda { position:absolute; right:12px; bottom:28px; background:#fff; padding:8px 10px; border-radius:8px;
+  .leyenda label { cursor:pointer; } .leyenda { position:absolute; right:12px; bottom:28px; background:#fff; padding:8px 10px; border-radius:8px;
              font-size:12px; box-shadow:0 1px 4px rgba(0,0,0,.15); line-height:1.7; }
   .pt { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
   @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} }
@@ -46,6 +46,15 @@
   <div><span class="pt" style="background:#2563eb"></span>Colegio</div>
   <div><span class="pt" style="background:#059669"></span>Salud</div>
   <div><span class="pt" style="background:#7c3aed"></span>Refugio / punto de reunión</div>
+  <hr style="border:0;border-top:1px solid #e2e5ea;margin:6px 0">
+  <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)">
+    <span class="pt" style="background:#0891b2"></span>Espacios abiertos</label></div>
+  <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)">
+    <span class="pt" style="background:#b91c1c;border-radius:2px"></span>Zonas de huaico INGEMMET</label></div>
+  <div><label><input type="checkbox" onchange="verCapa('ingemmet', this.checked)">
+    <span class="pt" style="background:#ea580c"></span>Huaicos registrados INGEMMET</label></div>
+  <div><label><input type="checkbox" onchange="verCapa('entrenamiento', this.checked)">
+    <span class="pt" style="background:#dc2626"></span>Ejemplos del modelo</label></div>
 </div>
 
 <script>
@@ -97,10 +106,38 @@ mapa.on("load", async () => {
     mapa.on("mouseleave", id, () => mapa.getCanvas().style.cursor = "");
   }
 
+  // Capas de trabajo del día 2 (ocultas al inicio; se prenden en la leyenda)
+  const [espacios, ingemmet, zonas, entrenamiento] = await Promise.all(
+    ["espacios_abiertos", "ingemmet_inventario", "ingemmet_zonas", "entrenamiento"].map(capa));
+  const TIPOS = ["Flujo de detritos", "Inundación fluvial", "Erosión fluvial"];
+  zonas.features = zonas.features.filter(f => TIPOS.includes(f.properties.tipo));
+  ingemmet.features = ingemmet.features.filter(f => TIPOS.includes(f.properties.tipo));
+  mapa.addSource("zonas", { type: "geojson", data: zonas });
+  mapa.addLayer({ id: "zonas", type: "fill", source: "zonas", layout: { visibility: "none" },
+    paint: { "fill-color": ["match", ["get", "grado"], "Muy alto", "#b91c1c", "Alto", "#ea580c", "#f59e0b"],
+             "fill-opacity": 0.45, "fill-outline-color": "#7c2d12" } });
+  mapa.on("click", "zonas", e => popup(e, f => `<b>INGEMMET: ${f.properties.tipo}</b><br>
+    peligro ${f.properties.grado || "?"} · ${f.properties.estado || ""}<br>${f.properties.mapa || ""}`));
+  const capasTrabajo = [
+    ["espacios", espacios, "#0891b2", f => `<b>${f.properties.nombre || "Espacio abierto"}</b><br>${f.properties.leisure || f.properties.place || ""}`],
+    ["ingemmet", ingemmet, "#ea580c", f => `<b>INGEMMET: ${f.properties.tipo}</b><br>
+      ${f.properties.nombre || ""}${f.properties.fecha_registro ? "<br>registrado " + f.properties.fecha_registro : ""}`],
+    ["entrenamiento", entrenamiento,
+      ["match", ["get", "clase"], 1, "#dc2626", "#94a3b8"],
+      f => `<b>${f.properties.clase == 1 ? "Positivo" : "Negativo"}</b> · ${f.properties.fuente} · ${f.properties.evento}<br>
+            pendiente ${(+f.properties.pendiente).toFixed(1)}° · a ${Math.round(f.properties.dist_quebrada)} m de quebrada`],
+  ];
+  for (const [id, data, color, html] of capasTrabajo) {
+    mapa.addSource(id, { type: "geojson", data });
+    mapa.addLayer({ id, type: "circle", source: id, layout: { visibility: "none" },
+      paint: { "circle-radius": 4, "circle-color": color, "circle-stroke-color": "#fff", "circle-stroke-width": 1 } });
+    mapa.on("click", id, e => popup(e, html));
+  }
+
   mapa.on("click", "sectores-fill", e => {
-    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios"] }).length) return;
+    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas"] }).length) return;
     seleccionar(e.features[0].properties.id, false);
-    popup(e, f => `<b>${f.properties.nombre}</b><br>${f.properties.colegios} colegios · ${f.properties.salud} salud`);
+    popup(e, f => `<b>${f.properties.nombre}</b><br>${personas(f.properties)}${f.properties.colegios} colegios · ${f.properties.salud} salud`);
   });
 
   // Encuadrar el distrito
@@ -111,6 +148,9 @@ mapa.on("load", async () => {
 
   pintarLista(sectores.features);
 });
+
+window.verCapa = (id, on) => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+const personas = p => p.poblacion ? `${Number(p.poblacion).toLocaleString("es-PE")} pers. · ` : "";
 
 function popup(e, html) {
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html(e.features[0])).addTo(mapa);
@@ -144,7 +184,7 @@ function pintarLista(feats) {
     li.dataset.id = p.id;
     const riesgo = p.riesgo == null ? "riesgo pendiente" : `riesgo ${Math.round(p.riesgo * 100)} %`;
     li.innerHTML = `<span class="nom">${p.nombre}</span>
-      <span class="det">${riesgo} · ${p.colegios} col. · ${p.salud} salud</span>`;
+      <span class="det">${riesgo} · ${personas(p)}${p.colegios} col. · ${p.salud} salud</span>`;
     li.onclick = () => seleccionar(p.id);
     ul.appendChild(li);
   });

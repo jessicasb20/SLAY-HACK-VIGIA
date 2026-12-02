@@ -20,11 +20,15 @@ load_dotenv(RAIZ / ".env")
 app = FastAPI(title="VIGÍA", version="0.1.0")
 
 # Solo estas capas se pueden pedir desde la web (evita leer archivos arbitrarios).
-CAPAS = {"limite", "sectores", "barrios", "colegios", "salud", "refugios"}
+CAPAS = {nombre: f"{nombre}.geojson" for nombre in
+         ["limite", "sectores", "barrios", "colegios", "salud", "refugios",
+          "espacios_abiertos", "entrenamiento"]}
+CAPAS |= {"ingemmet_inventario": "ingemmet/inventario.geojson",
+          "ingemmet_zonas": "ingemmet/procesos.geojson"}
 
 
 def leer_geojson(nombre: str) -> dict:
-    ruta = DATA / f"{nombre}.geojson"
+    ruta = DATA / CAPAS.get(nombre, f"{nombre}.geojson")
     if not ruta.exists():
         return {"type": "FeatureCollection", "features": []}
     return json.loads(ruta.read_text(encoding="utf-8"))
@@ -59,6 +63,7 @@ def sectores():
             "nombre": p.get("nombre"),
             "colegios": p.get("colegios", 0),
             "salud": p.get("salud", 0),
+            "poblacion": p.get("poblacion"),
             "riesgo": p.get("riesgo"),  # lo llenará el modelo el día 3
         })
     return sorted(filas, key=lambda r: (r["nombre"] or ""))
