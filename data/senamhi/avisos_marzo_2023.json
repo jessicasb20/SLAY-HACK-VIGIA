@@ -1,0 +1,325 @@
+{
+  "fuente": "SENAMHI, avisos meteorológicos de 2023",
+  "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico&anio=2023&dp=lima",
+  "indice": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/indice-2023.json",
+  "descargado": "2026-12-01",
+  "que_es": "Aviso meteorológico de lluvia (no es el aviso de activación de quebradas, del que el SENAMHI no conserva archivo de 2023).",
+  "como": "Se cruzan los polígonos del mapa de cada día con el límite del distrito. 'nivel' es el más alto que toca Lurigancho-Chosica.",
+  "niveles": {
+    "1": "sin aviso (blanco)",
+    "2": "amarillo",
+    "3": "naranja",
+    "4": "rojo"
+  },
+  "dias": [
+    {
+      "fecha": "2023-03-08",
+      "nivel": 2,
+      "color": "amarillo",
+      "avisos": [
+        {
+          "aviso": 43,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-04",
+          "nivel": 2,
+          "color": "amarillo",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 62.4,
+            "amarillo": 37.6
+          },
+          "vigencia_del_aviso": [
+            "2023-03-06T00:00:00-05:00",
+            "2023-03-08T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-43-3-7b53bd7fg1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-09",
+      "nivel": 2,
+      "color": "amarillo",
+      "avisos": [
+        {
+          "aviso": 44,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-07",
+          "nivel": 2,
+          "color": "amarillo",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 62.4,
+            "amarillo": 37.6
+          },
+          "vigencia_del_aviso": [
+            "2023-03-09T00:00:00-05:00",
+            "2023-03-11T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-44-1-2f6c72a5g1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-10",
+      "nivel": 3,
+      "color": "naranja",
+      "avisos": [
+        {
+          "aviso": 44,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-07",
+          "nivel": 3,
+          "color": "naranja",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 24.2,
+            "amarillo": 29.7,
+            "naranja": 46.1
+          },
+          "vigencia_del_aviso": [
+            "2023-03-09T00:00:00-05:00",
+            "2023-03-11T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-44-2-597022bag1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-11",
+      "nivel": 3,
+      "color": "naranja",
+      "avisos": [
+        {
+          "aviso": 44,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-07",
+          "nivel": 3,
+          "color": "naranja",
+          "pct_del_distrito_por_nivel": {
+            "amarillo": 43.9,
+            "naranja": 56.1
+          },
+          "vigencia_del_aviso": [
+            "2023-03-09T00:00:00-05:00",
+            "2023-03-11T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-44-3-e904f4fbg1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-12",
+      "nivel": 4,
+      "color": "rojo",
+      "avisos": [
+        {
+          "aviso": 46,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-10",
+          "nivel": 4,
+          "color": "rojo",
+          "pct_del_distrito_por_nivel": {
+            "amarillo": 30.8,
+            "naranja": 54.3,
+            "rojo": 14.9
+          },
+          "vigencia_del_aviso": [
+            "2023-03-12T00:00:00-05:00",
+            "2023-03-14T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-46-1-b0da2268g1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-13",
+      "nivel": 4,
+      "color": "rojo",
+      "avisos": [
+        {
+          "aviso": 46,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-10",
+          "nivel": 4,
+          "color": "rojo",
+          "pct_del_distrito_por_nivel": {
+            "amarillo": 6.3,
+            "naranja": 31.0,
+            "rojo": 62.7
+          },
+          "vigencia_del_aviso": [
+            "2023-03-12T00:00:00-05:00",
+            "2023-03-14T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-46-2-3716c257g1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-14",
+      "nivel": 4,
+      "color": "rojo",
+      "avisos": [
+        {
+          "aviso": 46,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-10",
+          "nivel": 4,
+          "color": "rojo",
+          "pct_del_distrito_por_nivel": {
+            "naranja": 49.3,
+            "rojo": 50.7
+          },
+          "vigencia_del_aviso": [
+            "2023-03-12T00:00:00-05:00",
+            "2023-03-14T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-46-3-3794128bg1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-15",
+      "nivel": 3,
+      "color": "naranja",
+      "avisos": [
+        {
+          "aviso": 48,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-13",
+          "nivel": 3,
+          "color": "naranja",
+          "pct_del_distrito_por_nivel": {
+            "amarillo": 49.5,
+            "naranja": 50.5
+          },
+          "vigencia_del_aviso": [
+            "2023-03-15T00:00:00-05:00",
+            "2023-03-17T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-48-1-c24fa79fg1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-16",
+      "nivel": 3,
+      "color": "naranja",
+      "avisos": [
+        {
+          "aviso": 48,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-13",
+          "nivel": 3,
+          "color": "naranja",
+          "pct_del_distrito_por_nivel": {
+            "amarillo": 49.5,
+            "naranja": 50.5
+          },
+          "vigencia_del_aviso": [
+            "2023-03-15T00:00:00-05:00",
+            "2023-03-17T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-48-2-9c66d10ag1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-17",
+      "nivel": 3,
+      "color": "naranja",
+      "avisos": [
+        {
+          "aviso": 48,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-13",
+          "nivel": 3,
+          "color": "naranja",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 53.5,
+            "amarillo": 41.9,
+            "naranja": 4.7
+          },
+          "vigencia_del_aviso": [
+            "2023-03-15T00:00:00-05:00",
+            "2023-03-17T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-48-3-120f02c3g1.pmtiles"
+        },
+        {
+          "aviso": 49,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-15",
+          "nivel": 3,
+          "color": "naranja",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 53.5,
+            "amarillo": 41.9,
+            "naranja": 4.7
+          },
+          "vigencia_del_aviso": [
+            "2023-03-17T00:00:00-05:00",
+            "2023-03-17T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-49-1-8c0ddc12g1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-18",
+      "nivel": 1,
+      "color": "sin aviso (blanco)",
+      "avisos": []
+    },
+    {
+      "fecha": "2023-03-19",
+      "nivel": 2,
+      "color": "amarillo",
+      "avisos": [
+        {
+          "aviso": 53,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-18",
+          "nivel": 2,
+          "color": "amarillo",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 56.0,
+            "amarillo": 44.0
+          },
+          "vigencia_del_aviso": [
+            "2023-03-19T00:00:00-05:00",
+            "2023-03-20T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-53-1-c6697ae2g1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-20",
+      "nivel": 2,
+      "color": "amarillo",
+      "avisos": [
+        {
+          "aviso": 53,
+          "fenomeno": "Precipitaciones",
+          "emitido": "2023-03-18",
+          "nivel": 2,
+          "color": "amarillo",
+          "pct_del_distrito_por_nivel": {
+            "sin aviso (blanco)": 56.0,
+            "amarillo": 44.0
+          },
+          "vigencia_del_aviso": [
+            "2023-03-19T00:00:00-05:00",
+            "2023-03-20T23:59:59-05:00"
+          ],
+          "mapa": "https://servicios.senamhi.gob.pe/api/tiles/avisos/meteorologicos/2023-53-2-3e5c0679g1.pmtiles"
+        }
+      ]
+    },
+    {
+      "fecha": "2023-03-21",
+      "nivel": 1,
+      "color": "sin aviso (blanco)",
+      "avisos": []
+    }
+  ]
+}
