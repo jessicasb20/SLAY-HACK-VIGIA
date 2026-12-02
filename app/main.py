@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 
+from app import herramientas
+
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "data"
 WEB = RAIZ / "web"
@@ -51,8 +53,35 @@ def capa(nombre: str):
     return JSONResponse(leer_geojson(nombre))
 
 
-RIESGO_EXPLICACION = ("índice relativo de susceptibilidad del terreno (0-100), "
-                      "no es la probabilidad de que ocurra un huaico")
+RIESGO_EXPLICACION = herramientas.RIESGO_EXPLICACION
+
+
+# Herramientas del asistente (app/herramientas.py). "ubicacion" es un nombre de sector o lugar,
+# un id de sector o "latitud, longitud". Ejemplo: /api/alerta?ubicacion=Pedregal Alto
+
+@app.get("/api/riesgo")
+def riesgo(ubicacion: str):
+    return herramientas.riesgo_sector(ubicacion)
+
+
+@app.get("/api/pronostico")
+def pronostico(ubicacion: str = ""):
+    return herramientas.pronostico_lluvia(ubicacion)
+
+
+@app.get("/api/punto_seguro")
+def punto_seguro(ubicacion: str):
+    return herramientas.punto_seguro(ubicacion)
+
+
+@app.get("/api/que_hacer")
+def que_hacer(nivel: str = "normal", peligro: str = "huaico"):
+    return herramientas.que_hacer(nivel, peligro)
+
+
+@app.get("/api/alerta")
+def alerta(ubicacion: str):
+    return herramientas.alerta(ubicacion)
 
 
 @app.get("/api/sectores")
@@ -71,6 +100,8 @@ def sectores():
             "poblacion": p.get("poblacion"),
             "riesgo": None if r is None else round(r * 100),
             "nivel": p.get("nivel"),
+            "peligro_principal": p.get("peligro_principal"),
+            "pct_inundable": p.get("pct_inundable"),
             "factores": p.get("factores", []),
             "riesgo_sin_zona_construida": p.get("riesgo_sin_zona_construida", False),
             "riesgo_explicacion": RIESGO_EXPLICACION,

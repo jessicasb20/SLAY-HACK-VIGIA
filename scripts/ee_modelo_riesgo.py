@@ -8,9 +8,12 @@ Qué hace:
   3. Compara 4 versiones (a: todo; b: sin Sentinel; c: sin frac_construida; d: sin ambos)
      y elige la más sencilla cuyo AUC baje menos de 0,03 frente a la versión a.
   4. Entrena el modelo final con todos los puntos de esa versión.
-  5. Clasifica el distrito (probabilidad por píxel de 30 m) y calcula el riesgo de cada
-     sector solo donde vive gente (frac_construida > 0,05), con sus 3 factores principales.
-  6. Guarda data/riesgo.png, data/modelo_metricas.json y el riesgo en data/sectores.geojson.
+  5. Clasifica el distrito (probabilidad por píxel de 30 m) y le suma la regla de inundación:
+     un píxel bajo y cercano a un río grande (Rímac, Huaycoloro) vale al menos 0,8. La regla
+     es fija, no se entrena; se mide con la misma validación espacial.
+  6. Calcula el riesgo de cada sector solo donde vive gente (frac_construida > 0,05), con sus
+     factores principales, su peligro principal (huaico o inundación) y su % inundable.
+  7. Guarda data/riesgo.png, data/modelo_metricas.json y el riesgo en data/sectores.geojson.
 
 El "riesgo" es un índice RELATIVO de susceptibilidad del terreno, no la probabilidad de
 que ocurra un huaico (en los ejemplos casi la mitad son positivos, mucho más que en la realidad).
@@ -62,6 +65,13 @@ UMBRAL_PNG = CORTES[0]      # en el PNG, transparente por debajo del corte de "b
 ANCHO_PNG = 1600
 PARTES_PNG = 4              # el PNG se pide en 4 × 4 pedazos (uno solo de 1600 px tarda demasiado)
 PALETA = ["22c55e", "f59e0b", "dc2626"]  # verde, ámbar, rojo (igual que el mapa)
+# Componente de inundación: una regla fija (no se entrena) para el desborde de ríos grandes,
+# que el modelo casi no aprende porque el INGEMMET mapeó muy pocas inundaciones en el distrito.
+INUND_MAX_ALTURA_M = 5      # el terreno está a menos de esto sobre el cauce...
+INUND_MAX_DIST_M = 500      # ...y a menos de esto de un cauce grande
+INUND_MIN_CUENCA_KM2 = 100  # cauce grande: entran el Rímac (~2.500 km²) y el Huaycoloro (~430 km²)
+INUND_VALOR = 0.8           # riesgo que se asigna al píxel inundable: lo elegimos nosotros, no sale de los datos
+INUND_MIN_PCT_FACTOR = 10   # % de zona poblada inundable desde el que se menciona entre los factores
 # ----------------------------------------------------------------------------------
 
 RIESGO_EXPLICACION = ("índice relativo de susceptibilidad del terreno (0-100), "
@@ -96,6 +106,10 @@ LIMITACIONES = [
     "Los datos tienen píxeles de 30 m o más: el modelo no ve muros, canales ni defensas ribereñas recientes.",
     "La población (GHSL 2020) y la zona construida son estimaciones por satélite, no un censo.",
     "VIGÍA no reemplaza las alertas oficiales del SENAMHI, INDECI ni de la municipalidad.",
+    f"La zona inundable no la aprende el modelo: es una regla fija nuestra (terreno a menos de {INUND_MAX_ALTURA_M} m "
+    f"sobre el cauce y a menos de {INUND_MAX_DIST_M} m de un río con más de {INUND_MIN_CUENCA_KM2} km² de cuenca). "
+    f"A esos píxeles se les da un riesgo de {INUND_VALOR}, un valor que elegimos nosotros y no sale de los datos. "
+    "No considera defensas ribereñas ni el caudal de cada crecida.",
 ]
 
 
@@ -175,7 +189,12 @@ def probabilidades_cv(fc, bandas, con_sentinel, campo_grupo, extra=None):
 
 
 def validar(fc, puntos, bandas, con_sentinel, campo_grupo):
+    """Devuelve las métricas y la probabilidad de cada punto (predicha por el modelo que no lo vio)."""
     prob = probabilidades_cv(fc, bandas, con_sentinel, campo_grupo)
+    return medir(puntos, prob, campo_grupo), prob
+
+
+def medir(puntos, prob, campo_grupo):
     por_grupo = []
     for k in range(GRUPOS):
         ids = [p["i"] for p in puntos if p[campo_grupo] == k and p["evalua"]]
@@ -183,6 +202,47 @@ def validar(fc, puntos, bandas, con_sentinel, campo_grupo):
         pr = np.array([prob[i] for i in ids])
         por_grupo.append(metricas(y, pr) | {"grupo": k})
     return resumir(por_grupo)
+
+
+def zona_inundable(var):
+    """1 donde la regla fija dice que el terreno es inundable por un río grande, 0 en el resto."""
+    cauce_grande = ee.Image("MERIT/Hydro/v1_0_1").select("upa").gte(INUND_MIN_CUENCA_KM2)
+    distancia = cauce_grande.distance(ee.Kernel.euclidean(INUND_MAX_DIST_M, "meters"))  # sin dato si está más lejos
+    return (var.select("altura_sobre_cauce").lt(INUND_MAX_ALTURA_M)
+            .And(distancia.unmask(INUND_MAX_DIST_M + 1).lte(INUND_MAX_DIST_M))
+            .unmask(0).rename("inundable"))
+
+
+def leer_inundable(inundable, lista):
+    """{i: 1 o 0} para cada punto de la lista, leyendo la regla de inundación en su píxel."""
+    fc = ee.FeatureCollection([ee.Feature(ee.Geometry.Point([p["lon"], p["lat"]]), {"i": p["i"]}) for p in lista])
+    filas = (inundable.reduceRegions(collection=fc, reducer=ee.Reducer.first(), scale=ESCALA, tileScale=4)
+             .reduceColumns(ee.Reducer.toList(2), ["i", "first"]).get("list").getInfo())
+    return {int(i): int(v) for i, v in filas}
+
+
+def imagen_riesgo(aoi, clave):
+    """Vuelve a armar el riesgo por píxel (modelo de esa versión + regla de inundación), sin validar.
+
+    La usan otros scripts (p. ej. ee_espacios.py). Con la misma semilla y la misma tabla,
+    Earth Engine entrena exactamente el mismo modelo que el script principal.
+    Bandas: riesgo, inundable y las variables del terreno.
+    """
+    puntos = leer_puntos()
+    asignar_grupos(puntos)
+    fc = a_earth_engine(puntos)
+    _, bandas, con_sentinel = VERSIONES[clave]
+    entrena = fc if con_sentinel else fc.filter(ee.Filter.eq("es_sentinel", 0))
+    modelo = bosque().train(features=entrena, classProperty="clase", inputProperties=bandas)
+    var = variables(aoi)
+    inundable = zona_inundable(var)
+    prob = var.select(bandas).classify(modelo)
+    return prob.max(inundable.multiply(INUND_VALOR)).rename("riesgo").addBands(inundable).addBands(var.select(BANDAS))
+
+
+def con_regla(prob, inund):
+    """Riesgo final de cada punto: el mayor entre el modelo y el valor fijo si es inundable."""
+    return {i: max(pr, INUND_VALOR * inund.get(i, 0)) for i, pr in prob.items()}
 
 
 def metricas(y, pr):
@@ -241,32 +301,55 @@ def negativos_dificiles(var, aoi, puntos):
     return duros
 
 
-def probar_dificiles(fc, puntos, bandas, con_sentinel, duros):
-    """Positivos del INGEMMET (predichos en validación espacial) contra los negativos difíciles."""
+def pct_marcado(valores):
+    """% de los valores que el sistema marca como riesgo (≥ 0,5)."""
+    return round(100 * float(np.mean(np.array(valores) >= 0.5)), 1) if len(valores) else None
+
+
+def medir_dificiles(puntos, duros, prob):
+    """Positivos del INGEMMET contra los negativos difíciles, grupo por grupo (igual que la validación espacial)."""
+    aucs, exactitudes = [], []
+    for k in range(GRUPOS):
+        pos = [prob[p["i"]] for p in puntos if p["clase"] == 1 and p["evalua"] and p["grupo_esp"] == k]
+        neg = [prob[d["i"]] for d in duros if d["grupo_esp"] == k]
+        if not pos or not neg:
+            continue
+        y, pr = np.array([1] * len(pos) + [0] * len(neg)), np.array(pos + neg)
+        aucs.append(float(roc_auc_score(y, pr)))
+        exactitudes.append(float(accuracy_score(y, (pr >= 0.5).astype(int))))
+    pos = [(prob[p["i"]], p["tipo"]) for p in puntos if p["clase"] == 1 and p["evalua"]]
+    return {
+        "auc": round(float(np.mean(aucs)), 4), "auc_desviacion": round(float(np.std(aucs)), 4),
+        "auc_por_grupo": [round(a, 4) for a in aucs],
+        "exactitud": round(float(np.mean(exactitudes)), 4),
+        "pct_dificiles_marcados_riesgo": pct_marcado([prob[d["i"]] for d in duros]),
+        "pct_negativos_normales_marcados_riesgo": pct_marcado(
+            [prob[p["i"]] for p in puntos if p["clase"] == 0 and p["evalua"]]),
+        "pct_positivos_marcados_riesgo": pct_marcado([pr for pr, _ in pos]),
+        "pct_huaicos_ingemmet_marcados": pct_marcado([pr for pr, t in pos if t == "huaico"]),
+        "pct_inundaciones_ingemmet_marcadas": pct_marcado([pr for pr, t in pos if t == "inundacion"]),
+        "n_positivos_ingemmet": len(pos), "n_negativos_dificiles": len(duros),
+    }
+
+
+def probar_dificiles(fc, puntos, bandas, con_sentinel, duros, inund):
+    """Prueba donde vive gente, con el modelo solo y con la regla de inundación encima."""
     extra = ee.FeatureCollection([ee.Feature(None, {"i": d["i"], "grupo_esp": d["grupo_esp"],
                                                     **{b: d[b] for b in BANDAS}}) for d in duros])
     prob = probabilidades_cv(fc, bandas, con_sentinel, "grupo_esp", extra)
-    pos = [prob[p["i"]] for p in puntos if p["clase"] == 1 and p["evalua"]]
-    neg_normales = [prob[p["i"]] for p in puntos if p["clase"] == 0 and p["evalua"]]
-    neg_duros = [prob[d["i"]] for d in duros]
-    y = np.array([1] * len(pos) + [0] * len(neg_duros))
-    pr = np.array(pos + neg_duros)
-    pred = (pr >= 0.5).astype(int)
-    r = {
-        "auc": round(float(roc_auc_score(y, pr)), 4),
-        "exactitud": round(float(accuracy_score(y, pred)), 4),
-        "pct_dificiles_marcados_riesgo": round(100 * float(np.mean(np.array(neg_duros) >= 0.5)), 1),
-        "pct_negativos_normales_marcados_riesgo": round(100 * float(np.mean(np.array(neg_normales) >= 0.5)), 1),
-        "pct_positivos_marcados_riesgo": round(100 * float(np.mean(np.array(pos) >= 0.5)), 1),
-        "n_positivos_ingemmet": len(pos), "n_negativos_dificiles": len(neg_duros),
-    }
+    r = medir_dificiles(puntos, duros, con_regla(prob, inund))  # lo que realmente se muestra en el mapa
+    r["modelo_solo"] = medir_dificiles(puntos, duros, prob)
+    r["como_se_mide"] = ("AUC promedio ± desviación de los 5 grupos de la validación espacial, igual que el AUC "
+                         "principal: en cada grupo, positivos del INGEMMET contra negativos difíciles de esa zona.")
     r["que_significa"] = (
-        f"Probamos el modelo en {len(neg_duros)} lugares donde vive gente y que el INGEMMET no marca como zona "
-        f"de huaico o inundación. El modelo marcó como riesgo (≥ 0,5) el {r['pct_dificiles_marcados_riesgo']:.0f} % "
-        f"de ellos (en los negativos del entrenamiento, el {r['pct_negativos_normales_marcados_riesgo']:.0f} %). "
-        f"Al separarlos de los huaicos registrados del INGEMMET logra un AUC de {r['auc']:.2f} "
-        "(1 = perfecto, 0,5 = al azar). Ojo: que el INGEMMET no haya mapeado un lugar no garantiza que sea seguro, "
-        "así que algunos de estos 'negativos' podrían tener peligro real.")
+        f"Probamos el sistema (modelo + regla de inundación) en {len(duros)} lugares donde vive gente y que el "
+        f"INGEMMET no marca como zona de huaico o inundación. Marcó como riesgo (≥ 0,5) el "
+        f"{r['pct_dificiles_marcados_riesgo']:.0f} % de ellos (el modelo solo, el "
+        f"{r['modelo_solo']['pct_dificiles_marcados_riesgo']:.0f} %). Al separarlos de los huaicos e inundaciones "
+        f"registrados por el INGEMMET logra un AUC de {coma(r['auc'], 2)} ± {coma(r['auc_desviacion'], 2)} "
+        "(1 = perfecto, 0,5 = al azar). Ojo: que el INGEMMET no haya mapeado un lugar no garantiza que sea seguro; "
+        "solo mapeó 6 zonas de inundación en el distrito, así que varios de estos 'negativos' junto al río "
+        "probablemente sí son inundables.")
     return r
 
 
@@ -421,11 +504,27 @@ def factores(valores, prob_sector, base):
 
 
 def armar_factores(sectores, base):
-    """Escribe los factores de cada sector a partir de los valores guardados (sin Earth Engine)."""
+    """Escribe los factores de cada sector a partir de los valores guardados (sin Earth Engine).
+
+    Los factores del modelo se comparan con la probabilidad del modelo ("prob"), no con el riesgo
+    final. Si una parte apreciable de la zona poblada es inundable, eso va primero.
+    """
     for f in sectores["features"]:
         p = f["properties"]
         valores = base["valores_sector"].get(p["id"], {})
-        p["factores"] = [] if p.get("riesgo") is None else factores(valores, p["riesgo"], base)
+        if p.get("riesgo") is None or valores.get("prob") is None:
+            p["factores"] = []
+            continue
+        lista = factores(valores, valores["prob"], base)
+        pct = p.get("pct_inundable") or 0
+        if pct >= INUND_MIN_PCT_FACTOR:
+            inundacion = f"{pct:.0f} % de la zona poblada es terreno bajo junto al río, inundable si se desborda"
+            if p.get("peligro_principal") == "inundación":  # se describe el terreno frente al río, no frente a huaicos
+                lista = [inundacion] + [frase(b, valores[b], False) for b in ("altura_sobre_cauce", "dist_rio")
+                                        if valores.get(b) is not None]
+            else:
+                lista = [inundacion] + lista[:2]
+        p["factores"] = lista
 
 
 # ------------------------------------ niveles ------------------------------------
@@ -492,18 +591,29 @@ def main():
     asignar_grupos(puntos)
     fc = a_earth_engine(puntos)
 
-    # 2-3) Comparar versiones con validación espacial
-    comparacion = {}
+    limite = leer("limite")
+    aoi = ee.Geometry(limite["features"][0]["geometry"])
+    var = variables(aoi)
+    inundable = zona_inundable(var)
+
+    # 2-3) Comparar versiones con validación espacial (solo el modelo: la regla de inundación no se entrena)
+    comparacion, prob_cv = {}, {}
     for clave, (nombre, bandas, con_sentinel) in VERSIONES.items():
         print(f"\nVersión {clave}: {nombre} (validación espacial)...")
-        comparacion[clave] = validar(fc, puntos, bandas, con_sentinel, "grupo_esp")
+        comparacion[clave], prob_cv[clave] = validar(fc, puntos, bandas, con_sentinel, "grupo_esp")
         print(f"   {texto_metricas(comparacion[clave])}")
     elegida, por_que = elegir_version(comparacion)
     nombre, bandas, con_sentinel = VERSIONES[elegida]
     print(f"\n→ {por_que}")
 
+    # La misma validación, con la regla de inundación encima del modelo elegido
+    print("\nLeyendo qué puntos caen en zona inundable...")
+    inund = leer_inundable(inundable, puntos)
+    espacial_regla = medir(puntos, con_regla(prob_cv[elegida], inund), "grupo_esp")
+    print(f"Modelo + regla de inundación: {texto_metricas(espacial_regla)}")
+
     print(f"\nValidación al azar de la versión {elegida} (solo para comparar)...")
-    azar = validar(fc, puntos, bandas, con_sentinel, "grupo_azar")
+    azar, _ = validar(fc, puntos, bandas, con_sentinel, "grupo_azar")
     print(f"   {texto_metricas(azar)}")
 
     # 4) Modelo final con todos los puntos de la versión elegida
@@ -521,18 +631,16 @@ def main():
     signo = {b: (1 if np.mean([p[b] for p in usados if p["clase"] == 1])
                  >= np.mean([p[b] for p in usados if p["clase"] == 0]) else -1) for b in BANDAS}
 
-    limite = leer("limite")
-    aoi = ee.Geometry(limite["features"][0]["geometry"])
-    var = variables(aoi)
-
     # Prueba extra: ¿distingue bien también donde vive gente? (sin reentrenar con estos puntos)
     print(f"\nPrueba con negativos difíciles (versión {elegida})...")
     duros = negativos_dificiles(var, aoi, puntos)
-    dificiles = probar_dificiles(fc, puntos, bandas, con_sentinel, duros)
-    print(f"   AUC {dificiles['auc']:.3f} · exactitud {dificiles['exactitud']:.3f} · "
-          f"negativos difíciles con riesgo ≥ 0,5: {dificiles['pct_dificiles_marcados_riesgo']:.1f} % "
-          f"(negativos normales: {dificiles['pct_negativos_normales_marcados_riesgo']:.1f} %, "
-          f"positivos INGEMMET: {dificiles['pct_positivos_marcados_riesgo']:.1f} %)")
+    inund |= leer_inundable(inundable, duros)
+    dificiles = probar_dificiles(fc, puntos, bandas, con_sentinel, duros, inund)
+    for etiqueta, d in [("modelo solo", dificiles["modelo_solo"]), ("modelo + regla de inundación", dificiles)]:
+        print(f"   {etiqueta}: AUC {d['auc']:.3f} ± {d['auc_desviacion']:.3f} · marcados como riesgo (≥ 0,5): "
+              f"difíciles {d['pct_dificiles_marcados_riesgo']} % · negativos normales "
+              f"{d['pct_negativos_normales_marcados_riesgo']} % · huaicos INGEMMET {d['pct_huaicos_ingemmet_marcados']} % · "
+              f"inundaciones INGEMMET {d['pct_inundaciones_ingemmet_marcadas']} %")
 
     # Límites que dependen de los datos de esta corrida
     distintos_lluvia = len({round(p["lluvia_ene_mar"], 3) for p in puntos})
@@ -546,8 +654,9 @@ def main():
 
     # 5) Probabilidad por píxel y riesgo por sector
     prob = var.select(bandas).classify(modelo).rename("prob")
+    riesgo_px = prob.max(inundable.multiply(INUND_VALOR)).rename("riesgo")  # el mayor entre modelo y regla
     construida = var.select("frac_construida").gt(UMBRAL_CONSTRUIDA)
-    img = prob.addBands(var.select(BANDAS))
+    img = prob.addBands(riesgo_px).addBands(inundable.float()).addBands(var.select(BANDAS))
 
     print("\nCalculando el riesgo por sector...")
     distrito = img.updateMask(construida).reduceRegion(
@@ -568,9 +677,13 @@ def main():
         p["riesgo_sin_zona_construida"] = valores.get("prob") is None
         if p["riesgo_sin_zona_construida"]:
             valores = valores_t.get(p["id"], {})
-        r = valores.get("prob")
-        p["riesgo"] = None if r is None else round(r, 3)
-        valores_sector[p["id"]] = {b: valores.get(b) for b in ["prob"] + BANDAS}
+        r, m, frac = valores.get("riesgo"), valores.get("prob"), valores.get("inundable") or 0
+        p["riesgo"] = None if r is None else round(r, 3)                # modelo + regla de inundación
+        p["riesgo_modelo"] = None if m is None else round(m, 3)         # solo el Random Forest
+        p["pct_inundable"] = round(100 * frac, 1)
+        # Qué pesa más en el sector: lo que aporta la regla de inundación o lo que ve el modelo
+        p["peligro_principal"] = None if r is None else ("inundación" if frac * INUND_VALOR > (m or 0) else "huaico")
+        valores_sector[p["id"]] = {b: valores.get(b) for b in ["prob", "riesgo", "inundable"] + BANDAS}
     # Lo necesario para rehacer los factores sin Earth Engine (--solo-niveles)
     factores_base = {"bandas": bandas, "importancia": importancia, "signo": signo,
                      "distrito": distrito, "valores_sector": valores_sector}
@@ -579,7 +692,7 @@ def main():
     # Mapa de probabilidad en PNG (EPSG:3857, el mismo sistema del mapa web)
     print("Descargando el mapa de probabilidad (PNG)...")
     oeste, sur, este, norte = shape(limite["features"][0]["geometry"]).bounds
-    vis = prob.updateMask(prob.gte(UMBRAL_PNG)).clip(aoi).visualize(min=0, max=1, palette=PALETA)
+    vis = riesgo_px.updateMask(riesgo_px.gte(UMBRAL_PNG)).clip(aoi).visualize(min=0, max=1, palette=PALETA)
     descargar_png(vis, oeste, sur, este, norte, DATA / "riesgo.png")
     png_limites = [round(x, 6) for x in (oeste, sur, este, norte)]
 
@@ -593,7 +706,25 @@ def main():
                             "entrena_con_sentinel": con_sentinel, "por_que": por_que},
         "validacion_espacial": {"bloque_km": BLOQUE_KM, "grupos": GRUPOS,
                                 "se_mide_con": "positivos del INGEMMET y negativos al azar (no puntos de Sentinel)",
+                                "nota": "Solo el modelo (Random Forest), sin la regla de inundación.",
                                 **comparacion[elegida]},
+        "validacion_espacial_con_inundacion": {
+            "nota": "La misma validación con la regla de inundación encima del modelo: es lo que se ve en el mapa. "
+                    "La regla no se entrena, así que no ve los datos de prueba.",
+            **espacial_regla},
+        "componente_inundacion": {
+            "regla": f"Un píxel es inundable si está a menos de {INUND_MAX_ALTURA_M} m sobre el cauce y a menos de "
+                     f"{INUND_MAX_DIST_M} m de un cauce con más de {INUND_MIN_CUENCA_KM2} km² de cuenca (MERIT Hydro): "
+                     "entran el Rímac y el Huaycoloro; las quebradas quedan para el modelo.",
+            "riesgo_del_pixel": f"el mayor entre la probabilidad del modelo y {INUND_VALOR} si es inundable",
+            "max_altura_m": INUND_MAX_ALTURA_M, "max_dist_m": INUND_MAX_DIST_M,
+            "min_cuenca_km2": INUND_MIN_CUENCA_KM2, "valor": INUND_VALOR,
+            "valor_nota": "0,8 es un valor elegido por el equipo, no calculado con datos.",
+            "por_que": "El INGEMMET mapeó solo 6 zonas de inundación en el distrito y los ejemplos de radar "
+                       "(Sentinel-1) se quitaron del entrenamiento, así que el modelo aprendió bien los huaicos de "
+                       "quebrada pero no el desborde del río: Huachipa y Cajamarquilla salían en riesgo bajo.",
+            "puntos_de_ejemplo_inundables": int(sum(inund.get(p["i"], 0) for p in puntos)),
+        },
         "validacion_al_azar": {"nota": "Puntos repartidos al azar: puntos vecinos quedan en entrenamiento y prueba, "
                                        "por eso sale más alta. Solo sirve para mostrar la diferencia.", **azar},
         "comparacion_versiones": {c: {"nombre": VERSIONES[c][0], "variables": VERSIONES[c][1],
@@ -607,11 +738,15 @@ def main():
             "por_fuente": dict(Counter(p["fuente"] for p in puntos)),
             "usados_en_modelo_final": len(usados),
         },
-        "riesgo_sector": {"como": f"promedio de la probabilidad en los píxeles con más de "
-                                  f"{UMBRAL_CONSTRUIDA * 100:.0f} % de zona construida (donde vive gente); "
-                                  "si el sector no tiene, promedio de todo el sector",
+        "riesgo_sector": {"como": f"promedio del riesgo del píxel (el mayor entre el modelo y la regla de inundación) "
+                                  f"en los píxeles con más de {UMBRAL_CONSTRUIDA * 100:.0f} % de zona construida "
+                                  "(donde vive gente); si el sector no tiene, promedio de todo el sector",
                           "riesgo_explicacion": RIESGO_EXPLICACION,
-                          "promedio_distrito_zona_construida": round(distrito["prob_mean"], 3)},
+                          "peligro_principal": "'inundación' si en el sector pesa más la regla de inundación "
+                                               "(% inundable × valor) que la probabilidad del modelo; si no, 'huaico'",
+                          "promedio_distrito_zona_construida": round(distrito["riesgo_mean"], 3),
+                          "promedio_distrito_solo_modelo": round(distrito["prob_mean"], 3),
+                          "pct_zona_construida_inundable": round(100 * distrito["inundable_mean"], 1)},
         "png": {"archivo": "riesgo.png", "limites": png_limites, "crs": "EPSG:3857",
                 "transparente_bajo": UMBRAL_PNG},
         "limites": limitaciones,

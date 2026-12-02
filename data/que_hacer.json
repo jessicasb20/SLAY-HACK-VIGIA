@@ -1,0 +1,93 @@
+{
+  "nota": "Recomendaciones copiadas literalmente de las páginas oficiales indicadas en 'fuente'. No se agregó ningún consejo propio. Se omitieron las viñetas de organización vecinal y de salud posterior para que quepan en una respuesta corta; el texto completo está en cada URL.",
+  "consultado": "2026-12-01",
+  "momentos": {
+    "preparate": "Antes: cuando no hay alerta",
+    "alerta": "Ante un mensaje de alerta (es posible que ocurra)",
+    "alarma": "Ante un mensaje de alarma (va a ocurrir o está ocurriendo)",
+    "despues": "Después de la emergencia"
+  },
+  "huaico": {
+    "fuente": "Presidencia del Consejo de Ministros (gob.pe): Recomendaciones para prepararte de huaicos y aluviones",
+    "url": "https://www.gob.pe/37566-recomendaciones-para-prepararte-de-huaicos-y-aluviones",
+    "ultimo_cambio": "30 octubre 2026",
+    "preparate": [
+      "Infórmate si previamente han ocurrido huaicos o aluviones en la zona donde vives. No habites zonas expuestas a estos peligros.",
+      "Prepara con tu familia el Plan Familiar de Emergencia considerando el peligro de huaicos o aluviones.",
+      "Mantente informado de las noticias oficiales que publican los Centros de Operaciones de Emergencia, Oficinas de Defensa Civil o instituciones técnico-científicas como el Servicio Nacional de Meteorología e Hidrología (Senamhi).",
+      "Arma tu Combo de Supervivencia, integrado por la mochila para emergencia y caja de reserva.",
+      "Identificar rutas de evacuación, zonas seguras y puntos de reunión en caso de huaicos y aluviones. Deben ser zonas altas señalizadas.",
+      "Prestar atención a las señales naturales, como por ejemplo: el aumento de agua turbia, subida repentina del nivel o caudal de agua o un fuerte ruido acercándose, similar al que producen muchos camiones en carrera."
+    ],
+    "alerta": [
+      "Pon en práctica tu Plan Familiar de Emergencia considerando las acciones específicas ante huaicos y aluviones.",
+      "No te detengas ni cruces cauces de quebradas, laderas de cerros o de monte.",
+      "No manejes por zonas de probable impacto y aléjate de inmediato de ellas.",
+      "Prepárate e identifica tus rutas de evacuación y zonas seguras ante aluviones."
+    ],
+    "alarma": [
+      "Aplica tu Plan Familiar de Emergencias.",
+      "Evacúa de inmediato hacia zonas seguras o puntos de reunión por las rutas de evacuación previamente identificadas. Lleva tu mochila para emergencia y colócate la mascarilla.",
+      "No cruces y aléjate de las áreas de impacto del huaico o aluvión.",
+      "Si el huaico o aluvión está cerca y ya no hay tiempo para evacuar a las zonas seguras o puntos de reunión, practica la evacuación vertical, es decir, ubícate en la parte alta de la casa, ya sean techos o pisos superiores.",
+      "No te detengas a grabar ni tomar fotos al huaico o aluvión."
+    ],
+    "despues": [
+      "Si vas manejando y estás cerca del área de impacto del huaico o aluvión, no cruces y aléjate de esta zona.",
+      "Regresa a tu casa solo si las autoridades indican que es seguro hacerlo.",
+      "Al regresar a tu casa, revisa las instalaciones de agua, desagüe, electricidad y gas y asegúrate que estén en buen estado antes de usarlas.",
+      "Desinfecta tu casa y limpia el barro u otros elementos que hayan sido arrastrados por el huaico."
+    ]
+  },
+  "inundación": {
+    "fuente": "Presidencia del Consejo de Ministros (gob.pe): Recomendaciones ante inundaciones",
+    "url": "https://www.gob.pe/37568-recomendaciones-ante-inundaciones",
+    "ultimo_cambio": "30 octubre 2026",
+    "preparate": [
+      "Infórmate si previamente han ocurrido inundaciones en la zona donde vives.",
+      "Prepara con tu familia el Plan Familiar de Emergencia considerando el peligro de inundaciones.",
+      "Arma tu Combo de Supervivencia, integrado por la mochila para emergencias y la caja de reserva.",
+      "Presta mucha atención a los mensajes de alerta o alarma que se puedan emitir en tu comunidad. Recuerda: si es un mensaje de alerta, este nos avisa de que existe la posibilidad de una inundación; si es un mensaje de alarma, nos confirma que se producirá una inundación y debes evacuar al instante.",
+      "Si vives cerca de algún cauce, coloca sacos de tierra o arena como protección de tu casa.",
+      "Identifiquen rutas de evacuación, zonas seguras y puntos de reunión en caso de inundaciones. ¡Recuerden que deben estar en zonas altas y no olviden señalizarlos!"
+    ],
+    "alerta": [
+      "Pon en práctica tu Plan Familiar de Emergencia.",
+      "No cruces cauces de ríos.",
+      "Prepárate e identifica tus rutas de evacuación hacia zonas seguras ante inundaciones.",
+      "No obstruyas desagües."
+    ],
+    "alarma": [
+      "Aplica de inmediato tu Plan Familiar de Emergencia.",
+      "¡Aléjate y no cruces zonas inundadas ni ríos! Es necesario ganar altura lo antes posible.",
+      "Si vives en zona de riesgo alto, evacúa de inmediato hacia las zonas seguras por las rutas de evacuación con tu mochila de emergencia.",
+      "Apoya a las personas con limitaciones que lo necesiten.",
+      "Si vas conduciendo, disminuye la velocidad y no cruces por zonas en riesgo ni áreas inundadas.",
+      "Si no pudiste evacuar, sube a la parte alta de tu vivienda."
+    ],
+    "despues": [
+      "Regresa a tu casa solo si las autoridades indican que es seguro hacerlo.",
+      "Al regresar a tu casa, revisa las instalaciones de agua, desagüe, electricidad y gas y asegúrate que estén en buen estado antes de usarlas.",
+      "Limpia y desinfecta tu casa y no uses el alimento ni el agua que estuvo en contacto con la inundación.",
+      "Asegúrate de que el agua que consumas sea segura."
+    ]
+  },
+  "mochila": {
+    "fuente": "INDECI (gob.pe): campaña Combo de la Supervivencia",
+    "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+    "ultimo_cambio": "21 octubre 2026",
+    "texto": "Contiene artículos indispensables para que podamos sobrevivir las primeras 24 horas después de la emergencia. Lo recomendable es una mochila por cada 2 personas.",
+    "lista_completa": "https://www.gob.pe/institucion/indeci/informes-publicaciones/879233-triptico-el-combo-de-la-supervivencia"
+  },
+  "telefonos": {
+    "fuente": "Presidencia del Consejo de Ministros (gob.pe): Teléfonos de emergencia",
+    "url": "https://www.gob.pe/547",
+    "ultimo_cambio": "14 enero 2024",
+    "numeros": [
+      {"nombre": "Central policial", "numero": "105"},
+      {"nombre": "Defensa Civil", "numero": "115"},
+      {"nombre": "Bomberos", "numero": "116"},
+      {"nombre": "Sistema de Atención Médica Móvil de Urgencia (SAMU)", "numero": "106"}
+    ]
+  }
+}

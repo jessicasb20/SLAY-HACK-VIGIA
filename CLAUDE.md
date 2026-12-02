@@ -17,7 +17,8 @@ Proyecto para el hackathon SLAY HACKS (entrega: 7 dic 2026, 17:00 Lima). Asisten
 ## Estructura
 
 ```
-app/main.py        FastAPI: sirve web/index.html y /api/capas, /api/sectores, /api/aviso
+app/main.py        FastAPI: sirve web/index.html y /api/capas, /api/sectores, /api/aviso, /api/modelo y las herramientas
+app/herramientas.py  Funciones que usa el asistente (riesgo, aviso, lluvia, punto seguro, qué hacer, alerta); solo leen data/
 web/index.html     Mapa con MapLibre GL JS 4.7.1 (sin frameworks ni compilación)
 bot/bot.py         Bot de Telegram, python-telegram-bot en modo polling
 scripts/           Descarga de OSM, sectores, pruebas de Gemini/Earth Engine, verificar_entorno.py
@@ -56,13 +57,13 @@ data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inv
 | Dom 6 | Video y textos |
 | Lun 7 | Enviar en Devpost antes de las 12:00 |
 
-## Estado (actualizado mar 1 dic)
+## Estado (actualizado mar 1 dic, noche: días 1, 2 y 3 terminados)
 
 - Hecho: entorno con `uv`; `scripts/probar_gemini.py` responde con `gemini-3.6-flash` (la clave funciona).
 - Hecho: repo git propio dentro de `vigia/` (rama `main`) con el primer commit.
 - Hecho: repo en GitHub, `https://github.com/jessicasb20/SLAY-HACK-VIGIA` (`origin`), con el primer push.
 - Hecho: Eduardo invitado como colaborador y con el `.env` de Jessica (enviado por WhatsApp).
-- Falta: que Eduardo acepte la invitación, clone, corra `uv sync` y `scripts/verificar_entorno.py`, y ponga en su `.env` el token de su propio bot de prueba.
+- Hecho: Eduardo ya clonó, corre Earth Engine en su PC y sube cambios. Falta confirmar que usa el token de su propio bot de prueba.
 - Hecho: `data/` ya tiene los 6 GeoJSON (limite, barrios, colegios, salud, refugios, sectores), incluidos en el primer commit.
 - Hecho: `TELEGRAM_BOT_TOKEN` en el `.env` de Jessica; Telegram lo acepta (bot de prueba `@vigia_chosica_bot`).
 - Hecho: `.env` de Jessica completo (`EE_PROJECT=vigia-chosica`); `verificar_entorno.py` dice "Todo listo".
@@ -70,11 +71,16 @@ data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inv
 - Hecho: Earth Engine responde en la PC de Jessica (`scripts/probar_earthengine.py`: 858 m en Chosica).
 - Hecho: Jessica le dio acceso a Eduardo al proyecto `vigia-chosica` de Google Cloud.
 - Hecho: ejemplos de huaicos del INGEMMET descargados en `data/ingemmet/` (268 polígonos de flujo de detritos).
-- Falta (mié 2): script de Earth Engine con las variables y la tabla de entrenamiento; faltan también los ejemplos de "no huaico" y los avisos de SENAMHI de marzo 2023 para el modo Repetición.
-- Falta: que Eduardo corra `scripts/probar_earthengine.py` en su PC para confirmar que Earth Engine le funciona.
-- En curso (día 3, modelo): `scripts/ee_modelo_riesgo.py` (Random Forest en Earth Engine, validación espacial por bloques de 2 km). Elegida la versión d (sin Sentinel y sin frac_construida): AUC espacial 0,940 ± 0,020. Cortes de nivel 0,3 / 0,6 (decidido). El riesgo es un índice relativo 0-100, nunca "%".
-- Ojo: los `data/sectores.geojson`, `data/riesgo.png` y `data/modelo_metricas.json` subidos son de una corrida ANTERIOR a las frases nuevas de los factores. Hay que volver a correr el script completo.
-- Pendiente de decidir antes de esa corrida:
-  1. Regla de inundación (propuesta, sin aplicar): un píxel es inundable si está a < 5 m sobre el cauce y a < 500 m de un cauce con > 100 km² de cuenca (Rímac, Huaycoloro). Riesgo del píxel = mayor(modelo, 0,8 si es inundable). Motivo: la versión d perdió los 120 positivos de inundación de Sentinel-1 y Huachipa/Cajamarquilla salían "bajo". Con la regla: AUC 0,940 → 0,921, inundaciones INGEMMET marcadas 71 % → 88 %, niveles 11/9/24 → 4/15/25. Agregaría `peligro_principal` y `pct_inundable` a cada sector.
-  2. Número "donde vive gente" (negativos difíciles): 0,870 ± 0,074 medido por grupos, igual que el 0,940 (el 0,889 guardado se calculó con todos los puntos juntos).
-- Siguiente: commit del modelo y luego las herramientas del backend (`app/herramientas.py`, `ee_espacios.py`, `ee_pronostico.py`, alerta con 4 niveles y umbral provisional de 10 mm en 48 h). "Rayos de Sol" no aparece en INGEMMET ni en OSM.
+- Hecho (día 2, Eduardo): `scripts/ee_tabla_entrenamiento.py` → `data/entrenamiento.csv` (positivos del INGEMMET y Sentinel, negativos al azar); capas en el mapa; población por sector.
+- Hecho (día 3, modelo; Eduardo + Jessica, corrida final 1 dic 23:15 en la PC de Jessica): `scripts/ee_modelo_riesgo.py`. Random Forest en Earth Engine, validación espacial por bloques de 2 km, versión d (sin Sentinel y sin `frac_construida`). Cortes de nivel 0,3 / 0,6. El riesgo es un índice relativo 0-100, nunca "%".
+  - Regla de inundación APLICADA: píxel inundable = a < 5 m sobre el cauce y a < 500 m de un cauce con > 100 km² de cuenca (Rímac, Huaycoloro); riesgo del píxel = mayor(modelo, 0,8). El 0,8 lo elegimos nosotros (constante `INUND_VALOR`, dicho en "limites").
+  - Números (todos por grupos de la validación espacial): modelo solo AUC 0,940 ± 0,020; modelo + regla 0,921 ± 0,016. "Donde vive gente" (negativos difíciles): modelo solo 0,870 ± 0,074; modelo + regla 0,829 ± 0,050. Inundaciones del INGEMMET marcadas: 71 % → 88 %. Lo que se ve en el mapa es modelo + regla: en la página "Cómo funciona la IA" mostrar esos dos y el del modelo solo al lado.
+  - Niveles: 4 bajo / 15 medio / 25 alto. Cada sector tiene `riesgo`, `riesgo_modelo`, `pct_inundable`, `peligro_principal` ("huaico" o "inundación"; 6 sectores de Huachipa son de inundación) y `factores`.
+- Hecho (día 3, backend; Jessica): `app/herramientas.py` con `riesgo_sector`, `aviso_vigente`, `pronostico_lluvia`, `punto_seguro`, `que_hacer` y `alerta`; endpoints `/api/riesgo`, `/api/pronostico`, `/api/punto_seguro`, `/api/que_hacer`, `/api/alerta` (todos con `?ubicacion=` = nombre de sector o lugar, id o "lat, lon").
+  - `scripts/ee_pronostico.py` → `data/pronostico.json` (GFS, 48 h). Hay que correrlo para actualizar; si el periodo ya pasó, la herramienta lo marca `desactualizado`.
+  - `scripts/ee_espacios.py` → `data/puntos_seguros.geojson`: 468 espacios abiertos de OSM, 30 "aptos" (riesgo < 30, no inundables, a ≥ 100 m de una quebrada). En Chosica centro casi no hay aptos: `punto_seguro` lo dice y da aparte los "menos expuestos", sin presentarlos como seguros.
+  - `data/que_hacer.json`: texto literal de gob.pe (PCM: huaicos 37566, inundaciones 37568; teléfonos gob.pe/547). No agregar consejos propios.
+  - Alerta de 4 niveles: normal / atención / alerta / alerta alta. Hay detonante si el SENAMHI tiene aviso vigente para el distrito o si el pronóstico pasa de 10 mm en 48 h (`UMBRAL_LLUVIA_MM`, PROVISIONAL). VIGÍA nunca emite "alarma".
+- Ojo: "Rayos de Sol" no aparece en INGEMMET ni en OSM. "Quirio" cae en el sector La Esperanza y "Carossio" en San Antonio (por los registros del INGEMMET).
+- Falta (día 4): asistente con Gemini llamando a las funciones de `app/herramientas.py` y chat en la web.
+- Falta (para el modo Repetición): avisos del SENAMHI de marzo 2023.

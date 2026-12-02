@@ -169,8 +169,13 @@ mapa.on("load", async () => {
 window.verCapa = (id, on) => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", on ? "visible" : "none");
 const personas = p => p.poblacion ? `${Number(p.poblacion).toLocaleString("es-PE")} pers. · ` : "";
 // El riesgo es un índice relativo (0-100), no una probabilidad: nunca mostrarlo como "%"
+// Si el nivel no es bajo, se dice qué peligro pesa más en el sector (huaico o inundación)
+const peligro = p => p.peligro_principal && p.nivel !== "bajo" ? p.peligro_principal : "";
 const textoRiesgo = p => p.riesgo == null ? "riesgo pendiente"
-  : `riesgo ${p.nivel || ""} · índice ${Math.round(p.riesgo * 100)}/100`;
+  : `riesgo ${p.nivel || ""}${peligro(p) ? " de " + peligro(p) : ""} · índice ${Math.round(p.riesgo * 100)}/100`;
+// Versión corta para la lista, que va en una sola línea
+const textoLista = p => p.riesgo == null ? "riesgo pendiente"
+  : `${p.nivel || ""}${peligro(p) ? " (" + peligro(p) + ")" : ""} · ${Math.round(p.riesgo * 100)}/100`;
 
 function popup(e, html) {
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html(e.features[0])).addTo(mapa);
@@ -203,7 +208,7 @@ function pintarLista(feats) {
     const p = f.properties, li = document.createElement("li");
     li.dataset.id = p.id;
     li.innerHTML = `<span class="nom">${p.nombre}</span>
-      <span class="det">${textoRiesgo(p)} · ${personas(p)}${p.colegios} col. · ${p.salud} salud</span>`;
+      <span class="det">${textoLista(p)} · ${personas(p)}${p.colegios} col. · ${p.salud} salud</span>`;
     li.onclick = () => seleccionar(p.id);
     ul.appendChild(li);
   });
