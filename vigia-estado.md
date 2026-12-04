@@ -1,0 +1,207 @@
+# VIGÍA · SLAY HACKS: contexto del proyecto
+
+> Actualizado: jueves 3 de diciembre de 2026, 22:40 (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás.
+
+## 1. Qué es
+
+**VIGÍA** es un asistente de IA que le dice a cualquier persona si su zona de **Lurigancho-Chosica** (Lima, Perú) está en riesgo de **huaico o inundación** en las próximas 48 horas, y qué hacer. Se usa desde la web o desde Telegram, responde con datos oficiales y satelitales citando la fuente, y recibe fotos de los vecinos. Con **"la quebrada avisa"**, una foto enviada aguas arriba se convierte en un aviso para los suscriptores aguas abajo de la misma quebrada.
+
+- **Hackathon:** SLAY HACKS. **Plazo extendido:** la cabecera de Devpost marca el **viernes 25 dic 2026, 17:00 Lima** (5:00 pm EST), y las reglas dicen que manda esa fecha. El cuerpo de la página y las reglas todavía dicen 7 dic. **Meta del equipo: entregar el domingo 20 dic antes de las 12:00.** Congelar el código el **jueves 17 a las 20:00**.
+- **Plan vigente (2 al 20 dic):** [VIGÍA · Plan del 2 al 20 de diciembre](https://claude.ai/artifact/KL27zMocuY1TwJpgo9JwPh). Resumen en la sección 5.
+- **Equipo:** Jessica (egresada de Ingeniería de Sistemas, UTP) y Eduardo. Cada uno en su PC con Windows. Reparto base: Jessica, asistente, bot y web; Eduardo, Earth Engine, datos, métricas y pruebas.
+- **Criterios del jurado:** innovación 25 %, implementación técnica 25 %, impacto 20 %, IA y uso responsable 15 %, experiencia y presentación 15 %. El jurado es internacional: la entrega y el video van en inglés (o con subtítulos).
+- **Pitch:** "Los avisos oficiales llegan de arriba hacia abajo. Los huaicos también. VIGÍA convierte la foto del vecino de arriba en un aviso para todos los de abajo." (Antes: "Los avisos oficiales existen, pero nadie le pregunta a un portal si su casa está en peligro. A VIGÍA sí.")
+
+### Las funciones de IA
+1. **Asistente VIGÍA** (principal): Gemini con llamadas a funciones. Nunca responde de memoria; usa herramientas del backend (`app/herramientas.py`): `riesgo_sector`, `aviso_vigente`, `pronostico_lluvia`, `punto_seguro`, `que_hacer`, `alerta`, `aguas_abajo` (falta `reportes_cercanos`). **Aún no está en el repo** (parte de Jessica).
+2. **Reporte ciudadano con foto:** foto por Telegram → Gemini visión clasifica (huaico / inundación / nada, gravedad) → aparece en el mapa como "no verificado".
+3. **La quebrada avisa (nueva):** el reporte se ubica en su quebrada y se avisa a los suscriptores de los sectores aguas abajo (`data/quebradas.geojson`, `data/aguas_abajo.json`). Reglas:
+   - Sin aviso: Gemini dice "nada" o el punto está a más de 300 m de una quebrada (provisional).
+   - Aviso de vecino (no confirmado): 1 reporte de huaico o inundación con gravedad media o alta.
+   - Alerta comunitaria: 2 reportes de personas distintas en la misma quebrada en 30 min, o 1 reporte con aviso del SENAMHI vigente.
+   - Salvaguardas: nunca dice "evacúa"; rechaza fotos reenviadas o sin ubicación; máximo 3 reportes por persona por hora; la misma quebrada no repite nivel antes de 20 min; no promete tiempos de llegada; todo queda registrado en SQLite.
+4. **Mapa de riesgo con aprendizaje automático:** Random Forest en Google Earth Engine.
+5. **Qué vio el satélite (antes: "detección de cambios"):** imágenes Sentinel-2 de después de 2017 y de marzo 2023 y de las mismas fechas del año anterior, más una capa de "cerros que reverdecieron". **No hay capa de daños:** la detección automática de lodo y agua no supera al azar (ver sección 4).
+
+### Uso responsable (visible en la app)
+- Cada respuesta cita la fuente y la hora del dato, y aclara que no reemplaza las alertas oficiales (SISMATE, Defensa Civil).
+- Si no hay datos, lo dice. Ante una emergencia en curso: llamar a 105 (Policía), 116 (Bomberos), 115 (Defensa Civil).
+- Las fotos quedan como "no verificado".
+- Página "Cómo funciona la IA" con precisión, límites y datos usados.
+- No se envían nombres ni teléfonos a Gemini (nivel gratuito).
+
+### La demo (video de 3 min, modo "Repetición de marzo de 2023")
+1. Mapa de Chosica coloreado por riesgo con lista de sectores.
+2. Pregunta: "Vivo en Pedregal, ¿qué hago esta noche?" → riesgo, aviso SENAMHI, lluvia, punto seguro y qué llevar, con fuentes.
+3. **La quebrada avisa con dos celulares:** Jessica manda una foto desde Pedregal alto y el celular de Eduardo, suscrito aguas abajo, recibe el aviso; el recorrido se dibuja en el mapa. Usar foto propia o con licencia libre, nunca de noticias.
+4. Página "Cómo funciona la IA": imagen de satélite de 2023 junto al modelo, métricas, lo que VIGÍA no habría anticipado (18 mar 2023) y reglas contra falsas alarmas.
+
+### En qué se diferencia de lo que ya existe (para Devpost)
+- **SILVIA (SENAMHI):** avisos de activación de quebradas a 24 h, consultados en la web del SENAMHI. VIGÍA los usa como fuente.
+- **Geoquebradas (MINAM, feb 2026):** estima exposición hasta nivel distrital, pensado para autoridades; sin chatbot. VIGÍA baja a 44 sectores y responde preguntas.
+- **SISMATE:** mensajes del Estado a todos los celulares, de una sola vía.
+- **Yape "Reporta tu emergencia" (nov 2026):** reportes ciudadanos que van al Comando FEN. En VIGÍA el aviso vuelve a los vecinos aguas abajo.
+
+## 2. Repositorio y entorno
+
+- **Repo:** https://github.com/jessicasb20/SLAY-HACK-VIGIA (público). Eduardo es colaborador.
+- **Carpeta local:** Jessica en `C:\Users\USUARIO\Documents\vigia`; Eduardo en `C:\Users\eduar\Documents\SLAY-HACK-VIGIA`.
+- **Entorno:** `uv` con Python **3.12.16** fijado (`.python-version`, `uv.lock`). Las dos PCs tienen las mismas versiones.
+  - Correr: `uv run python ...` y `uv run uvicorn app.main:app --reload` (web en http://127.0.0.1:8000).
+  - Librerías nuevas: `uv add nombre`, nunca `pip install`.
+  - Rutina: `git pull --rebase` → `uv sync` → trabajar → commit → push.
+- **Secretos:** solo en `.env` (no se sube). Variables: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.6-flash`, `TELEGRAM_BOT_TOKEN`, `EE_PROJECT=vigia-chosica`. Plantilla en `.env.example`.
+- **Claude Code:** `CLAUDE.md` tiene las reglas del proyecto y `.claude/settings.json` bloquea que lea o edite `.env`, que haga `git push --force` y que use `pip install`. Claude Code pregunta antes de hacer push.
+- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling, shapely, SQLite (para suscriptores, reportes y alertas; aún no está), `pytest` (`uv run pytest`, 58 pruebas).
+
+### Cuentas
+- **Gemini:** clave de AI Studio. `gemini-3.8-flash` estuvo saturado (503), así que se usa `gemini-3.6-flash`. Siempre con timeout de 20 s, reintentos y modelos de respaldo (`gemini-3.6-flash` → `gemini-3.5-flash-lite`). google-genai lanza errores de **`httpx2`** (no `httpx`).
+- **Earth Engine:** proyecto de Google Cloud `vigia-chosica`, registrado como **no comercial, nivel Community** (sin facturación). Eduardo tiene los roles *Editor de recursos de Earth Engine* y *Consumidor de Service Usage*.
+- **Telegram:** bot oficial (Jessica, PC de la demo) y bot de pruebas de Eduardo. Un token no puede correr en dos PCs a la vez. Los registros de `httpx` están silenciados para que no se vea el token en la terminal (importante para grabar el video).
+
+## 3. Estructura
+
+```
+app/main.py              FastAPI: sirve la web y los endpoints /api/...
+app/herramientas.py      Herramientas del asistente; solo leen data/
+app/gemini.py            Llamada a Gemini con timeout, reintentos y modelos de respaldo (usarla siempre)
+app/vision.py            clasificar_foto(): huaico / inundación / nada, gravedad, confianza
+web/index.html           Mapa MapLibre: sectores, capas, quebradas, satélite, modo Repetición
+bot/bot.py               Bot de Telegram (por ahora responde "hola")
+pruebas/                 Pruebas automáticas (pytest), sin internet
+scripts/
+  descargar_osm.py, crear_sectores.py, descargar_ingemmet.py, descargar_espacios.py
+  ee_tabla_entrenamiento.py, ee_modelo_riesgo.py, ee_espacios.py     modelo de riesgo y puntos seguros
+  ee_pronostico.py               GFS a 48 h → data/pronostico.json (correr para actualizar)
+  ee_pronostico_historico.py     GFS de marzo 2023 y revisión del umbral de lluvia
+  ee_quebradas.py                red de quebradas y sectores aguas abajo
+  ee_cambios.py                  imágenes Sentinel-2 antes/después y reverdecimiento
+  descargar_avisos_2023.py       avisos de lluvia del SENAMHI de marzo 2023
+  probar_gemini.py, probar_earthengine.py, probar_quebradas.py, probar_vision.py, verificar_entorno.py
+data/
+  limite, barrios, colegios, salud, refugios, sectores, espacios_abiertos, puntos_seguros (.geojson)
+  ingemmet/ (inventario, procesos, zonas_criticas)
+  entrenamiento.csv / .geojson, variables_sectores.csv, riesgo.png, modelo_metricas.json
+  quebradas.geojson, aguas_abajo.json, cauces_osm.geojson
+  pronostico.json, pronostico_marzo_2023.json, umbral_lluvia.json
+  cambios.json, cambios/ (4 JPG y 2 PNG)
+  que_hacer.json
+  senamhi/aviso_hoy.json (actualizar a mano cada día después de las 13:00), senamhi/avisos_marzo_2023.json
+```
+
+## 4. Avance
+
+Los Días 1 a 3 están **terminados y comprobados contra el repo** (3 dic). De la Fase 1 está hecha **la parte de Eduardo**; la de Jessica (asistente, chat web, 30 preguntas) **no está en GitHub**: su último commit es del 1 dic. También está adelantada parte de la Fase 2 de Eduardo. Avance estimado de todo el proyecto: **alrededor de 35 %**.
+
+### Día 1 ✅
+- Repo con FastAPI, mapa MapLibre, bot y entorno uv idéntico en las dos PCs.
+- Datos OSM y 44 sectores. Población GHSL 2020 por sector: **231.565 personas** en total.
+- Aviso SENAMHI del 1 dic: no cubría Lurigancho (solo Yauyos: Alis, Laraos, Tomas).
+
+### Día 2 ✅
+**INGEMMET (Jessica):**
+- `inventario.geojson`: 432 puntos (270 flujos de detritos, 39 erosión fluvial, 5 inundación fluvial).
+- `procesos.geojson`: 355 polígonos del mapa de procesos de Lima Este (junio 2022), con grado (Medio, Alto, Muy alto) y estado. Pesa 4 MB.
+- `zonas_criticas.geojson`: 77 zonas con lo expuesto, la recomendación y el enlace al informe. Útil para el asistente.
+
+**Tabla de entrenamiento (Eduardo):** `data/entrenamiento.csv`, con 2.675 puntos (1.175 positivos y 1.500 negativos).
+- Positivos: INGEMMET zonas 541, INGEMMET inventario 314, Sentinel-2 100 + 100 (2017/2023), Sentinel-1 60 + 60.
+- 9 variables: elevación, pendiente, área de drenaje y altura sobre el cauce (MERIT Hydro), distancia a quebrada, distancia a río (HydroSHEDS), fracción construida (GHSL 2020), agua histórica (JRC), lluvia ene-mar (CHIRPS).
+- Fechas de los eventos: **2017** (Niño Costero): huaicos el 16 de enero (Pedregal, Rayos de Sol, Inka Kola) y del 15 al 17 de marzo (desborde del Huaycoloro en Huachipa, Cajamarquilla y Carapongo). **2023** (ciclón Yaku): del 12 al 18 de marzo (Huaycoloro el 12, quebradas de Chosica el 13 y 14, Pedregal el 18).
+- Sentinel-2 de 2017 usa nivel 1C (`COPERNICUS/S2_HARMONIZED`), porque en Perú no hay nivel 2A antes de 2019.
+
+**Web:** casillas para zonas e inventario del INGEMMET, ejemplos del modelo y espacios abiertos. La lista muestra personas por sector.
+
+### Día 3 ✅ (terminado según el equipo, 2 dic)
+
+**Parte A · Modelo (`scripts/ee_modelo_riesgo.py`).**
+- Random Forest en Earth Engine (`smileRandomForest`, 200 árboles, `minLeafPopulation=3`, modo PROBABILITY), con 2.629 puntos sin duplicados.
+- Validación cruzada **espacial** con bloques de 2 km (`StratifiedGroupKFold`, 5 grupos), midiendo con positivos del INGEMMET contra negativos.
+
+| Versión | AUC espacial | Exactitud | Precisión | Exhaustividad |
+|---|---|---|---|---|
+| a) todo | 0,929 ± 0,015 | 0,861 | 0,786 | 0,845 |
+| b) sin Sentinel | 0,940 ± 0,022 | 0,875 | 0,845 | 0,804 |
+| c) sin frac_construida | 0,927 ± 0,015 | 0,853 | 0,770 | 0,846 |
+| **d) sin ambos (elegida)** | **0,940 ± 0,020** | 0,875 | 0,850 | 0,800 |
+| d) validación al azar | 0,953 ± 0,008 | 0,897 | 0,880 | 0,829 |
+
+- **Números finales (corrida del 1 dic, 23:15; el 0,889 era de una corrida anterior y ya no vale):** modelo solo AUC 0,940 ± 0,020; modelo + regla de inundación 0,921 ± 0,016. "Donde vive gente" (negativos difíciles): modelo solo 0,870 ± 0,074; modelo + regla **0,829 ± 0,050**. Inundaciones del INGEMMET marcadas: 71 % → 88 %. Lo que se ve en el mapa es modelo + regla. Niveles: 4 sectores bajo, 15 medio, 25 alto.
+- **Importancia de las variables:** elevación 20,6 %, área de drenaje 16,8 %, distancia al río 15,3 %, pendiente 14,5 %, altura sobre el cauce 14,3 %, distancia a quebrada 10,2 %, lluvia 8,4 %, agua histórica 0 %.
+- **Riesgo por sector:** promedio de la probabilidad solo donde vive gente (frac_construida > 0,05). Es un **índice relativo 0-100**, nunca se muestra como "%" (hay 44 % de positivos en los datos, mucho más que en la realidad). Cada sector tiene `riesgo`, `nivel` y `factores`, y la API devuelve `riesgo_explicacion`.
+- **Cortes decididos:** bajo < 0,3; medio 0,3 a 0,6; alto ≥ 0,6. Reparto antes del componente de inundación: 11 sectores bajo (68 mil personas), 9 medio (97 mil), 24 alto (66 mil).
+- **Sectores con más riesgo:** La Rivera, Los Andenes Group, Emilio del Solar (87); Villa Chosicana, Brisas de California, Pedregal Alto (86); Nicolás de Piérola (85). Coinciden con las quebradas de las noticias.
+- **Componente de inundación** (para Huachipa, Cajamarquilla y Carapongo, que salían "bajo"): reglas transparentes (altura sobre el cauce < 5 m y a menos de 500 m del Rímac o el Huaycoloro); el riesgo del sector es **el mayor entre huaico (modelo) e inundación**.
+- `data/riesgo.png` (EPSG:3857, transparente por debajo de 0,3, opacidad 0,7) en la casilla "Probabilidad del modelo". El endpoint `/api/modelo` devuelve `modelo_metricas.json`, que incluye la sección `limites`.
+
+**Parte B · Herramientas del backend (`app/herramientas.py`).**
+- Cada respuesta trae `fuente`, `hora_dato` y `aviso_legal`. `ubicacion` es un nombre de sector o lugar, un id o "lat, lon" (la función que ubica se llama `buscar_sector`; si es ambiguo devuelve sugerencias).
+- `/api/riesgo`, `/api/pronostico`, `/api/punto_seguro`, `/api/que_hacer`, `/api/alerta`, `/api/aviso`.
+- Punto seguro: 468 espacios abiertos de OSM, 30 "aptos" (riesgo < 30, no inundables, a ≥ 100 m de una quebrada). En Chosica centro casi no hay aptos y la herramienta lo dice.
+- `que_hacer.json`: texto literal de gob.pe, sin consejos propios.
+- Alerta de 4 niveles: **normal / atención / alerta / alerta alta**. Hay detonante si hay aviso del SENAMHI vigente o si la lluvia pasa del umbral. VIGÍA nunca emite "alarma".
+- `probar_api.py` no está en el repo; hoy las comprobaciones son `uv run pytest` y `scripts/probar_quebradas.py`.
+
+### Fase 1 · parte de Eduardo ✅ (jue 3 dic)
+
+**Red de quebradas (`scripts/ee_quebradas.py`).**
+- `data/quebradas.geojson`: 2 ríos y 176 quebradas dentro del distrito, 21 con nombre. Cauces de MERIT Hydro (cuenca ≥ 0,25 km²), corregidos con el trazo de OpenStreetMap donde existe (en Pedregal el de MERIT se desviaba unos 500 m).
+- **126 de 176 "confirmadas"** por otra fuente (trazo de OSM, nombre, o zona de flujo de detritos del INGEMMET). Las otras 50, casi todas en la parte plana, no se dibujan ni reciben reportes.
+- `data/aguas_abajo.json` y herramienta `aguas_abajo(ubicacion)` / `/api/aguas_abajo` ("lat, lon" o nombre de quebrada; `&recorrido=true` da la línea). Distancias provisionales: sector a < 250 m del cauce; punto a < 300 m.
+- El recorrido se detiene en el Rímac; los sectores río abajo van aparte. Los km son distancia por el cauce, nunca tiempo de llegada.
+- **Para la demo:** el sector "Pedregal Alto" está en la parte BAJA de la quebrada; la parte alta cae en "San Antonio". Reportar desde arriba (por ejemplo -11.9221, -76.7023) y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre.
+- Las quebradas son cauces secos casi todo el año: en una imagen de satélite solo se ve con agua el Rímac.
+
+**Lluvia: GFS de marzo de 2023 y umbral (`scripts/ee_pronostico_historico.py`).**
+- La regla anterior (el mayor entre el distrito y 15 km alrededor, ≥ 10 mm) se cumplía el **63 %** de los días de diciembre a abril: no servía.
+- **Regla decidida (Eduardo, 3 dic): máximo dentro del distrito ≥ 15 mm en 48 h.** Se cumple el 6,3 % de los días (unos 9 por temporada). En marzo de 2023 pasa el 8, 9, 10, 12, 13 y 14 (el 12-14 dio 21,7 / 24,2 / 21,9 mm); no pasa del 15 al 18 (11,4 / 6,5 / 6,4 / 12,0).
+- Con un solo episodio conocido no se puede medir una tasa de aciertos.
+
+**Satélite (`scripts/ee_cambios.py`).**
+- Las máscaras automáticas de lodo (Sentinel-2) y agua (Sentinel-1) **no distinguen nada**: del "lodo" solo 3 % (2017) y 7 % (2023) cae en zonas de huaico del INGEMMET, frente a 31 % por azar; el "agua" da 8-9 % frente a 9 %. No se muestran.
+- **Decidido (Eduardo, 3 dic):** mostrar antes/después real. Cuatro imágenes Sentinel-2 en color real (después del evento y mismas fechas del año anterior, para que las sombras sean iguales) y la capa "cerros que reverdecieron" (solo laderas de 10° o más): 4 311 ha en 2017 y 3 301 ha en 2023. Indica dónde llovió, no daños.
+- Esto respalda haber elegido la versión d del modelo (sin los puntos de Sentinel).
+
+### Adelantado de la Fase 2 (Eduardo, jue 3 dic)
+
+- **`app/gemini.py`:** llamada a Gemini con timeout, reintentos y respaldo. El asistente debe usarla.
+- **`app/vision.py`:** `clasificar_foto(bytes)` → tipo, gravedad, confianza, descripción y si parece captura. Quita los metadatos antes de enviar. Probado con 12 fotos de licencia libre (5 de lodo o huaico, 7 sin nada), todas bien; **falta probar inundación y las 20 fotos propias**. Tarda 4 a 11 s por foto.
+- **Modo Repetición:** `?fecha=2023-03-13` o `?modo=repeticion_2023` en `/api/alerta`, `/api/pronostico`, `/api/aviso_vigente`; `/api/repeticion` lista los días. En la web, selector de día y cartel "SIMULACIÓN".
+  - De 2023 solo queda el aviso meteorológico de lluvia (no el de activación de quebradas); cuenta como detonante desde naranja (regla provisional).
+  - **El 18 de marzo de 2023 hubo huaicos y VIGÍA no habría tenido detonante.** La web lo dice; no esconderlo en el video.
+- **Mapa:** clic en una quebrada dibuja el recorrido aguas abajo; el globo de un sector muestra su nivel de alerta; ya se ven los nombres de los sectores.
+- **`pruebas/`:** 58 pruebas con `pytest`.
+
+### Lo que falta
+
+- **Jessica, Fase 1:** asistente con function calling, `/api/chat`, chat web, 30 preguntas.
+- **Jessica, Fase 2:** SQLite, suscripción, preguntas en el bot, "la quebrada avisa", avisos diarios, Repetición en el bot.
+- **Eduardo, Fase 2 (depende de las tablas SQLite):** `/api/reportes`, `/api/alertas`, capa de reportes "no verificado"; prueba de `vision.py` con 20 fotos propias.
+- **Fases 3 y 4 completas:** página "Cómo funciona la IA", celular y ES/EN, atribuciones, hosting, README final, video y Devpost.
+- **Pendientes sueltos:** `aviso_hoy.json` sigue con la consulta del 1 dic y no está decidido quién lo actualiza; el guion del video todavía cita AUC 0,889 y "radar de 2023".
+
+## 5. Plan del 2 al 20 de diciembre (resumen)
+
+Detalle día por día y por persona en [VIGÍA · Plan del 2 al 20 de diciembre](https://claude.ai/artifact/KL27zMocuY1TwJpgo9JwPh).
+
+| Fase | Fechas | Qué se hace | Listo cuando |
+|---|---|---|---|
+| 1 · Núcleo de IA | mié 2 – dom 6 | Asistente con function calling, chat web, 30 preguntas de prueba; `quebradas.geojson` y `aguas_abajo.json`; capas de detección de cambios; GFS de marzo 2023 y umbral de 10 mm | "Vivo en Pedregal…" responde con fuente y hora; ≥ 27 de 30 preguntas bien |
+| 2 · Telegram y "la quebrada avisa" | lun 7 – dom 13 | SQLite, suscripción por zona, preguntas en el bot, `app/vision.py`, la quebrada avisa, avisos diarios automáticos, recorrido aguas abajo en el mapa, modo Repetición en bot y web, `pytest` | Una foto desde Pedregal alto hace vibrar el celular suscrito aguas abajo; una foto reenviada o de calle seca no avisa a nadie |
+| 3 · Transparencia, diseño y despliegue | lun 14 – jue 17 | Página "Cómo funciona la IA", web en celular y botón ES/EN, atribuciones de datos, hosting gratuito de web y bot, README en inglés; congelar jue 17 a las 20:00 | Enlace público funcionando, README instalable desde cero, demo 3 veces sin errores |
+| 4 · Video y entrega | vie 18 – dom 20 | Guion y grabación (OBS, dos celulares), edición con subtítulos en inglés, YouTube no listado, texto de Devpost en inglés con comparación frente a SILVIA, Geoquebradas, SISMATE y Yape | Enviado el dom 20 antes de las 12:00 |
+
+**Opcional, solo si sobra tiempo:** prueba con vecinos reales de Lima Este, dejarlo funcionando en temporada de lluvias, automatizar el aviso del SENAMHI, comparar con Geoquebradas. Próximos pasos para Devpost: WhatsApp y avisos en quechua (con validación de hablantes).
+
+## 6. Decisiones y avisos importantes
+
+- `FAO/GAUL/2015/level2` en Perú es nivel **provincia**: para recortar el distrito se usa `data/limite.geojson`.
+- Earth Engine calcula una vez y guarda archivos en `data/`; la web y el bot solo leen esos archivos.
+- Los datos (OSM, INGEMMET, Earth Engine) los genera **una sola persona** y los sube; la otra hace `git pull`.
+- OSM casi no tiene refugios en Chosica, así que el punto seguro sale de los espacios abiertos y no es oficial.
+- overpass-api.de dio un certificado vencido; el servidor de respaldo funcionó. El servidor del INGEMMET necesita `truststore` por su certificado intermedio.
+- No mostrar el token de Telegram ni el `.env` en capturas ni en el video.
+- Para ver la web sin capturas, Claude Code puede abrirla con el Edge instalado en modo sin ventana (Playwright; receta en `CLAUDE.md`).
+- Los ids de quebradas (Q001...) cambian si se regeneran: buscar por nombre o coordenadas.
+- Actualizar `data/senamhi/aviso_hoy.json` cada día (el aviso sale desde las 13:00) en senamhi.gob.pe/mapas/mapa-quebradas/index.php.
+- Citar en la web y el README todas las fuentes de datos (OSM con "© OpenStreetMap contributors", INGEMMET, Copernicus, GHSL, CHIRPS, MERIT Hydro, HydroSHEDS, JRC).

@@ -29,6 +29,7 @@ scripts/           Descarga de OSM, sectores, pruebas de Gemini/Earth Engine, ve
 data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores) y data/senamhi/aviso_hoy.json
 data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inventario y zonas_criticas (puntos)
 .claude/settings.json   Permisos de Claude Code: bloquea leer/editar .env, pip install y git push --force
+vigia-estado.md    Resumen del proyecto en lenguaje llano (qué es, avance, qué falta): para retomar en otro chat
 ```
 
 ## Convenciones
