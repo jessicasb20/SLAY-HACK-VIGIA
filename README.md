@@ -32,6 +32,8 @@ uv run python scripts/crear_sectores.py
 uv run python scripts/descargar_ingemmet.py   # mapped debris-flow zones -> data/ingemmet/
 uv run python scripts/ee_quebradas.py         # ravine network + downstream sectors -> data/quebradas.geojson, data/aguas_abajo.json
 uv run python scripts/probar_quebradas.py     # offline check of the ravine network (five known ravines)
+uv run python scripts/ee_pronostico.py        # GFS 48-hour rain forecast -> data/pronostico.json (run to refresh)
+uv run python scripts/ee_pronostico_historico.py  # archived GFS forecasts: March 2023 replay + rain-threshold check
 ```
 
 ## Structure
