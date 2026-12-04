@@ -25,7 +25,8 @@
   .det { font-size:12px; color:var(--suave); white-space:nowrap; }
   #mapa { height:100vh; }
   .leyenda label { cursor:pointer; } .leyenda { position:absolute; right:12px; bottom:28px; background:#fff; padding:8px 10px; border-radius:8px;
-             font-size:12px; box-shadow:0 1px 4px rgba(0,0,0,.15); line-height:1.7; }
+             font-size:12px; box-shadow:0 1px 4px rgba(0,0,0,.15); line-height:1.7;
+             max-height:calc(100vh - 60px); overflow-y:auto; }
   .pt { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
   @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} }
 </style>
@@ -75,6 +76,8 @@ const mapa = new maplibregl.Map({
   zoom: 11.3,
   style: {
     version: 8,
+    // Letras para los nombres de los sectores (sin esto MapLibre no dibuja ningún texto)
+    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
     sources: { osm: { type: "raster", tileSize: 256,
       tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
       attribution: "© colaboradores de OpenStreetMap" } },
@@ -100,7 +103,7 @@ mapa.on("load", async () => {
   mapa.addLayer({ id: "sectores-line", type: "line", source: "sectores",
     paint: { "line-color": "#475569", "line-width": 0.8 } });
   mapa.addLayer({ id: "sectores-label", type: "symbol", source: "sectores", minzoom: 12.5,
-    layout: { "text-field": ["get", "nombre"], "text-size": 11 },
+    layout: { "text-field": ["get", "nombre"], "text-size": 11, "text-font": ["Noto Sans Regular"] },
     paint: { "text-color": "#1e293b", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
 
   // Imágenes de satélite de antes y después de 2017 y 2023. Van encima del color de los sectores y

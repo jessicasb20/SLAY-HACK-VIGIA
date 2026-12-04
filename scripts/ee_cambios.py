@@ -54,7 +54,8 @@ PERIODOS = {
              "vis": {"min": 0.03, "max": 0.30, "gamma": 1.3}},
 }
 VERDOR_SUBE_NDVI = 0.10       # el índice de vegetación (NDVI) sube al menos esto...
-VERDOR_MAX_NDVI_ANTES = 0.20  # ...en suelo que antes estaba casi pelado (deja fuera chacras y parques)
+VERDOR_MAX_NDVI_ANTES = 0.20  # ...en suelo que antes estaba casi pelado (deja fuera parques y cultivos permanentes)...
+VERDOR_MIN_PENDIENTE = 10     # ...y en ladera (grados): en el valle plano, lo que "reverdece" son chacras recién sembradas
 COLOR_VERDOR = "#16a34a"
 # ----------------------------------------------------------------------------------
 
@@ -134,6 +135,7 @@ def main():
 
     # ---------- qué se pide a Earth Engine: una banda de 0 a 255 por cada cosa ----------
     bandas, capas = [], {}
+    pendiente = ee.Terrain.slope(ee.Image("USGS/SRTMGL1_003"))  # grados, del modelo de elevación SRTM (30 m)
     for anio, p in PERIODOS.items():
         medianas = {m: s2_mediana(p["coleccion"], *p[m], caja) for m in ("antes", "despues")}
         for momento, img in medianas.items():
@@ -149,7 +151,7 @@ def main():
             }
         sube = ndvi(medianas["despues"]).subtract(ndvi(medianas["antes"]))
         bandas.append(sube.gte(VERDOR_SUBE_NDVI).And(ndvi(medianas["antes"]).lt(VERDOR_MAX_NDVI_ANTES))
-                      .rename(f"verdor_{anio}"))
+                      .And(pendiente.gte(VERDOR_MIN_PENDIENTE)).rename(f"verdor_{anio}"))
         capas[f"verdor_{anio}"] = {
             "archivo": f"cambios/verdor_{anio}.png", "tipo": "verdor", "evento": anio, "color": COLOR_VERDOR,
             "titulo": f"Cerros que reverdecieron ({anio})",
@@ -237,12 +239,14 @@ def main():
             "imagen": "Color real. Cada píxel es la mediana de las imágenes sin nubes del periodo: no es una foto de un "
                       "día, y lo que duró pocos días (agua, lodo fresco) no aparece. 'Antes' son las mismas fechas del año "
                       "anterior, para que las sombras de los cerros sean iguales en las dos imágenes.",
-            "verdor": f"Suelo casi sin vegetación antes (NDVI menor que {str(VERDOR_MAX_NDVI_ANTES).replace('.', ',')}) "
+            "verdor": f"Laderas (pendiente de {VERDOR_MIN_PENDIENTE}° o más) casi sin vegetación antes "
+                      f"(NDVI menor que {str(VERDOR_MAX_NDVI_ANTES).replace('.', ',')}) "
                       f"cuyo NDVI subió {str(VERDOR_SUBE_NDVI).replace('.', ',')} o más frente a las mismas fechas del año anterior. Señala dónde llovió lo "
                       f"suficiente para que brotara vegetación. No señala huaicos ni daños.",
         },
         "limites": [
             "A 10 m por píxel el lodo de un huaico no se distingue del suelo de alrededor: estas capas no muestran daños.",
+            "El reverdecimiento solo se marca en laderas: en el valle plano lo que cambia de un año a otro son las chacras.",
             "El reverdecimiento depende también del tipo de suelo y de la orientación del cerro: que una ladera no "
             "reverdezca no quiere decir que ahí no llovió.",
             "La imagen de 2017 no tiene corrección atmosférica (no existe para esa fecha en Perú): los colores no son "

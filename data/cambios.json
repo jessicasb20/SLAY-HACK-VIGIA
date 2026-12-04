@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-03T22:09-05:00",
+ "generado": "2026-12-03T22:19-05:00",
  "fuente": "Copernicus Sentinel-2 (ESA), procesado en Google Earth Engine",
  "atribucion": "Contiene datos modificados de Copernicus Sentinel (2016-2023)",
  "limites_imagen": [
@@ -12,10 +12,11 @@
  "pixel_m": 10,
  "que_muestra": {
   "imagen": "Color real. Cada píxel es la mediana de las imágenes sin nubes del periodo: no es una foto de un día, y lo que duró pocos días (agua, lodo fresco) no aparece. 'Antes' son las mismas fechas del año anterior, para que las sombras de los cerros sean iguales en las dos imágenes.",
-  "verdor": "Suelo casi sin vegetación antes (NDVI menor que 0,2) cuyo NDVI subió 0,1 o más frente a las mismas fechas del año anterior. Señala dónde llovió lo suficiente para que brotara vegetación. No señala huaicos ni daños."
+  "verdor": "Laderas (pendiente de 10° o más) casi sin vegetación antes (NDVI menor que 0,2) cuyo NDVI subió 0,1 o más frente a las mismas fechas del año anterior. Señala dónde llovió lo suficiente para que brotara vegetación. No señala huaicos ni daños."
  },
  "limites": [
   "A 10 m por píxel el lodo de un huaico no se distingue del suelo de alrededor: estas capas no muestran daños.",
+  "El reverdecimiento solo se marca en laderas: en el valle plano lo que cambia de un año a otro son las chacras.",
   "El reverdecimiento depende también del tipo de suelo y de la orientación del cerro: que una ladera no reverdezca no quiere decir que ahí no llovió.",
   "La imagen de 2017 no tiene corrección atmosférica (no existe para esa fecha en Perú): los colores no son comparables con los de 2023."
  ],
@@ -89,8 +90,8 @@
     "2017-03-18",
     "2017-05-15"
    ],
-   "hectareas_en_la_imagen": 11624,
-   "hectareas_en_el_distrito": 4494
+   "hectareas_en_la_imagen": 11162,
+   "hectareas_en_el_distrito": 4311
   },
   "s2_2023_antes": {
    "archivo": "cambios/s2_2023_antes.jpg",
@@ -134,8 +135,8 @@
     "2023-03-19",
     "2023-04-30"
    ],
-   "hectareas_en_la_imagen": 8654,
-   "hectareas_en_el_distrito": 3546
+   "hectareas_en_la_imagen": 8166,
+   "hectareas_en_el_distrito": 3301
   }
  }
 }
