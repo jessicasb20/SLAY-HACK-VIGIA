@@ -18,6 +18,11 @@
   .sub { margin:4px 0 0; font-size:13px; color:var(--suave); }
   #aviso { margin:10px 0 0; padding:8px 10px; border-radius:8px; font-size:13px; background:#f3f4f6; }
   #aviso.on { background:#fff1e6; color:#9a3412; }
+  #rep-dia { margin:8px 0 0; width:100%; padding:6px 8px; border:1px solid var(--borde); border-radius:8px; font:inherit; font-size:13px; }
+  /* Cartel del modo Repetición: siempre visible sobre el mapa mientras se mira un día de 2023 */
+  #cartel { position:absolute; top:10px; left:340px; right:0; margin:0 auto; width:fit-content; max-width:60vw; z-index:2;
+            background:#facc15; color:#1c1917; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600;
+            text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.3); }
   #buscar { margin:10px 18px; padding:8px 10px; border:1px solid var(--borde); border-radius:8px; font:inherit; }
   #lista { list-style:none; margin:0; padding:0 8px 12px; overflow-y:auto; flex:1; }
   #lista li { padding:9px 10px; border-radius:8px; cursor:pointer; display:flex; flex-direction:column; gap:2px; }  #lista li:hover, #lista li.sel { background:#f3f4f6; }
@@ -28,7 +33,7 @@
              font-size:12px; box-shadow:0 1px 4px rgba(0,0,0,.15); line-height:1.7;
              max-height:calc(100vh - 60px); overflow-y:auto; }
   .pt { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
-  @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} }
+  @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} #cartel{left:0; max-width:90vw;} }
 </style>
 </head>
 <body>
@@ -37,11 +42,13 @@
     <h1>VIG<span>Í</span>A</h1>
     <p class="sub">Riesgo de huaico e inundación · Lurigancho-Chosica</p>
     <div id="aviso">Consultando aviso del SENAMHI…</div>
+    <select id="rep-dia" hidden title="Modo Repetición: ver lo que VIGÍA habría respondido cada día de marzo de 2023"></select>
   </header>
   <input id="buscar" placeholder="Buscar sector…" autocomplete="off">
   <ul id="lista"></ul>
 </aside>
 <div id="mapa"></div>
+<div id="cartel" hidden></div>
 <div class="leyenda">
   <div><span class="pt" style="background:#2563eb"></span>Colegio</div>
   <div><span class="pt" style="background:#059669"></span>Salud</div>
@@ -196,6 +203,12 @@ mapa.on("load", async () => {
     layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
     paint: { "line-color": ["match", ["get", "tipo"], "río", "#1d4ed8", "#0e7490"],
              "line-width": ["case", ["==", ["get", "tipo"], "río"], 3.5, ["==", ["get", "nombre"], null], 1.2, 2.6] } });
+  // Recorrido aguas abajo desde un punto (línea gruesa encima de las quebradas)
+  mapa.addSource("recorrido", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  mapa.addLayer({ id: "recorrido", type: "line", source: "recorrido", layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#be123c", "line-width": 5, "line-opacity": 0.85 } });
+  mapa.on("click", "quebradas", e => verRecorrido(e.lngLat.lat, e.lngLat.lng));
+
   mapa.on("click", "quebradas", e => popup(e, f => {
     const p = f.properties, esRio = p.tipo === "río";
     // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
@@ -204,7 +217,8 @@ mapa.on("load", async () => {
       ${esRio ? "" : "Cauce seco casi todo el año: lleva agua y lodo cuando llueve fuerte en los cerros.<br>"}
       ${p.largo_km} km · cuenca de ${p.cuenca_km2} km²<br>
       ${p.desemboca_en_nombre ? "desemboca en: " + p.desemboca_en_nombre + "<br>" : ""}
-      ${respaldo.length ? "confirmada por: " + respaldo.join(", ") : "trazo: " + p.trazo}`;
+      ${respaldo.length ? "confirmada por: " + respaldo.join(", ") : "trazo: " + p.trazo}
+      <div class="recorrido-pop" style="margin-top:4px">Buscando los sectores aguas abajo…</div>`;
   }));
   mapa.on("mouseenter", "quebradas", () => mapa.getCanvas().style.cursor = "pointer");
   mapa.on("mouseleave", "quebradas", () => mapa.getCanvas().style.cursor = "");
@@ -217,8 +231,17 @@ mapa.on("load", async () => {
       const fac = typeof f.properties.factores === "string" ? JSON.parse(f.properties.factores) : (f.properties.factores || []);
       return `<b>${f.properties.nombre}</b><br>${textoRiesgo(f.properties)}<br>
         ${fac.length ? `<ul style="margin:4px 0;padding-left:16px">${fac.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
-        ${personas(f.properties)}${f.properties.colegios} colegios · ${f.properties.salud} salud`;
+        ${personas(f.properties)}${f.properties.colegios} colegios · ${f.properties.salud} salud
+        <div class="alerta-pop" style="margin-top:4px">Consultando el nivel de alerta…</div>`;
     });
+    // Nivel de alerta del sector: el de hoy o, en modo Repetición, el del día elegido
+    const caja = [...document.querySelectorAll(".alerta-pop")].pop();
+    fetch(`/api/alerta?ubicacion=${e.features[0].properties.id}${fechaSim ? "&fecha=" + fechaSim : ""}`)
+      .then(r => r.json()).then(a => {
+        if (!a.encontrado) { caja.textContent = ""; return; }
+        const faltan = a.datos_que_faltan.length ? ` (falta: ${a.datos_que_faltan.join(", ")})` : "";
+        caja.innerHTML = `Alerta ${fechaSim ? "el " + fechaCorta(fechaSim) : "hoy"}: <b>${a.nivel_alerta}</b>${faltan}`;
+      }).catch(() => { caja.textContent = ""; });
   });
 
   // Encuadrar el distrito
@@ -230,6 +253,23 @@ mapa.on("load", async () => {
   pintarLista(sectores.features);
 });
 
+// Dibuja por dónde sigue el cauce aguas abajo de un punto y lista los sectores que toca.
+// La usará también la capa de reportes: verRecorrido(latitud, longitud).
+window.verRecorrido = async (lat, lon) => {
+  const r = await fetch(`/api/aguas_abajo?ubicacion=${lat.toFixed(5)},${lon.toFixed(5)}&recorrido=true`)
+    .then(r => r.json()).catch(() => null);
+  const ok = r && r.encontrado;
+  mapa.getSource("recorrido").setData({ type: "FeatureCollection",
+    features: ok ? [{ type: "Feature", properties: {}, geometry: r.recorrido }] : [] });
+  const caja = [...document.querySelectorAll(".recorrido-pop")].pop();
+  if (!caja) return r;
+  if (!ok) { caja.textContent = r ? r.mensaje : ""; return r; }
+  const sectores = r.sectores_aguas_abajo.map(s => s.nombre).join(" → ") || "ningún sector";
+  caja.innerHTML = `<b>Aguas abajo de este punto</b> (${String(r.largo_del_recorrido_km).replace(".", ",")} km de cauce):<br>
+    ${sectores}${r.desemboca_en ? "<br>desemboca en: " + r.desemboca_en.nombre : ""}
+    <br><span style="color:#5d6675">Distancia por el cauce, no tiempo de llegada.</span>`;
+  return r;
+};
 window.verCapa = (id, on) => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", on ? "visible" : "none");
 const personas = p => p.poblacion ? `${Number(p.poblacion).toLocaleString("es-PE")} pers. · ` : "";
 // El riesgo es un índice relativo (0-100), no una probabilidad: nunca mostrarlo como "%"
@@ -280,15 +320,54 @@ function pintarLista(feats) {
 }
 document.getElementById("buscar").oninput = () => pintarLista(todos);
 
-fetch("/api/aviso").then(r => r.json()).then(a => {
-  const el = document.getElementById("aviso");
-  if (a.vigente && a.cubre_lurigancho) {
-    el.className = "on";
-    el.textContent = `⚠ Aviso SENAMHI nivel ${a.nivel} vigente hasta ${a.fin}`;
-  } else {
-    el.textContent = `Sin aviso de quebradas para Lurigancho (consulta: ${a.fecha_consulta || "—"})`;
+// ----- Aviso de hoy y modo Repetición (marzo de 2023) -----
+let fechaSim = "";       // "" = hoy; "2023-03-13" = se está mirando ese día
+let diasRepeticion = [];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const fechaCorta = f => `${+f.slice(8)} ${MESES[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}`;
+const mm = v => String(v).replace(".", ",");
+// "rojo" -> "aviso rojo"; "sin aviso (blanco)" -> "sin aviso"
+const textoAvisoLluvia = color => color.startsWith("sin") ? "sin aviso" : "aviso " + color;
+
+function pintarAviso() {
+  const el = document.getElementById("aviso"), cartel = document.getElementById("cartel");
+  cartel.hidden = !fechaSim;
+  if (fechaSim) {
+    const d = diasRepeticion.find(d => d.fecha === fechaSim);
+    cartel.textContent = `SIMULACIÓN · ${fechaCorta(fechaSim)} · así habría respondido VIGÍA ese día. No es la situación actual.`;
+    el.className = d.hay_detonante ? "on" : "";
+    el.textContent = `${fechaCorta(fechaSim)}: ${textoAvisoLluvia(d.aviso_senamhi)} de lluvia del SENAMHI · pronóstico: hasta `
+      + `${mm(d.mm_distrito_maximo)} mm en 48 h · ${d.hay_detonante ? "hay detonante" : "sin detonante"}. `
+      + (d.hubo_huaicos ? `Ese día hubo huaicos en el distrito${d.hay_detonante ? "." : ": VIGÍA no lo habría anticipado."}` : "");
+    return;
   }
-});
+  fetch("/api/aviso").then(r => r.json()).then(a => {
+    if (a.vigente && a.cubre_lurigancho) {
+      el.className = "on";
+      el.textContent = `⚠ Aviso SENAMHI nivel ${a.nivel} vigente hasta ${a.fin}`;
+    } else {
+      el.className = "";
+      el.textContent = `Sin aviso de quebradas para Lurigancho (consulta: ${a.fecha_consulta || "—"})`;
+    }
+  });
+}
+pintarAviso();
+
+fetch("/api/repeticion").then(r => r.json()).then(rep => {
+  if (!rep.hay_dato) return;
+  diasRepeticion = rep.dias;
+  const elegir = document.getElementById("rep-dia");
+  elegir.add(new Option("Hoy", ""));
+  for (const d of rep.dias)
+    elegir.add(new Option(`Repetición · ${fechaCorta(d.fecha)} · ${textoAvisoLluvia(d.aviso_senamhi)}`
+      + `${d.hubo_huaicos ? " · huaicos" : ""}`, d.fecha));
+  elegir.onchange = () => {
+    fechaSim = elegir.value;
+    document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());  // los globos abiertos son de otro día
+    pintarAviso();
+  };
+  elegir.hidden = false;
+}).catch(() => {});
 </script>
 </body>
 </html>

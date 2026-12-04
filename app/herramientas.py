@@ -12,6 +12,9 @@ dice que el dato falta. Cada respuesta trae "fuente" y "hora_dato" para poder ci
     alerta(ubicacion)             junta todo en un nivel de alerta de 4 escalones
     aguas_abajo(ubicacion)        sectores por donde sigue la quebrada aguas abajo de un punto
 
+Modo Repetición (marzo de 2023): aviso_vigente, pronostico_lluvia y alerta aceptan fecha="2023-03-13"
+y responden con lo que se sabía ese día (días disponibles: repeticion()). Sin fecha, responden con lo de hoy.
+
 "ubicacion" puede ser el nombre de un sector o lugar ("Pedregal Alto", "Quirio"),
 el id de un sector ("S012") o coordenadas "latitud, longitud". En aguas_abajo es
 "latitud, longitud" o el nombre de una quebrada.
@@ -41,6 +44,11 @@ MAX_DIST_PUNTO_M = 2000      # no se sugieren puntos seguros más lejos que esto
 MIN_DIST_QUEBRADA_M = 100    # igual que en scripts/ee_espacios.py
 MAX_DIST_REPORTE_M = 300     # PROVISIONAL: un punto se asigna a una quebrada si está a menos de esto del cauce
 NIVELES_ALERTA = ["normal", "atención", "alerta", "alerta alta"]
+# Modo Repetición: de marzo de 2023 solo queda el aviso METEOROLÓGICO de lluvia del SENAMHI (amarillo,
+# naranja, rojo), no el de activación de quebradas. Cuenta como detonante desde este nivel (3 = naranja).
+# PROVISIONAL: lo elegimos nosotros.
+REPETICION_NIVEL_MINIMO = 3
+REPETICION_FECHA_INICIAL = "2023-03-13"   # el día que se muestra si se pide la repetición sin fecha
 # ----------------------------------------------------------------------------------
 
 AVISO_LEGAL = ("VIGÍA no reemplaza las alertas oficiales del SENAMHI, INDECI ni de la municipalidad. "
@@ -193,8 +201,78 @@ def riesgo_sector(ubicacion: str) -> dict:
     }
 
 
-def aviso_vigente(ubicacion: str = "") -> dict:
-    """Aviso de activación de quebradas del SENAMHI (se guarda a mano en data/senamhi/aviso_hoy.json)."""
+# ------------------------------ modo Repetición ------------------------------
+
+REPETICION_NOTA = ("SIMULACIÓN con los datos del {fecha}: es lo que VIGÍA habría respondido ese día. "
+                   "No describe la situación actual.")
+
+
+def _dia_repeticion(fecha: str) -> dict:
+    """Los datos guardados de un día de marzo de 2023: {"aviso": ..., "lluvia": ...} o {"error": ...}."""
+    avisos, lluvias = _leer("senamhi/avisos_marzo_2023.json"), _leer("pronostico_marzo_2023.json")
+    if not avisos or not lluvias:
+        return {"error": "Faltan los datos de marzo de 2023 (scripts/descargar_avisos_2023.py y "
+                         "scripts/ee_pronostico_historico.py)."}
+    aviso = next((d for d in avisos["dias"] if d["fecha"] == fecha), None)
+    lluvia = next((d for d in lluvias["dias"] if d["fecha"] == fecha), None)
+    if not aviso or not lluvia:
+        dias = sorted({d["fecha"] for d in avisos["dias"]} & {d["fecha"] for d in lluvias["dias"]})
+        return {"error": f"No hay datos guardados para '{fecha}'. La repetición va del {dias[0]} al {dias[-1]}."}
+    return {"aviso": aviso, "lluvia": lluvia, "avisos": avisos, "lluvias": lluvias}
+
+
+def repeticion() -> dict:
+    """Los días que se pueden repetir (marzo de 2023), con el aviso, la lluvia pronosticada y si hubo huaicos."""
+    avisos, lluvias = _leer("senamhi/avisos_marzo_2023.json"), _leer("pronostico_marzo_2023.json")
+    if not avisos or not lluvias:
+        return {"hay_dato": False, "mensaje": _dia_repeticion("")["error"]}
+    por_fecha = {d["fecha"]: d for d in avisos["dias"]}
+    dias = []
+    for ll in lluvias["dias"]:
+        a = por_fecha.get(ll["fecha"])
+        if not a:
+            continue
+        por_aviso, por_lluvia = a["nivel"] >= REPETICION_NIVEL_MINIMO, ll["distrito"]["maximo_mm"] >= UMBRAL_LLUVIA_MM
+        dias.append({"fecha": ll["fecha"], "aviso_senamhi": a["color"], "detonante_por_aviso": por_aviso,
+                     "mm_distrito_maximo": ll["distrito"]["maximo_mm"], "detonante_por_lluvia": por_lluvia,
+                     "hay_detonante": por_aviso or por_lluvia, "hubo_huaicos": ll["hubo_huaicos"]})
+    return {
+        "hay_dato": True, "modo": "repeticion_2023", "fecha_inicial": REPETICION_FECHA_INICIAL, "dias": dias,
+        "que_es": "Repetición de marzo de 2023 (ciclón Yaku): lo que VIGÍA habría respondido cada día con el aviso "
+                  "del SENAMHI y el pronóstico de lluvia de ese día. El mapa de riesgo es el actual.",
+        "limites": [
+            avisos["que_es"],
+            lluvias["hubo_huaicos_nota"],
+            f"El aviso cuenta como detonante desde el nivel naranja (regla provisional del equipo) y la lluvia "
+            f"desde {UMBRAL_LLUVIA_MM} mm. Los días con huaicos sin detonante son los que VIGÍA no habría anticipado.",
+        ],
+        "fuente": [avisos["fuente"], lluvias["fuente"]], "aviso_legal": AVISO_LEGAL,
+    }
+
+
+def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
+    """Aviso de activación de quebradas del SENAMHI (se guarda a mano en data/senamhi/aviso_hoy.json).
+
+    Con fecha (modo Repetición) devuelve el aviso meteorológico de lluvia de ese día de marzo de 2023.
+    """
+    if fecha:
+        dia = _dia_repeticion(fecha)
+        if "error" in dia:
+            return {"hay_dato": False, "mensaje": dia["error"], "aviso_legal": AVISO_LEGAL}
+        a, mayor = dia["aviso"], max(dia["aviso"]["avisos"], key=lambda x: x["nivel"], default=None)
+        return {
+            "hay_dato": True, "vigente_en_lurigancho": a["nivel"] >= REPETICION_NIVEL_MINIMO,
+            "nivel": a["color"] if a["nivel"] > 1 else None,
+            "inicio": mayor["vigencia_del_aviso"][0] if mayor else None,
+            "fin": mayor["vigencia_del_aviso"][1] if mayor else None,
+            "numero_de_aviso": mayor["aviso"] if mayor else None,
+            "nota": dia["avisos"]["que_es"] + " Cuenta como detonante desde el nivel naranja (regla provisional).",
+            "alcance": "Nivel más alto del aviso dentro de Lurigancho-Chosica ese día.",
+            "fuente": dia["avisos"]["fuente"], "url": dia["avisos"]["url"],
+            "hora_dato": f"aviso emitido el {mayor['emitido']}" if mayor else fecha,
+            "repeticion": True, "fecha_simulada": fecha, "repeticion_nota": REPETICION_NOTA.format(fecha=fecha),
+            "aviso_legal": AVISO_LEGAL,
+        }
     a = _leer("senamhi/aviso_hoy.json")
     if not a:
         return {"hay_dato": False, "mensaje": "No hay ningún aviso del SENAMHI guardado.", "aviso_legal": AVISO_LEGAL}
@@ -220,9 +298,19 @@ def _nota_umbral() -> str:
     return nota
 
 
-def pronostico_lluvia(ubicacion: str = "") -> dict:
-    """Lluvia esperada en 48 horas según el GFS (data/pronostico.json, lo genera scripts/ee_pronostico.py)."""
-    pr = _leer("pronostico.json")
+def pronostico_lluvia(ubicacion: str = "", fecha: str = "") -> dict:
+    """Lluvia esperada en 48 horas según el GFS (data/pronostico.json, lo genera scripts/ee_pronostico.py).
+
+    Con fecha (modo Repetición) devuelve lo que pronosticaba el GFS ese día de marzo de 2023.
+    """
+    if fecha:
+        dia = _dia_repeticion(fecha)
+        if "error" in dia:
+            return {"hay_dato": False, "mensaje": dia["error"], "aviso_legal": AVISO_LEGAL}
+        # Los mismos campos que el pronóstico de hoy, con los datos generales del archivo de 2023
+        pr = {**{k: dia["lluvias"][k] for k in ("horas", "alrededores_km", "limites", "fuente")}, **dia["lluvia"]}
+    else:
+        pr = _leer("pronostico.json")
     if not pr:
         return {"hay_dato": False, "mensaje": "No hay pronóstico guardado. Corre scripts/ee_pronostico.py.",
                 "aviso_legal": AVISO_LEGAL}
@@ -232,7 +320,7 @@ def pronostico_lluvia(ubicacion: str = "") -> dict:
         "mm_distrito_promedio": pr["distrito"]["promedio_mm"], "mm_distrito_maximo": pr["distrito"]["maximo_mm"],
         "mm_maximo_alrededores": pr["alrededores_maximo_mm"], "alrededores_km": pr["alrededores_km"],
         "umbral_mm": UMBRAL_LLUVIA_MM, "umbral_nota": _nota_umbral(),
-        "desactualizado": datetime.now(timezone.utc) > hasta,  # ya pasó el periodo que cubre
+        "desactualizado": not fecha and datetime.now(timezone.utc) > hasta,  # ya pasó el periodo que cubre
         "cubre_hasta_utc": pr["hasta_utc"], "limites": pr["limites"],
         "fuente": pr["fuente"], "hora_dato": pr["corrida_utc"], "aviso_legal": AVISO_LEGAL,
     }
@@ -245,6 +333,9 @@ def pronostico_lluvia(ubicacion: str = "") -> dict:
     # Se compara el máximo dentro del distrito. El máximo en los alrededores no se usa para decidir:
     # incluye la sierra, donde llueve casi a diario, y pasaba del umbral la mayoría de los días.
     r["supera_umbral"] = None if r["desactualizado"] else r["mm_distrito_maximo"] >= UMBRAL_LLUVIA_MM
+    if fecha:
+        r.update({"repeticion": True, "fecha_simulada": fecha, "repeticion_nota": REPETICION_NOTA.format(fecha=fecha),
+                  "que_es": dia["lluvias"]["que_es"]})
     return r
 
 
@@ -482,18 +573,21 @@ def que_hacer(nivel: str = "normal", peligro: str = "huaico") -> dict:
     }
 
 
-def alerta(ubicacion: str) -> dict:
+def alerta(ubicacion: str, fecha: str = "") -> dict:
     """Nivel de alerta de VIGÍA para un sector: junta el riesgo del terreno con lo que puede detonarlo.
 
     Hay detonante si el SENAMHI tiene un aviso vigente para el distrito o si el pronóstico supera el
     umbral de lluvia. Sin detonante el nivel es "normal". Con detonante depende del riesgo del sector:
     bajo → "atención", medio → "alerta", alto → "alerta alta".
     VIGÍA nunca emite una "alarma" (no sabe si un huaico ya está bajando): eso lo hacen las autoridades.
+    Con fecha (modo Repetición) usa el aviso y el pronóstico de ese día de marzo de 2023.
     """
     riesgo = riesgo_sector(ubicacion)
     if not riesgo["encontrado"] or riesgo.get("nivel") is None:
         return riesgo
-    aviso, lluvia = aviso_vigente(ubicacion), pronostico_lluvia(ubicacion)
+    aviso, lluvia = aviso_vigente(ubicacion, fecha), pronostico_lluvia(ubicacion, fecha)
+    if fecha and not (aviso["hay_dato"] and lluvia["hay_dato"]):
+        return {"encontrado": False, "mensaje": aviso.get("mensaje") or lluvia.get("mensaje"), "aviso_legal": AVISO_LEGAL}
     razones, faltan = [], []
     if not aviso["hay_dato"]:
         faltan.append("aviso del SENAMHI")
@@ -508,7 +602,13 @@ def alerta(ubicacion: str) -> dict:
         nivel = {"bajo": "atención", "medio": "alerta", "alto": "alerta alta"}[riesgo["nivel"]]
     else:
         nivel = "normal"
+    simulacion = {}
+    if fecha:
+        simulacion = {"repeticion": True, "fecha_simulada": fecha, "repeticion_nota": REPETICION_NOTA.format(fecha=fecha),
+                      # Lo que pasó de verdad ese día, para comparar (no entra en el cálculo del nivel)
+                      "hubo_huaicos_en_el_distrito": _dia_repeticion(fecha)["lluvia"]["hubo_huaicos"]}
     return {
+        **simulacion,
         "encontrado": True, "sector": riesgo["sector"], "nivel_alerta": nivel, "niveles_posibles": NIVELES_ALERTA,
         "hay_detonante": bool(razones), "razones": razones,
         "datos_que_faltan": faltan,  # si falta alguno, el nivel "normal" no es seguro: hay que decirlo

@@ -64,9 +64,27 @@ def riesgo(ubicacion: str):
     return herramientas.riesgo_sector(ubicacion)
 
 
+def fecha_simulada(modo: str, fecha: str) -> str:
+    """Modo Repetición: ?modo=repeticion_2023&fecha=2023-03-13 (sin fecha se usa el día inicial)."""
+    if modo and modo != "repeticion_2023":
+        raise HTTPException(400, "Modo desconocido. El único es repeticion_2023.")
+    return fecha or (herramientas.REPETICION_FECHA_INICIAL if modo else "")
+
+
+@app.get("/api/repeticion")
+def repeticion():
+    """Días de marzo de 2023 que se pueden repetir, con el aviso, la lluvia y si hubo huaicos."""
+    return herramientas.repeticion()
+
+
+@app.get("/api/aviso_vigente")
+def aviso_vigente(modo: str = "", fecha: str = ""):
+    return herramientas.aviso_vigente(fecha=fecha_simulada(modo, fecha))
+
+
 @app.get("/api/pronostico")
-def pronostico(ubicacion: str = ""):
-    return herramientas.pronostico_lluvia(ubicacion)
+def pronostico(ubicacion: str = "", modo: str = "", fecha: str = ""):
+    return herramientas.pronostico_lluvia(ubicacion, fecha_simulada(modo, fecha))
 
 
 @app.get("/api/punto_seguro")
@@ -80,8 +98,8 @@ def que_hacer(nivel: str = "normal", peligro: str = "huaico"):
 
 
 @app.get("/api/alerta")
-def alerta(ubicacion: str):
-    return herramientas.alerta(ubicacion)
+def alerta(ubicacion: str, modo: str = "", fecha: str = ""):
+    return herramientas.alerta(ubicacion, fecha_simulada(modo, fecha))
 
 
 @app.get("/api/aguas_abajo")

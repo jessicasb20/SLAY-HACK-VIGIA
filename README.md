@@ -24,6 +24,13 @@ uv run uvicorn app.main:app --reload       # web: http://127.0.0.1:8000
 uv run python bot/bot.py                   # Telegram bot
 ```
 
+Tests (offline, no API keys needed):
+
+```powershell
+uv run pytest
+uv run python scripts/probar_vision.py path	o\photos   # real Gemini call on your own photos
+```
+
 Data (already committed in `data/`; only regenerate on purpose):
 
 ```powershell
@@ -40,10 +47,11 @@ uv run python scripts/ee_cambios.py           # Sentinel-2 before/after images +
 ## Structure
 
 ```
-app/        FastAPI backend (serves web + data)
+app/        FastAPI backend (serves web + data), assistant tools, Gemini helper and photo classifier
 web/        index.html with MapLibre GL JS
 bot/        Telegram bot (polling)
 scripts/    data download, Earth Engine and environment checks
+pruebas/    automated tests (pytest)
 data/       GeoJSON layers and SENAMHI notices (committed)
 ```
 

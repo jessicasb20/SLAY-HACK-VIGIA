@@ -8,6 +8,7 @@ Proyecto para el hackathon SLAY HACKS (plazo extendido: Devpost marca el 25 dic 
 2. **Entorno idéntico en las dos PCs.** Usa solo `uv`:
    - Correr: `uv run python ...` / `uv run uvicorn app.main:app --reload`
    - Agregar librería: `uv add nombre` (nunca `pip install`, nunca editar `uv.lock` a mano).
+   - Pruebas: `uv run pytest` antes de cada push (tardan 2 segundos).
    - Python fijado en 3.12 (`.python-version`). No lo cambies.
    - No subas `.venv/`. No cambies `.gitignore` para incluir `.env` o `.venv`.
 3. **Terminal:** Windows PowerShell. Da comandos para PowerShell, no para bash.
@@ -19,7 +20,10 @@ Proyecto para el hackathon SLAY HACKS (plazo extendido: Devpost marca el 25 dic 
 ```
 app/main.py        FastAPI: sirve web/index.html y /api/capas, /api/sectores, /api/aviso, /api/modelo y las herramientas
 app/herramientas.py  Funciones que usa el asistente (riesgo, aviso, lluvia, punto seguro, qué hacer, alerta, aguas abajo); solo leen data/
+app/gemini.py      Llamada a Gemini con timeout, reintentos y modelos de respaldo: generar(contents, config). Úsala siempre
+app/vision.py      clasificar_foto(bytes): huaico / inundación / nada, gravedad, confianza (Gemini visión)
 web/index.html     Mapa con MapLibre GL JS 4.7.1 (sin frameworks ni compilación)
+pruebas/           Pruebas automáticas: uv run pytest (no usan internet ni Gemini)
 bot/bot.py         Bot de Telegram, python-telegram-bot en modo polling
 scripts/           Descarga de OSM, sectores, pruebas de Gemini/Earth Engine, verificar_entorno.py
 data/              GeoJSON (limite, barrios, colegios, salud, refugios, sectores) y data/senamhi/aviso_hoy.json
@@ -100,6 +104,15 @@ Plan del 2 al 20 de diciembre (reemplaza al de 7 días). Reparto base: Jessica, 
   - Reverdecimiento = ladera de 10° o más, NDVI antes < 0,20 y subida ≥ 0,10: 4 311 ha del distrito en 2017 y 3 301 ha en 2023, casi todo en los cerros del este (sobre Chosica). La condición de ladera es necesaria: sin ella la capa marcaba chacras recién sembradas de Huachipa. Indica dónde llovió; NO indica huaicos ni daños.
   - NO hay capa de daños, a propósito: las máscaras automáticas de lodo (Sentinel-2) y agua (radar Sentinel-1) con los criterios de `ee_tabla_entrenamiento.py` no distinguen nada. Del "lodo" solo el 3 % (2017) y 7 % (2023) cae en zonas de flujo de detritos del INGEMMET, frente a 31 % esperado por azar (marca chacras de Carapongo y Huachipa); el "agua" da 8-9 % frente a 9 %. Probando ventanas cortas y otras bandas tampoco hubo señal en los cauces. El script repite esa medición en cada corrida y la guarda en `cambios.json` → `mascaras_descartadas`. En el pitch, la función 5 ya no es "detección de daños" sino "qué vio el satélite": decirlo así en Devpost y en el video.
   - Esto respalda haber elegido la versión d del modelo (sin los puntos de Sentinel): esos puntos no eran huaicos.
+- Hecho (jue 3 dic, Eduardo; adelantado de la Fase 2): visión, modo Repetición, recorrido en el mapa y pruebas.
+  - `app/gemini.py`: `generar(contents, config)` devuelve (respuesta, modelo) o lanza `GeminiNoDisponible`. Aplica la regla de Gemini del proyecto y además deja al final, por 10 minutos, el modelo que acaba de fallar por saturación (si no, cada pedido espera 40 s al modelo lento antes de pasar al de respaldo). El asistente debe usar esta función en vez de repetir los reintentos.
+  - `app/vision.py`: `clasificar_foto(bytes)` → `{ok, tipo: huaico|inundación|nada, gravedad: ninguna|baja|media|alta, confianza 0-1, parece_captura, descripcion, modelo}`. Reduce la foto a 1280 px y la vuelve a guardar como JPG antes de enviarla (se pierden GPS y demás metadatos). Si Gemini no responde o responde algo raro devuelve `ok: False`: en ese caso NO se avisa a nadie. Las definiciones de gravedad son del equipo (están en el prompt). `parece_captura` marca capturas de pantalla y fotos de noticieros.
+  - Probado con 12 fotos de licencia libre de Wikimedia Commons (`scripts/probar_vision.py`): 5 de lodo o huaico y 7 sin nada, todas bien. FALTA probar con fotos de inundación y con las 20 fotos propias del plan (calle mojada, de noche, borrosas). Con el modelo principal lento tarda 4 a 11 s por foto.
+  - Modo Repetición en la API: `aviso_vigente`, `pronostico_lluvia` y `alerta` aceptan `fecha="2023-03-13"`; endpoints con `?fecha=` o `?modo=repeticion_2023` (sin fecha usa el 13 mar) y `/api/repeticion` (lista de días). Cada respuesta trae `repeticion: true` y `repeticion_nota` ("SIMULACIÓN..."). En la web: selector de día bajo el aviso y cartel amarillo sobre el mapa.
+  - Regla PROVISIONAL de la Repetición (`REPETICION_NIVEL_MINIMO = 3`): el aviso meteorológico cuenta como detonante desde naranja. Con eso hay detonante del 8 al 17 mar (8-9 solo por lluvia; 11 y 15-17 solo por aviso) y NO el 18, día del huaico de Pedregal: la web lo dice ("VIGÍA no lo habría anticipado"). No esconderlo en el video.
+  - En el mapa, clic en una quebrada dibuja el recorrido aguas abajo (`window.verRecorrido(lat, lon)`, pensado para reutilizarse desde la capa de reportes) y el globo de un sector muestra su nivel de alerta (hoy o el día simulado).
+  - `pruebas/` con `pytest` (dependencia de desarrollo: hacer `uv sync`): sectores, aguas abajo, umbral de lluvia y alerta, Repetición, visión y reintentos de Gemini (simulados).
+- Pendiente de la Fase 2 de Eduardo que depende de Jessica: `/api/reportes`, `/api/alertas` y la capa de reportes "no verificado" (necesitan las tablas SQLite).
 - Hecho (para el modo Repetición): `data/senamhi/avisos_marzo_2023.json`, nivel del aviso meteorológico de lluvia del SENAMHI en el distrito, día por día del 8 al 21 mar 2023 (rojo el 12, 13 y 14; naranja el 10-11 y 15-17). Lo genera `scripts/descargar_avisos_2023.py` (se corre con `uv run --with pmtiles --with mapbox-vector-tile python ...`; esas dos librerías no están en el proyecto a propósito).
   - Ojo: es el aviso meteorológico numerado (044, 046, 048...), NO el aviso de activación de quebradas. De ese producto el SENAMHI no conserva nada de 2023 (su capa histórica `view_av_activ_qdrahist` está vacía y no hay copias en Wayback). En la Repetición hay que decirlo así.
   - Pistas para "qué pasó", encontradas por búsqueda y aún sin revisar por nosotros: reportes del IGP con hora exacta de activación del Huaycoloro y Río Seco del 12 al 18 mar (PDF en Wayback, `igp.gob.pe/.../reportes/Evento_DD_03_2023_<HL1|HL2|RS1|RS2>.pdf`); prensa (Andina, 12 mar 22:27: quebradas Tarazona, Rosario, Libertad, Quirio y Santo Domingo); balance del INDECI del 24 may 2023 (14 quebradas activadas en el distrito, sin fecha por quebrada).
