@@ -14,7 +14,12 @@ Cómo se hace:
   3. Donde OpenStreetMap tiene dibujado el mismo cauce, se usa ese trazo (hecho sobre imágenes
      de satélite) en vez del de MERIT: en los conos planos donde vive la gente, el cauce que sale
      de un modelo de elevación de 90 m se desvía cientos de metros (en Pedregal, unos 500 m).
-  4. Los nombres vienen de OpenStreetMap (cauces con nombre) y de los puntos del INGEMMET
+  4. Un cauce queda "confirmado" si tiene otro respaldo además del modelo de elevación: el trazo de
+     OpenStreetMap, un nombre, o pasar por una zona de flujo de detritos mapeada por el INGEMMET.
+     Los demás se guardan con "confirmado": false: en las zonas planas y urbanizadas (Huachipa,
+     Carapongo) el modelo de elevación dibuja caminos de escurrimiento que no son quebradas. No se
+     muestran en el mapa ni se les asignan reportes.
+  5. Los nombres vienen de OpenStreetMap (cauces con nombre) y de los puntos del INGEMMET
      ("Qda. Quirio", "Quebrada Carossio"...). La mayoría de las quebradas chicas no tiene nombre.
 
 Ojo: el umbral de 0,25 km² es más bajo que el del modelo de riesgo (0,5 km²) a propósito: con 0,5
@@ -53,8 +58,11 @@ UMBRAL_QUEBRADA_KM2 = 0.25   # cuenca mínima para que un píxel sea cauce (ver 
 UMBRAL_RIO_KM2 = 1000        # desde aquí el cauce es un río (Rímac y Santa Eulalia); el Huaycoloro queda como quebrada
 MARGEN_GRADOS = 0.03         # se baja el distrito más unos 3 km alrededor
 MIN_PIXELES = 4              # las quebradas sin afluentes más cortas que esto (unos 300 m) se descartan
-DIST_DISTRITO_M = 300        # se guardan las quebradas que pasan a menos de esto del distrito
+MIN_DENTRO_M = 200           # se guardan los cauces con más de esto dentro del distrito...
+MIN_EN_ZONA_M = 200          # confirma un cauce: esta longitud dentro de zonas de flujo de detritos del INGEMMET...
+MIN_PARTE_EN_ZONA = 0.3      # ...o esta parte de su largo
 DIST_SECTOR_M = 250          # PROVISIONAL: un sector está "junto al cauce" si está a menos de esto
+                             # (...y los cauces por donde siguen hacia abajo mientras pasen a esta distancia del distrito)
 DIST_OSM_M = 120             # un cauce de OSM es "el mismo" si acompaña al de MERIT a menos de esto...
 MIN_PARTE_OSM = 0.3          # ...en al menos esta parte de su largo (y en 5 vértices o más)
 DIST_OSM_LLEGA_M = 150       # el trazo de OSM vale hasta abajo si termina a menos de esto del cauce donde desemboca
@@ -269,15 +277,38 @@ def armar_lineas(tramos, centro, osm):
 
 
 def elegir_tramos(tramos, limite_m):
-    """Se quedan los tramos que pasan cerca del distrito y los cauces por donde siguen hacia abajo."""
+    """Se quedan los cauces que corren dentro del distrito y los cauces por donde siguen hacia abajo.
+
+    Los que solo lo rozan (laderas que bajan hacia otro valle, quebradas de la otra orilla del Rímac) se descartan.
+    """
     guardar = [False] * len(tramos)
     for i, t in enumerate(tramos):
         corto = len(t["pixeles"]) < MIN_PIXELES and not t["hijos"]
-        if not corto and t["linea_m"].distance(limite_m) <= DIST_DISTRITO_M:
-            while i is not None and not guardar[i]:
+        rio_del_borde = t["tipo"] == "río" and t["linea_m"].distance(limite_m) <= DIST_SECTOR_M  # el Santa Eulalia
+        if rio_del_borde or (not corto and t["linea_m"].intersection(limite_m).length > MIN_DENTRO_M):
+            guardar[i] = True
+            i = t["padre"]  # hacia abajo, mientras el cauce siga junto al distrito (ríos del borde)
+            while i is not None and not guardar[i] and tramos[i]["linea_m"].distance(limite_m) <= DIST_SECTOR_M:
                 guardar[i] = True
                 i = tramos[i]["padre"]
     return guardar
+
+
+def zonas_huaico():
+    """Zonas de flujo de detritos mapeadas por el INGEMMET (polígonos), unidas y en metros."""
+    return shapely.union_all([a_metros(shape(f["geometry"]).buffer(0)) for f in leer("ingemmet/procesos")["features"]
+                              if f["properties"].get("tipo") == "Flujo de detritos"])
+
+
+def respaldo(t, zonas_m):
+    """Qué confirma que el cauce existe, además del modelo de elevación."""
+    lista = []
+    if t["trazo"] != "MERIT Hydro":
+        lista.append("trazo de OpenStreetMap")
+    en_zona = t["linea_m"].intersection(zonas_m).length
+    if en_zona >= MIN_EN_ZONA_M or en_zona >= MIN_PARTE_EN_ZONA * t["linea_m"].length:
+        lista.append("zona de flujo de detritos del INGEMMET")
+    return lista + [f"nombre en {fuente}" for fuente in t["nombre_fuente"]]
 
 
 # ------------------------------ 4. nombres ------------------------------
@@ -385,7 +416,7 @@ def main():
     desfases = armar_lineas(tramos, centro, osm)
     guardar = elegir_tramos(tramos, a_metros(limite))
     print(f"  {direccion.shape[1]} × {direccion.shape[0]} píxeles, {len(tramos)} tramos de cauce, "
-          f"{sum(guardar)} cerca del distrito")
+          f"{sum(guardar)} dentro del distrito")
 
     # Se numeran: primero los ríos, luego las quebradas de mayor a menor cuenca
     orden = sorted((i for i in range(len(tramos)) if guardar[i]),
@@ -394,13 +425,18 @@ def main():
         tramos[i]["id"] = f"Q{n:03d}"
     elegidos = [tramos[i] for i in orden]
     for t in elegidos:
-        t["desemboca_en"] = tramos[t["padre"]]["id"] if t["padre"] is not None else None
+        # None si no desemboca en ningún cauce guardado (sale del distrito o del área descargada)
+        t["desemboca_en"] = tramos[t["padre"]].get("id") if t["padre"] is not None else None
         # Un punto cada 50 m, con los kilómetros recorridos desde la cabecera
         medida = shapely.segmentize(t["linea_m"], PASO_M)
         coords = np.array(medida.coords)
         t["puntos"] = shapely.points(coords)
         t["km"] = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(coords, axis=0).T))]) / 1000
     poner_nombres(elegidos, osm_con_nombre, puntos_ingemmet())
+    zonas_m = zonas_huaico()
+    for t in elegidos:
+        t["respaldo"] = respaldo(t, zonas_m)
+        t["confirmado"] = t["tipo"] == "río" or bool(t["respaldo"])
 
     por_id = {t["id"]: t for t in elegidos}
     rios_m = MultiLineString([t["linea_m"] for t in elegidos if t["tipo"] == "río"])
@@ -411,6 +447,7 @@ def main():
         props = {
             "id": t["id"], "nombre": nombre_completo(t), "otros_nombres": t["otros_nombres"],
             "nombre_fuente": t["nombre_fuente"], "tipo": t["tipo"], "trazo": t["trazo"],
+            "confirmado": t["confirmado"], "respaldo": t["respaldo"],
             "largo_km": round(t["linea_m"].length / 1000, 2), "cuenca_km2": round(t["cuenca_km2"], 2),
             "elev_arriba_m": round(elevacion(*coords[0])), "elev_abajo_m": round(elevacion(*coords[-1])),
             "nace_fuera": t["nace_fuera"],  # el cauce viene de más arriba del área descargada
@@ -421,7 +458,8 @@ def main():
         grados = coords / [M_POR_GRADO_LON, M_POR_GRADO_LAT]
         features.append({"type": "Feature", "properties": props, "geometry": {
             "type": "LineString", "coordinates": [[round(x, 6), round(y, 6)] for x, y in grados]}})
-        aguas_abajo[t["id"]] = {**{k: props[k] for k in ("nombre", "tipo", "largo_km", "desemboca_en", "desemboca_km")},
+        aguas_abajo[t["id"]] = {**{k: props[k] for k in ("nombre", "tipo", "confirmado", "largo_km", "desemboca_en",
+                                                         "desemboca_km")},
                                 "sectores": sectores_junto_al_cauce(t, sectores_m, elevacion, rios_m)}
 
     largo = sum(t["linea_m"].length for t in elegidos) / 1000
@@ -431,8 +469,14 @@ def main():
     fuente = ("Cauces trazados con MERIT Hydro v1.0.1 (Yamazaki et al., 2019; píxeles de 90 m) en Google Earth Engine "
               "y corregidos con los cauces de OpenStreetMap (© OpenStreetMap contributors); nombres de OpenStreetMap "
               "y de los puntos de peligros geológicos del INGEMMET")
-    limites = (f"De {largo:.0f} km de cauce, {largo_osm:.0f} km están en tramos que siguen el trazo de OpenStreetMap; el "
-               f"resto sale solo de un modelo de elevación de 90 m. Donde se pudo comparar, el cauce del modelo de "
+    quebradas = [t for t in elegidos if t["tipo"] == "quebrada"]
+    dudosas = [t for t in quebradas if not t["confirmado"]]
+    limites = (f"Las quebradas de esta zona son cauces secos casi todo el año: llevan agua y lodo solo cuando llueve "
+               f"fuerte en los cerros. De {len(quebradas)} quebradas trazadas, {len(quebradas) - len(dudosas)} están "
+               f"confirmadas por otra fuente (trazo de OpenStreetMap, nombre, o una zona de flujo de detritos mapeada por "
+               f"el INGEMMET); las otras {len(dudosas)} salen solo del modelo de elevación, no se muestran en el mapa y no "
+               f"reciben reportes. De {largo:.0f} km de cauce, {largo_osm:.0f} km están en tramos que siguen el trazo de "
+               f"OpenStreetMap; el resto sale de un modelo de elevación de 90 m. Donde se pudo comparar, el cauce del modelo de "
                f"elevación quedaba a {desfase['mediana_m']} m del de OpenStreetMap (mediana), a más de "
                f"{desfase['percentil_90_m']} m en 1 de cada 10 puntos y hasta a {desfase['maximo_m']} m en los conos "
                f"planos: ese es el error esperable en los tramos sin corregir. No se trazan quebradas con menos de "
@@ -451,6 +495,10 @@ def main():
     con_nombre = [t for t in elegidos if t["nombre"] and t["tipo"] == "quebrada"]
     print(f"✔ data/quebradas.geojson: {len(rios)} ríos y {len(elegidos) - len(rios)} quebradas "
           f"({len(con_nombre)} con nombre), {largo:.0f} km de cauce, {largo_osm:.0f} km en tramos que siguen a OpenStreetMap")
+    print(f"   quebradas confirmadas: {len(quebradas) - len(dudosas)} "
+          f"({sum('trazo de OpenStreetMap' in t['respaldo'] for t in quebradas)} con trazo de OpenStreetMap, "
+          f"{sum('zona de flujo de detritos del INGEMMET' in t['respaldo'] for t in quebradas)} en zona de huaico del "
+          f"INGEMMET); sin confirmar: {len(dudosas)} ({sum(t['linea_m'].length for t in dudosas) / 1000:.0f} km)")
     print(f"✔ data/aguas_abajo.json: {sum(1 for q in aguas_abajo.values() if q['sectores'])} cauces con sectores al lado")
     print(f"   MERIT frente a OpenStreetMap donde hay los dos: mediana {desfase['mediana_m']} m, percentil 90 "
           f"{desfase['percentil_90_m']} m, máximo {desfase['maximo_m']} m ({desfase['vertices_comparados']} vértices)")

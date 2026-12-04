@@ -366,10 +366,13 @@ def aguas_abajo(ubicacion: str, con_recorrido: bool = False) -> dict:
         a, b = float(m.group(1)), float(m.group(2))
         lat, lon = (b, a) if abs(a) > 60 else (a, b)
         xy = Point(lon * M_POR_GRADO_LON, lat * M_POR_GRADO_LAT)
-        distancia, qid = min((linea.distance(xy), qid) for qid, (_, linea) in cauces.items())
+        # Solo cuentan los cauces confirmados por otra fuente (OpenStreetMap o INGEMMET): los que salen
+        # solo del modelo de elevación pueden no existir, sobre todo en las zonas planas.
+        distancia, qid = min((linea.distance(xy), qid) for qid, (p, linea) in cauces.items()
+                             if p.get("confirmado", True))
         if distancia > MAX_DIST_REPORTE_M:
             return {"encontrado": False, "aviso_legal": AVISO_LEGAL,
-                    "mensaje": f"Ese punto está a más de {MAX_DIST_REPORTE_M} m de una quebrada o río trazado.",
+                    "mensaje": f"Ese punto está a más de {MAX_DIST_REPORTE_M} m de una quebrada o río confirmado.",
                     "cauce_mas_cercano": {"nombre": _nombre_cauce(cauces[qid][0]), "distancia_m": round(distancia, -1)}}
         km = cauces[qid][1].project(xy) / 1000
         sector = _sector_de_punto(lon, lat)
@@ -402,22 +405,24 @@ def aguas_abajo(ubicacion: str, con_recorrido: bool = False) -> dict:
                 continue
             sectores.append({"orden": len(sectores) + 1, "id": s["id"], "nombre": s["nombre"], "cauce": _nombre_cauce(p),
                              "km_por_el_cauce": round(recorrido_km + max(0.0, s["km_entra"] - km), 1),
-                             "el_cauce_lo_cruza": s["cruza"]})
+                             "el_cauce_lo_cruza": s["cruza"],
+                             "cauce_confirmado": p.get("confirmado", True)})  # False: tramo solo del modelo de elevación
         recorrido_km += linea.length / 1000 - km
         qid, km = p.get("desemboca_en"), p.get("desemboca_km") or 0.0
 
     r = {
         "encontrado": True,
         "quebrada": {"id": inicio["id"], "nombre": _nombre_cauce(inicio), "tipo": inicio["tipo"],
-                     "otros_nombres": inicio.get("otros_nombres", []), "trazo": inicio.get("trazo")},
+                     "otros_nombres": inicio.get("otros_nombres", []), "trazo": inicio.get("trazo"),
+                     "respaldo": inicio.get("respaldo", [])},
         "punto": punto, "desde": "el punto indicado" if punto else "la cabecera de la quebrada",
         "cauces_del_recorrido": nombres_cauces, "largo_del_recorrido_km": round(recorrido_km, 1),
         "sectores_aguas_abajo": sectores,
         "sectores_al_otro_lado_del_rio": otra_orilla,  # frente a la desembocadura; el huaico no baja por ahí
         "desemboca_en": rio,
         "criterio": f"Sectores que el cauce cruza o tiene a menos de {datos['parametros']['dist_sector_m']} m "
-                    f"(distancia provisional), de arriba hacia abajo. Un punto se asigna a un cauce si está a "
-                    f"menos de {MAX_DIST_REPORTE_M} m (provisional).",
+                    f"(distancia provisional), de arriba hacia abajo. Un punto se asigna a un cauce confirmado "
+                    f"(por OpenStreetMap o el INGEMMET) si está a menos de {MAX_DIST_REPORTE_M} m (provisional).",
         "nota": "Los kilómetros son distancia a lo largo del cauce, no un tiempo de llegada: VIGÍA no calcula "
                 "cuánto tarda un huaico. Que un sector esté aguas abajo no significa que el huaico vaya a llegar.",
         "limites": datos.get("limites"), "fuente": datos.get("fuente"), "hora_dato": datos.get("generado"),

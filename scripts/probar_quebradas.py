@@ -26,7 +26,12 @@ CASOS = [
     # Punto del INGEMMET en el Huaycoloro, en Huachipa: Los Aviadores queda aguas arriba
     ("-12.0018, -76.9179", "Quebrada Huaycoloro", ["Santa María de Huachipa"], ["Los Aviadores"]),
 ]
-LEJOS = "-11.9360, -76.6975"  # centro de Chosica, a más de 300 m de cualquier cauce: no debe asignarse
+# Puntos que NO deben asignarse a ninguna quebrada
+NO_ASIGNAR = [
+    ("-11.9360, -76.6975", "centro de Chosica, a más de 300 m de cualquier cauce"),
+    # En Santa Rosa de Huachipa, encima de un cauce que sale solo del modelo de elevación (sin confirmar)
+    ("-11.9936, -76.9491", "zona plana de Huachipa, sobre un cauce sin confirmar"),
+]
 
 fallas = 0
 for pregunta, esperada, deben, no_deben in CASOS:
@@ -41,9 +46,10 @@ for pregunta, esperada, deben, no_deben in CASOS:
         if r["desemboca_en"]:
             print(f"     desemboca en {r['desemboca_en']['nombre']} a {r['desemboca_en']['km_por_el_cauce']} km")
 
-r = aguas_abajo(LEJOS)
-fallas += r["encontrado"]
-print(f"{'✘' if r['encontrado'] else '✔'} {LEJOS} (lejos de todo cauce) → {r.get('mensaje') or r['quebrada']['nombre']}")
+for punto, donde in NO_ASIGNAR:
+    r = aguas_abajo(punto)
+    fallas += r["encontrado"]
+    print(f"{'✘' if r['encontrado'] else '✔'} {punto} ({donde}) → {r.get('mensaje') or r['quebrada']['nombre']}")
 
 print("\nTodo bien." if not fallas else f"\n{fallas} caso(s) no salieron como se esperaba.")
 sys.exit(1 if fallas else 0)

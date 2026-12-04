@@ -51,7 +51,7 @@
   <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)">
     <span class="pt" style="background:#0891b2"></span>Espacios abiertos</label></div>
   <div><label><input type="checkbox" onchange="verCapa('quebradas', this.checked)">
-    <span class="pt" style="background:#0e7490;border-radius:2px;width:18px;height:4px;vertical-align:3px"></span>Quebradas y ríos</label></div>
+    <span class="pt" style="background:#0e7490;border-radius:2px;width:18px;height:4px;vertical-align:3px"></span>Quebradas (cauces secos) y ríos</label></div>
   <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)">
     <span class="pt" style="background:#b91c1c;border-radius:2px"></span>Zonas de huaico INGEMMET</label></div>
   <div><label><input type="checkbox" onchange="verCapa('ingemmet', this.checked)">
@@ -147,16 +147,25 @@ mapa.on("load", async () => {
     mapa.on("click", id, e => popup(e, html));
   }
 
-  // Quebradas y ríos (scripts/ee_quebradas.py): las que tienen nombre se ven más gruesas
+  // Quebradas y ríos (scripts/ee_quebradas.py): las que tienen nombre se ven más gruesas.
+  // Solo se dibujan las confirmadas por OpenStreetMap o el INGEMMET: las que salen solo del modelo
+  // de elevación pueden no existir (en las zonas planas son caminos de escurrimiento, no quebradas).
   mapa.addSource("quebradas", { type: "geojson", data: await capa("quebradas") });
   mapa.addLayer({ id: "quebradas", type: "line", source: "quebradas",
+    filter: ["!=", ["get", "confirmado"], false],
     layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
     paint: { "line-color": ["match", ["get", "tipo"], "río", "#1d4ed8", "#0e7490"],
              "line-width": ["case", ["==", ["get", "tipo"], "río"], 3.5, ["==", ["get", "nombre"], null], 1.2, 2.6] } });
-  mapa.on("click", "quebradas", e => popup(e, f => `<b>${f.properties.nombre || "Quebrada sin nombre"}</b><br>
-    ${f.properties.largo_km} km · cuenca de ${f.properties.cuenca_km2} km²<br>
-    ${f.properties.desemboca_en_nombre ? "desemboca en: " + f.properties.desemboca_en_nombre + "<br>" : ""}
-    trazo: ${f.properties.trazo}`));
+  mapa.on("click", "quebradas", e => popup(e, f => {
+    const p = f.properties, esRio = p.tipo === "río";
+    // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
+    const respaldo = typeof p.respaldo === "string" ? JSON.parse(p.respaldo) : (p.respaldo || []);
+    return `<b>${p.nombre || "Quebrada sin nombre"}</b><br>
+      ${esRio ? "" : "Cauce seco casi todo el año: lleva agua y lodo cuando llueve fuerte en los cerros.<br>"}
+      ${p.largo_km} km · cuenca de ${p.cuenca_km2} km²<br>
+      ${p.desemboca_en_nombre ? "desemboca en: " + p.desemboca_en_nombre + "<br>" : ""}
+      ${respaldo.length ? "confirmada por: " + respaldo.join(", ") : "trazo: " + p.trazo}`;
+  }));
   mapa.on("mouseenter", "quebradas", () => mapa.getCanvas().style.cursor = "pointer");
   mapa.on("mouseleave", "quebradas", () => mapa.getCanvas().style.cursor = "");
 

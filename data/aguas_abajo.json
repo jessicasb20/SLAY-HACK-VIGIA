@@ -1,7 +1,7 @@
 {
  "fuente": "Cauces trazados con MERIT Hydro v1.0.1 (Yamazaki et al., 2019; píxeles de 90 m) en Google Earth Engine y corregidos con los cauces de OpenStreetMap (© OpenStreetMap contributors); nombres de OpenStreetMap y de los puntos de peligros geológicos del INGEMMET",
- "generado": "2026-12-03T21:27-05:00",
- "limites": "De 556 km de cauce, 141 km están en tramos que siguen el trazo de OpenStreetMap; el resto sale solo de un modelo de elevación de 90 m. Donde se pudo comparar, el cauce del modelo de elevación quedaba a 25 m del de OpenStreetMap (mediana), a más de 127 m en 1 de cada 10 puntos y hasta a 533 m en los conos planos: ese es el error esperable en los tramos sin corregir. No se trazan quebradas con menos de 0,25 km² de cuenca. La mayoría de las quebradas chicas no tiene nombre.",
+ "generado": "2026-12-03T21:44-05:00",
+ "limites": "Las quebradas de esta zona son cauces secos casi todo el año: llevan agua y lodo solo cuando llueve fuerte en los cerros. De 176 quebradas trazadas, 126 están confirmadas por otra fuente (trazo de OpenStreetMap, nombre, o una zona de flujo de detritos mapeada por el INGEMMET); las otras 50 salen solo del modelo de elevación, no se muestran en el mapa y no reciben reportes. De 394 km de cauce, 117 km están en tramos que siguen el trazo de OpenStreetMap; el resto sale de un modelo de elevación de 90 m. Donde se pudo comparar, el cauce del modelo de elevación quedaba a 25 m del de OpenStreetMap (mediana), a más de 127 m en 1 de cada 10 puntos y hasta a 533 m en los conos planos: ese es el error esperable en los tramos sin corregir. No se trazan quebradas con menos de 0,25 km² de cuenca. La mayoría de las quebradas chicas no tiene nombre.",
  "parametros": {
   "cuenca_minima_cauce_km2": 0.25,
   "cuenca_minima_rio_km2": 1000,
@@ -12,6 +12,7 @@
   "Q001": {
    "nombre": "Río Rímac",
    "tipo": "río",
+   "confirmado": true,
    "largo_km": 46.31,
    "desemboca_en": null,
    "desemboca_km": null,
@@ -269,16 +270,9 @@
    ]
   },
   "Q002": {
-   "nombre": "Río Lurín",
-   "tipo": "río",
-   "largo_km": 15.48,
-   "desemboca_en": null,
-   "desemboca_km": null,
-   "sectores": []
-  },
-  "Q003": {
    "nombre": "Río Santa Eulalia",
    "tipo": "río",
+   "confirmado": true,
    "largo_km": 10.18,
    "desemboca_en": "Q001",
    "desemboca_km": 5.95,
@@ -295,9 +289,10 @@
     }
    ]
   },
-  "Q004": {
+  "Q003": {
    "nombre": "Quebrada Huaycoloro",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 27.3,
    "desemboca_en": "Q001",
    "desemboca_km": 41.0,
@@ -434,11 +429,12 @@
     }
    ]
   },
-  "Q005": {
+  "Q004": {
    "nombre": "Quebrada Río Seco",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 27.62,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 14.51,
    "sectores": [
     {
@@ -503,30 +499,12 @@
     }
    ]
   },
-  "Q006": {
+  "Q005": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 9.55,
-   "desemboca_en": "Q001",
-   "desemboca_km": 31.18,
-   "sectores": [
-    {
-     "id": "S009",
-     "nombre": "Carapongo",
-     "km_entra": 9.12,
-     "km_sale": 9.55,
-     "elev_entra_m": 453,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q007": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 7.67,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 24.11,
    "sectores": [
     {
@@ -571,66 +549,10 @@
     }
    ]
   },
-  "Q008": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 10.42,
-   "desemboca_en": "Q005",
-   "desemboca_km": 22.76,
-   "sectores": [
-    {
-     "id": "S042",
-     "nombre": "Virgen del Carmen La Era",
-     "km_entra": 10.34,
-     "km_sale": 10.42,
-     "elev_entra_m": 645,
-     "cruza": false,
-     "dist_min_m": 144,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q009": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 8.49,
-   "desemboca_en": "Q001",
-   "desemboca_km": 37.51,
-   "sectores": [
-    {
-     "id": "S021",
-     "nombre": "Las Moras",
-     "km_entra": 8.12,
-     "km_sale": 8.49,
-     "elev_entra_m": 352,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q010": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 5.81,
-   "desemboca_en": "Q005",
-   "desemboca_km": 7.82,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 5.44,
-     "km_sale": 5.81,
-     "elev_entra_m": 1413,
-     "cruza": false,
-     "dist_min_m": 74,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q011": {
+  "Q006": {
    "nombre": "Quebrada Vizcachera",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 9.75,
    "desemboca_en": "Q001",
    "desemboca_km": 23.22,
@@ -707,36 +629,10 @@
     }
    ]
   },
-  "Q012": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 5.7,
-   "desemboca_en": "Q003",
-   "desemboca_km": 9.2,
-   "sectores": []
-  },
-  "Q013": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 6.29,
-   "desemboca_en": null,
-   "desemboca_km": null,
-   "sectores": [
-    {
-     "id": "S014",
-     "nombre": "Jicamarca Anexo 8",
-     "km_entra": 0.0,
-     "km_sale": 0.0,
-     "elev_entra_m": 641,
-     "cruza": false,
-     "dist_min_m": 229,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q014": {
+  "Q007": {
    "nombre": "Quebrada La Cantuta",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 6.96,
    "desemboca_en": "Q001",
    "desemboca_km": 12.11,
@@ -793,30 +689,12 @@
     }
    ]
   },
-  "Q015": {
+  "Q008": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 6.19,
-   "desemboca_en": "Q005",
-   "desemboca_km": 10.33,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 5.87,
-     "km_sale": 6.19,
-     "elev_entra_m": 1255,
-     "cruza": false,
-     "dist_min_m": 53,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q016": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 4.67,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 15.36,
    "sectores": [
     {
@@ -831,9 +709,10 @@
     }
    ]
   },
-  "Q017": {
+  "Q009": {
    "nombre": "Quebrada Pedregal",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 5.93,
    "desemboca_en": "Q001",
    "desemboca_km": 10.59,
@@ -920,11 +799,12 @@
     }
    ]
   },
-  "Q018": {
+  "Q010": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 6.25,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 19.07,
    "sectores": [
     {
@@ -959,9 +839,10 @@
     }
    ]
   },
-  "Q019": {
+  "Q011": {
    "nombre": "Quebrada Quirio",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 5.8,
    "desemboca_en": "Q001",
    "desemboca_km": 11.67,
@@ -1028,17 +909,10 @@
     }
    ]
   },
-  "Q020": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 5.57,
-   "desemboca_en": "Q002",
-   "desemboca_km": 10.55,
-   "sectores": []
-  },
-  "Q021": {
+  "Q012": {
    "nombre": "Quebrada La Ronda",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 6.24,
    "desemboca_en": "Q001",
    "desemboca_km": 8.13,
@@ -1075,9 +949,10 @@
     }
    ]
   },
-  "Q022": {
+  "Q013": {
    "nombre": "Quebrada California",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 4.62,
    "desemboca_en": "Q001",
    "desemboca_km": 13.84,
@@ -1114,78 +989,12 @@
     }
    ]
   },
-  "Q023": {
+  "Q014": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 4.7,
-   "desemboca_en": "Q001",
-   "desemboca_km": 20.73,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 4.44,
-     "km_sale": 4.7,
-     "elev_entra_m": 624,
-     "cruza": false,
-     "dist_min_m": 6,
-     "otra_orilla": false
-    },
-    {
-     "id": "S039",
-     "nombre": "Vallecito",
-     "km_entra": 4.7,
-     "km_sale": 4.7,
-     "elev_entra_m": 619,
-     "cruza": false,
-     "dist_min_m": 245,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q024": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 4.44,
-   "desemboca_en": "Q005",
-   "desemboca_km": 5.88,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 3.39,
-     "km_sale": 4.44,
-     "elev_entra_m": 1606,
-     "cruza": false,
-     "dist_min_m": 94,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q025": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 4.96,
-   "desemboca_en": "Q001",
-   "desemboca_km": 19.99,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 4.77,
-     "km_sale": 4.96,
-     "elev_entra_m": 641,
-     "cruza": false,
-     "dist_min_m": 63,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q026": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.18,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 5.52,
    "sectores": [
     {
@@ -1220,28 +1029,10 @@
     }
    ]
   },
-  "Q027": {
+  "Q015": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 5.04,
-   "desemboca_en": "Q002",
-   "desemboca_km": 7.37,
-   "sectores": [
-    {
-     "id": "S008",
-     "nombre": "Brisas de California",
-     "km_entra": 0.0,
-     "km_sale": 0.25,
-     "elev_entra_m": 1757,
-     "cruza": false,
-     "dist_min_m": 156,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q028": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.07,
    "desemboca_en": "Q001",
    "desemboca_km": 27.03,
@@ -1288,28 +1079,10 @@
     }
    ]
   },
-  "Q029": {
+  "Q016": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 5.48,
-   "desemboca_en": null,
-   "desemboca_km": null,
-   "sectores": [
-    {
-     "id": "S032",
-     "nombre": "Santa María de Huachipa",
-     "km_entra": 0.76,
-     "km_sale": 0.76,
-     "elev_entra_m": 298,
-     "cruza": false,
-     "dist_min_m": 237,
-     "otra_orilla": true
-    }
-   ]
-  },
-  "Q030": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 4.57,
    "desemboca_en": "Q001",
    "desemboca_km": 33.05,
@@ -1356,40 +1129,12 @@
     }
    ]
   },
-  "Q031": {
+  "Q017": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 4.54,
-   "desemboca_en": "Q001",
-   "desemboca_km": 17.35,
-   "sectores": [
-    {
-     "id": "S008",
-     "nombre": "Brisas de California",
-     "km_entra": 0.0,
-     "km_sale": 0.05,
-     "elev_entra_m": 1534,
-     "cruza": false,
-     "dist_min_m": 201,
-     "otra_orilla": false
-    },
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 4.3,
-     "km_sale": 4.54,
-     "elev_entra_m": 702,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q032": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.56,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 5.67,
    "sectores": [
     {
@@ -1414,9 +1159,10 @@
     }
    ]
   },
-  "Q033": {
+  "Q018": {
    "nombre": "Quebrada Chacrasana",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 4.2,
    "desemboca_en": "Q001",
    "desemboca_km": 16.08,
@@ -1443,11 +1189,12 @@
     }
    ]
   },
-  "Q034": {
+  "Q019": {
    "nombre": "Quebrada Silencio",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 4.38,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 14.89,
    "sectores": [
     {
@@ -1472,11 +1219,12 @@
     }
    ]
   },
-  "Q035": {
+  "Q020": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.88,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 22.31,
    "sectores": [
     {
@@ -1491,9 +1239,10 @@
     }
    ]
   },
-  "Q036": {
+  "Q021": {
    "nombre": "Quebrada Santa María",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.24,
    "desemboca_en": "Q001",
    "desemboca_km": 14.0,
@@ -1530,11 +1279,12 @@
     }
    ]
   },
-  "Q037": {
+  "Q022": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.58,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 22.64,
    "sectores": [
     {
@@ -1589,9 +1339,10 @@
     }
    ]
   },
-  "Q038": {
+  "Q023": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.72,
    "desemboca_en": "Q001",
    "desemboca_km": 23.99,
@@ -1618,28 +1369,10 @@
     }
    ]
   },
-  "Q039": {
+  "Q024": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 4.22,
-   "desemboca_en": "Q001",
-   "desemboca_km": 27.52,
-   "sectores": [
-    {
-     "id": "S007",
-     "nombre": "Barrio Amistad",
-     "km_entra": 3.91,
-     "km_sale": 4.22,
-     "elev_entra_m": 502,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q040": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.62,
    "desemboca_en": "Q001",
    "desemboca_km": 43.06,
@@ -1656,11 +1389,12 @@
     }
    ]
   },
-  "Q041": {
+  "Q025": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.16,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 21.31,
    "sectores": [
     {
@@ -1715,11 +1449,12 @@
     }
    ]
   },
-  "Q042": {
+  "Q026": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.38,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 7.35,
    "sectores": [
     {
@@ -1734,9 +1469,10 @@
     }
    ]
   },
-  "Q043": {
+  "Q027": {
    "nombre": "Quebrada Santo Domingo",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.66,
    "desemboca_en": "Q001",
    "desemboca_km": 10.73,
@@ -1813,11 +1549,12 @@
     }
    ]
   },
-  "Q044": {
+  "Q028": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.12,
-   "desemboca_en": "Q014",
+   "desemboca_en": "Q007",
    "desemboca_km": 3.44,
    "sectores": [
     {
@@ -1842,38 +1579,12 @@
     }
    ]
   },
-  "Q045": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 2.4,
-   "desemboca_en": "Q005",
-   "desemboca_km": 5.12,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 1.42,
-     "km_sale": 2.4,
-     "elev_entra_m": 1704,
-     "cruza": false,
-     "dist_min_m": 7,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q046": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 2.82,
-   "desemboca_en": "Q001",
-   "desemboca_km": 4.48,
-   "sectores": []
-  },
-  "Q047": {
+  "Q029": {
    "nombre": "Quebrada Suete",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.41,
-   "desemboca_en": "Q014",
+   "desemboca_en": "Q007",
    "desemboca_km": 4.64,
    "sectores": [
     {
@@ -1898,11 +1609,12 @@
     }
    ]
   },
-  "Q048": {
+  "Q030": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 2.81,
-   "desemboca_en": "Q026",
+   "desemboca_en": "Q014",
    "desemboca_km": 2.86,
    "sectores": [
     {
@@ -1947,9 +1659,10 @@
     }
    ]
   },
-  "Q049": {
+  "Q031": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 4.05,
    "desemboca_en": "Q001",
    "desemboca_km": 39.48,
@@ -1996,9 +1709,10 @@
     }
    ]
   },
-  "Q050": {
+  "Q032": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.3,
    "desemboca_en": "Q001",
    "desemboca_km": 34.78,
@@ -2045,9 +1759,10 @@
     }
    ]
   },
-  "Q051": {
+  "Q033": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.1,
    "desemboca_en": "Q001",
    "desemboca_km": 30.68,
@@ -2074,28 +1789,10 @@
     }
    ]
   },
-  "Q052": {
+  "Q034": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 2.55,
-   "desemboca_en": "Q005",
-   "desemboca_km": 17.57,
-   "sectores": [
-    {
-     "id": "S005",
-     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
-     "km_entra": 2.22,
-     "km_sale": 2.55,
-     "elev_entra_m": 930,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q053": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.88,
    "desemboca_en": "Q001",
    "desemboca_km": 25.74,
@@ -2132,30 +1829,12 @@
     }
    ]
   },
-  "Q054": {
+  "Q035": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.96,
-   "desemboca_en": "Q001",
-   "desemboca_km": 22.52,
-   "sectores": [
-    {
-     "id": "S026",
-     "nombre": "Los Jardínes de Ñaña",
-     "km_entra": 1.76,
-     "km_sale": 1.96,
-     "elev_entra_m": 597,
-     "cruza": false,
-     "dist_min_m": 43,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q055": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.17,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 3.22,
    "sectores": [
     {
@@ -2170,11 +1849,12 @@
     }
    ]
   },
-  "Q056": {
+  "Q036": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.11,
-   "desemboca_en": "Q017",
+   "desemboca_en": "Q009",
    "desemboca_km": 2.52,
    "sectores": [
     {
@@ -2189,30 +1869,12 @@
     }
    ]
   },
-  "Q057": {
+  "Q037": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 2.43,
-   "desemboca_en": "Q005",
-   "desemboca_km": 12.86,
-   "sectores": [
-    {
-     "id": "S023",
-     "nombre": "Los Andenes Group",
-     "km_entra": 2.2,
-     "km_sale": 2.43,
-     "elev_entra_m": 1133,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q058": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.69,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 20.38,
    "sectores": [
     {
@@ -2277,11 +1939,12 @@
     }
    ]
   },
-  "Q059": {
+  "Q038": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.24,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 19.28,
    "sectores": [
     {
@@ -2296,49 +1959,12 @@
     }
    ]
   },
-  "Q060": {
+  "Q039": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 3.23,
-   "desemboca_en": "Q001",
-   "desemboca_km": 17.06,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 2.96,
-     "km_sale": 3.23,
-     "elev_entra_m": 707,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q061": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 2.56,
-   "desemboca_en": "Q005",
-   "desemboca_km": 14.63,
-   "sectores": [
-    {
-     "id": "S023",
-     "nombre": "Los Andenes Group",
-     "km_entra": 2.37,
-     "km_sale": 2.56,
-     "elev_entra_m": 1056,
-     "cruza": false,
-     "dist_min_m": 61,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q062": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.57,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 11.55,
    "sectores": [
     {
@@ -2363,11 +1989,12 @@
     }
    ]
   },
-  "Q063": {
+  "Q040": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.42,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 6.37,
    "sectores": [
     {
@@ -2412,11 +2039,12 @@
     }
    ]
   },
-  "Q064": {
+  "Q041": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.0,
-   "desemboca_en": "Q019",
+   "desemboca_en": "Q011",
    "desemboca_km": 2.73,
    "sectores": [
     {
@@ -2431,11 +2059,12 @@
     }
    ]
   },
-  "Q065": {
+  "Q042": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.92,
-   "desemboca_en": "Q018",
+   "desemboca_en": "Q010",
    "desemboca_km": 4.59,
    "sectores": [
     {
@@ -2450,11 +2079,12 @@
     }
    ]
   },
-  "Q066": {
+  "Q043": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.27,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 4.51,
    "sectores": [
     {
@@ -2469,11 +2099,12 @@
     }
    ]
   },
-  "Q067": {
+  "Q044": {
    "nombre": "Quebrada Perú",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.2,
-   "desemboca_en": "Q028",
+   "desemboca_en": "Q015",
    "desemboca_km": 2.3,
    "sectores": [
     {
@@ -2508,28 +2139,10 @@
     }
    ]
   },
-  "Q068": {
+  "Q045": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 2.74,
-   "desemboca_en": "Q005",
-   "desemboca_km": 12.26,
-   "sectores": [
-    {
-     "id": "S023",
-     "nombre": "Los Andenes Group",
-     "km_entra": 2.19,
-     "km_sale": 2.74,
-     "elev_entra_m": 1173,
-     "cruza": false,
-     "dist_min_m": 42,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q069": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.05,
    "desemboca_en": "Q001",
    "desemboca_km": 17.47,
@@ -2546,11 +2159,12 @@
     }
    ]
   },
-  "Q070": {
+  "Q046": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.04,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 16.65,
    "sectores": [
     {
@@ -2575,9 +2189,10 @@
     }
    ]
   },
-  "Q071": {
+  "Q047": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.7,
    "desemboca_en": "Q001",
    "desemboca_km": 21.5,
@@ -2624,9 +2239,10 @@
     }
    ]
   },
-  "Q072": {
+  "Q048": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 2.42,
    "desemboca_en": "Q001",
    "desemboca_km": 13.24,
@@ -2683,30 +2299,12 @@
     }
    ]
   },
-  "Q073": {
+  "Q049": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 2.64,
-   "desemboca_en": "Q016",
-   "desemboca_km": 4.34,
-   "sectores": [
-    {
-     "id": "S024",
-     "nombre": "Los Aviadores",
-     "km_entra": 2.19,
-     "km_sale": 2.64,
-     "elev_entra_m": 481,
-     "cruza": false,
-     "dist_min_m": 104,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q074": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.71,
-   "desemboca_en": "Q022",
+   "desemboca_en": "Q013",
    "desemboca_km": 2.26,
    "sectores": [
     {
@@ -2721,38 +2319,12 @@
     }
    ]
   },
-  "Q075": {
+  "Q050": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 2.72,
-   "desemboca_en": "Q005",
-   "desemboca_km": 10.93,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 2.64,
-     "km_sale": 2.72,
-     "elev_entra_m": 1194,
-     "cruza": false,
-     "dist_min_m": 143,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q076": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 1.56,
-   "desemboca_en": "Q016",
-   "desemboca_km": 2.65,
-   "sectores": []
-  },
-  "Q077": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.51,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 20.73,
    "sectores": [
     {
@@ -2787,11 +2359,12 @@
     }
    ]
   },
-  "Q078": {
+  "Q051": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.74,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 10.49,
    "sectores": [
     {
@@ -2806,11 +2379,12 @@
     }
    ]
   },
-  "Q079": {
+  "Q052": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.46,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 3.66,
    "sectores": [
     {
@@ -2825,11 +2399,12 @@
     }
    ]
   },
-  "Q080": {
+  "Q053": {
    "nombre": "Quebrada Vizcachaca",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.83,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 6.67,
    "sectores": [
     {
@@ -2854,11 +2429,12 @@
     }
    ]
   },
-  "Q081": {
+  "Q054": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 2.14,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 7.33,
    "sectores": [
     {
@@ -2913,11 +2489,12 @@
     }
    ]
   },
-  "Q082": {
+  "Q055": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.21,
-   "desemboca_en": "Q026",
+   "desemboca_en": "Q014",
    "desemboca_km": 1.63,
    "sectores": [
     {
@@ -2932,11 +2509,12 @@
     }
    ]
   },
-  "Q083": {
+  "Q056": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.53,
-   "desemboca_en": "Q019",
+   "desemboca_en": "Q011",
    "desemboca_km": 1.63,
    "sectores": [
     {
@@ -2951,11 +2529,12 @@
     }
    ]
   },
-  "Q084": {
+  "Q057": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.26,
-   "desemboca_en": "Q038",
+   "desemboca_en": "Q023",
    "desemboca_km": 1.61,
    "sectores": [
     {
@@ -2980,11 +2559,12 @@
     }
    ]
   },
-  "Q085": {
+  "Q058": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.07,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 12.77,
    "sectores": [
     {
@@ -2999,11 +2579,12 @@
     }
    ]
   },
-  "Q086": {
+  "Q059": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.28,
-   "desemboca_en": "Q044",
+   "desemboca_en": "Q028",
    "desemboca_km": 1.13,
    "sectores": [
     {
@@ -3038,47 +2619,10 @@
     }
    ]
   },
-  "Q087": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 1.5,
-   "desemboca_en": "Q001",
-   "desemboca_km": 15.16,
-   "sectores": [
-    {
-     "id": "S037",
-     "nombre": "Urbanización California",
-     "km_entra": 1.13,
-     "km_sale": 1.5,
-     "elev_entra_m": 795,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q088": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 2.0,
-   "desemboca_en": "Q001",
-   "desemboca_km": 18.5,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 1.81,
-     "km_sale": 2.0,
-     "elev_entra_m": 668,
-     "cruza": false,
-     "dist_min_m": 45,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q089": {
+  "Q060": {
    "nombre": "Quebrada Rayos de Sol",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.44,
    "desemboca_en": "Q001",
    "desemboca_km": 7.35,
@@ -3105,11 +2649,12 @@
     }
    ]
   },
-  "Q090": {
+  "Q061": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.72,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 26.11,
    "sectores": [
     {
@@ -3134,11 +2679,12 @@
     }
    ]
   },
-  "Q091": {
+  "Q062": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.64,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 9.77,
    "sectores": [
     {
@@ -3153,11 +2699,12 @@
     }
    ]
   },
-  "Q092": {
+  "Q063": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 3.13,
-   "desemboca_en": "Q033",
+   "desemboca_en": "Q018",
    "desemboca_km": 4.14,
    "sectores": [
     {
@@ -3192,11 +2739,12 @@
     }
    ]
   },
-  "Q093": {
+  "Q064": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.24,
-   "desemboca_en": "Q021",
+   "desemboca_en": "Q012",
    "desemboca_km": 2.87,
    "sectores": [
     {
@@ -3211,30 +2759,12 @@
     }
    ]
   },
-  "Q094": {
+  "Q065": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.29,
-   "desemboca_en": "Q005",
-   "desemboca_km": 9.13,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 0.85,
-     "km_sale": 1.29,
-     "elev_entra_m": 1329,
-     "cruza": false,
-     "dist_min_m": 169,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q095": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.16,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 15.89,
    "sectores": [
     {
@@ -3259,9 +2789,10 @@
     }
    ]
   },
-  "Q096": {
+  "Q066": {
    "nombre": "Quebrada Yanacoto",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.94,
    "desemboca_en": "Q001",
    "desemboca_km": 14.3,
@@ -3288,11 +2819,12 @@
     }
    ]
   },
-  "Q097": {
+  "Q067": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.02,
-   "desemboca_en": "Q032",
+   "desemboca_en": "Q017",
    "desemboca_km": 2.98,
    "sectores": [
     {
@@ -3327,9 +2859,10 @@
     }
    ]
   },
-  "Q098": {
+  "Q068": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.69,
    "desemboca_en": "Q001",
    "desemboca_km": 6.73,
@@ -3356,9 +2889,10 @@
     }
    ]
   },
-  "Q099": {
+  "Q069": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 2.43,
    "desemboca_en": "Q001",
    "desemboca_km": 32.51,
@@ -3375,30 +2909,12 @@
     }
    ]
   },
-  "Q100": {
+  "Q070": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.23,
-   "desemboca_en": "Q005",
-   "desemboca_km": 17.91,
-   "sectores": [
-    {
-     "id": "S005",
-     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
-     "km_entra": 1.07,
-     "km_sale": 1.23,
-     "elev_entra_m": 876,
-     "cruza": false,
-     "dist_min_m": 91,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q101": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.39,
-   "desemboca_en": "Q041",
+   "desemboca_en": "Q025",
    "desemboca_km": 1.34,
    "sectores": [
     {
@@ -3433,50 +2949,12 @@
     }
    ]
   },
-  "Q102": {
+  "Q071": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.36,
-   "desemboca_en": "Q001",
-   "desemboca_km": 21.26,
-   "sectores": [
-    {
-     "id": "S026",
-     "nombre": "Los Jardínes de Ñaña",
-     "km_entra": 1.11,
-     "km_sale": 1.36,
-     "elev_entra_m": 617,
-     "cruza": false,
-     "dist_min_m": 5,
-     "otra_orilla": false
-    },
-    {
-     "id": "S039",
-     "nombre": "Vallecito",
-     "km_entra": 1.11,
-     "km_sale": 1.36,
-     "elev_entra_m": 617,
-     "cruza": false,
-     "dist_min_m": 40,
-     "otra_orilla": false
-    },
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 1.15,
-     "km_sale": 1.36,
-     "elev_entra_m": 617,
-     "cruza": false,
-     "dist_min_m": 197,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q103": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.31,
-   "desemboca_en": "Q021",
+   "desemboca_en": "Q012",
    "desemboca_km": 3.7,
    "sectores": [
     {
@@ -3491,9 +2969,10 @@
     }
    ]
   },
-  "Q104": {
+  "Q072": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.07,
    "desemboca_en": "Q001",
    "desemboca_km": 27.08,
@@ -3530,9 +3009,10 @@
     }
    ]
   },
-  "Q105": {
+  "Q073": {
    "nombre": "Quebrada Mariscal Castilla",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.36,
    "desemboca_en": "Q001",
    "desemboca_km": 8.86,
@@ -3569,11 +3049,12 @@
     }
    ]
   },
-  "Q106": {
+  "Q074": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.31,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 16.22,
    "sectores": [
     {
@@ -3588,11 +3069,12 @@
     }
    ]
   },
-  "Q107": {
+  "Q075": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.35,
-   "desemboca_en": "Q022",
+   "desemboca_en": "Q013",
    "desemboca_km": 3.27,
    "sectores": [
     {
@@ -3617,11 +3099,12 @@
     }
    ]
   },
-  "Q108": {
+  "Q076": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.42,
-   "desemboca_en": "Q021",
+   "desemboca_en": "Q012",
    "desemboca_km": 5.36,
    "sectores": [
     {
@@ -3636,11 +3119,12 @@
     }
    ]
   },
-  "Q109": {
+  "Q077": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.29,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 5.54,
    "sectores": [
     {
@@ -3655,11 +3139,12 @@
     }
    ]
   },
-  "Q110": {
+  "Q078": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.36,
-   "desemboca_en": "Q032",
+   "desemboca_en": "Q017",
    "desemboca_km": 2.83,
    "sectores": [
     {
@@ -3694,9 +3179,10 @@
     }
    ]
   },
-  "Q111": {
+  "Q079": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.04,
    "desemboca_en": "Q001",
    "desemboca_km": 10.85,
@@ -3753,9 +3239,10 @@
     }
    ]
   },
-  "Q112": {
+  "Q080": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.45,
    "desemboca_en": "Q001",
    "desemboca_km": 14.45,
@@ -3792,30 +3279,12 @@
     }
    ]
   },
-  "Q113": {
+  "Q081": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 2.07,
-   "desemboca_en": "Q001",
-   "desemboca_km": 18.97,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 1.83,
-     "km_sale": 2.07,
-     "elev_entra_m": 669,
-     "cruza": false,
-     "dist_min_m": 7,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q114": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.35,
-   "desemboca_en": "Q017",
+   "desemboca_en": "Q009",
    "desemboca_km": 2.46,
    "sectores": [
     {
@@ -3830,11 +3299,12 @@
     }
    ]
   },
-  "Q115": {
+  "Q082": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.8,
-   "desemboca_en": "Q019",
+   "desemboca_en": "Q011",
    "desemboca_km": 3.4,
    "sectores": [
     {
@@ -3859,9 +3329,10 @@
     }
    ]
   },
-  "Q116": {
+  "Q083": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.89,
    "desemboca_en": "Q001",
    "desemboca_km": 16.8,
@@ -3888,11 +3359,12 @@
     }
    ]
   },
-  "Q117": {
+  "Q084": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.89,
-   "desemboca_en": "Q035",
+   "desemboca_en": "Q020",
    "desemboca_km": 1.68,
    "sectores": [
     {
@@ -3907,11 +3379,12 @@
     }
    ]
   },
-  "Q118": {
+  "Q085": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.44,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 26.06,
    "sectores": [
     {
@@ -3946,11 +3419,12 @@
     }
    ]
   },
-  "Q119": {
+  "Q086": {
    "nombre": "Quebrada La Laguna",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.37,
-   "desemboca_en": "Q028",
+   "desemboca_en": "Q015",
    "desemboca_km": 2.11,
    "sectores": [
     {
@@ -3985,9 +3459,10 @@
     }
    ]
   },
-  "Q120": {
+  "Q087": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.14,
    "desemboca_en": "Q001",
    "desemboca_km": 18.99,
@@ -4004,9 +3479,10 @@
     }
    ]
   },
-  "Q121": {
+  "Q088": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.35,
    "desemboca_en": "Q001",
    "desemboca_km": 40.67,
@@ -4023,11 +3499,12 @@
     }
    ]
   },
-  "Q122": {
+  "Q089": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.8,
-   "desemboca_en": "Q014",
+   "desemboca_en": "Q007",
    "desemboca_km": 1.48,
    "sectores": [
     {
@@ -4042,11 +3519,12 @@
     }
    ]
   },
-  "Q123": {
+  "Q090": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.32,
-   "desemboca_en": "Q037",
+   "desemboca_en": "Q022",
    "desemboca_km": 1.43,
    "sectores": [
     {
@@ -4081,27 +3559,12 @@
     }
    ]
   },
-  "Q124": {
+  "Q091": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.09,
-   "desemboca_en": "Q012",
-   "desemboca_km": 4.27,
-   "sectores": []
-  },
-  "Q125": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 0.86,
-   "desemboca_en": "Q046",
-   "desemboca_km": 1.2,
-   "sectores": []
-  },
-  "Q126": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.92,
-   "desemboca_en": "Q034",
+   "desemboca_en": "Q019",
    "desemboca_km": 2.73,
    "sectores": [
     {
@@ -4126,11 +3589,12 @@
     }
    ]
   },
-  "Q127": {
+  "Q092": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.83,
-   "desemboca_en": "Q018",
+   "desemboca_en": "Q010",
    "desemboca_km": 5.5,
    "sectores": [
     {
@@ -4145,11 +3609,12 @@
     }
    ]
   },
-  "Q128": {
+  "Q093": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.95,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 7.98,
    "sectores": [
     {
@@ -4164,30 +3629,12 @@
     }
    ]
   },
-  "Q129": {
+  "Q094": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.86,
-   "desemboca_en": "Q005",
-   "desemboca_km": 23.32,
-   "sectores": [
-    {
-     "id": "S042",
-     "nombre": "Virgen del Carmen La Era",
-     "km_entra": 0.72,
-     "km_sale": 0.86,
-     "elev_entra_m": 631,
-     "cruza": false,
-     "dist_min_m": 102,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q130": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.92,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 20.89,
    "sectores": [
     {
@@ -4212,30 +3659,12 @@
     }
    ]
   },
-  "Q131": {
+  "Q095": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.42,
-   "desemboca_en": "Q015",
-   "desemboca_km": 5.82,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 0.92,
-     "km_sale": 1.31,
-     "elev_entra_m": 1292,
-     "cruza": false,
-     "dist_min_m": 204,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q132": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.84,
-   "desemboca_en": "Q042",
+   "desemboca_en": "Q026",
    "desemboca_km": 1.87,
    "sectores": [
     {
@@ -4250,11 +3679,12 @@
     }
    ]
   },
-  "Q133": {
+  "Q096": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.67,
-   "desemboca_en": "Q035",
+   "desemboca_en": "Q020",
    "desemboca_km": 1.05,
    "sectores": [
     {
@@ -4269,30 +3699,12 @@
     }
    ]
   },
-  "Q134": {
+  "Q097": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.63,
-   "desemboca_en": "Q001",
-   "desemboca_km": 17.53,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 1.36,
-     "km_sale": 1.63,
-     "elev_entra_m": 707,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q135": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.29,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 2.09,
    "sectores": [
     {
@@ -4317,11 +3729,12 @@
     }
    ]
   },
-  "Q136": {
+  "Q098": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.71,
-   "desemboca_en": "Q018",
+   "desemboca_en": "Q010",
    "desemboca_km": 2.08,
    "sectores": [
     {
@@ -4336,11 +3749,12 @@
     }
    ]
   },
-  "Q137": {
+  "Q099": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.64,
-   "desemboca_en": "Q018",
+   "desemboca_en": "Q010",
    "desemboca_km": 3.74,
    "sectores": [
     {
@@ -4355,49 +3769,12 @@
     }
    ]
   },
-  "Q138": {
+  "Q100": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.78,
-   "desemboca_en": "Q001",
-   "desemboca_km": 24.08,
-   "sectores": [
-    {
-     "id": "S026",
-     "nombre": "Los Jardínes de Ñaña",
-     "km_entra": 0.46,
-     "km_sale": 0.78,
-     "elev_entra_m": 564,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q139": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 1.4,
-   "desemboca_en": "Q023",
-   "desemboca_km": 4.4,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 1.13,
-     "km_sale": 1.36,
-     "elev_entra_m": 632,
-     "cruza": false,
-     "dist_min_m": 211,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q140": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.11,
-   "desemboca_en": "Q028",
+   "desemboca_en": "Q015",
    "desemboca_km": 1.07,
    "sectores": [
     {
@@ -4412,11 +3789,12 @@
     }
    ]
   },
-  "Q141": {
+  "Q101": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.67,
-   "desemboca_en": "Q019",
+   "desemboca_en": "Q011",
    "desemboca_km": 0.9,
    "sectores": [
     {
@@ -4431,11 +3809,12 @@
     }
    ]
   },
-  "Q142": {
+  "Q102": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.65,
-   "desemboca_en": "Q017",
+   "desemboca_en": "Q009",
    "desemboca_km": 2.82,
    "sectores": [
     {
@@ -4460,11 +3839,12 @@
     }
    ]
   },
-  "Q143": {
+  "Q103": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.36,
-   "desemboca_en": "Q049",
+   "desemboca_en": "Q031",
    "desemboca_km": 3.09,
    "sectores": [
     {
@@ -4489,11 +3869,12 @@
     }
    ]
   },
-  "Q144": {
+  "Q104": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.36,
-   "desemboca_en": "Q022",
+   "desemboca_en": "Q013",
    "desemboca_km": 2.97,
    "sectores": [
     {
@@ -4508,11 +3889,12 @@
     }
    ]
   },
-  "Q145": {
+  "Q105": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.68,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 17.72,
    "sectores": [
     {
@@ -4527,11 +3909,12 @@
     }
    ]
   },
-  "Q146": {
+  "Q106": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.75,
-   "desemboca_en": "Q021",
+   "desemboca_en": "Q012",
    "desemboca_km": 1.62,
    "sectores": [
     {
@@ -4546,11 +3929,12 @@
     }
    ]
   },
-  "Q147": {
+  "Q107": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.02,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 7.03,
    "sectores": [
     {
@@ -4575,11 +3959,12 @@
     }
    ]
   },
-  "Q148": {
+  "Q108": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.82,
-   "desemboca_en": "Q036",
+   "desemboca_en": "Q021",
    "desemboca_km": 0.78,
    "sectores": [
     {
@@ -4604,11 +3989,12 @@
     }
    ]
   },
-  "Q149": {
+  "Q109": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.79,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 8.43,
    "sectores": [
     {
@@ -4643,11 +4029,12 @@
     }
    ]
   },
-  "Q150": {
+  "Q110": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.87,
-   "desemboca_en": "Q022",
+   "desemboca_en": "Q013",
    "desemboca_km": 1.23,
    "sectores": [
     {
@@ -4662,11 +4049,12 @@
     }
    ]
   },
-  "Q151": {
+  "Q111": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.22,
-   "desemboca_en": "Q032",
+   "desemboca_en": "Q017",
    "desemboca_km": 2.08,
    "sectores": [
     {
@@ -4681,11 +4069,12 @@
     }
    ]
   },
-  "Q152": {
+  "Q112": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.97,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 25.64,
    "sectores": [
     {
@@ -4720,11 +4109,12 @@
     }
    ]
   },
-  "Q153": {
+  "Q113": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.67,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 24.67,
    "sectores": [
     {
@@ -4739,11 +4129,12 @@
     }
    ]
   },
-  "Q154": {
+  "Q114": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.65,
-   "desemboca_en": "Q014",
+   "desemboca_en": "Q007",
    "desemboca_km": 4.01,
    "sectores": [
     {
@@ -4768,11 +4159,12 @@
     }
    ]
   },
-  "Q155": {
+  "Q115": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.88,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 6.59,
    "sectores": [
     {
@@ -4787,30 +4179,12 @@
     }
    ]
   },
-  "Q156": {
+  "Q116": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.96,
-   "desemboca_en": "Q005",
-   "desemboca_km": 5.9,
-   "sectores": [
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 0.84,
-     "km_sale": 0.96,
-     "elev_entra_m": 1524,
-     "cruza": false,
-     "dist_min_m": 130,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q157": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.45,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 1.11,
    "sectores": [
     {
@@ -4825,11 +4199,12 @@
     }
    ]
   },
-  "Q158": {
+  "Q117": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.9,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 24.97,
    "sectores": [
     {
@@ -4854,11 +4229,12 @@
     }
    ]
   },
-  "Q159": {
+  "Q118": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.83,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 2.11,
    "sectores": [
     {
@@ -4873,40 +4249,12 @@
     }
    ]
   },
-  "Q160": {
+  "Q119": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.56,
-   "desemboca_en": "Q001",
-   "desemboca_km": 35.97,
-   "sectores": [
-    {
-     "id": "S002",
-     "nombre": "Alameda de Huachipa",
-     "km_entra": 1.42,
-     "km_sale": 1.56,
-     "elev_entra_m": 371,
-     "cruza": false,
-     "dist_min_m": 82,
-     "otra_orilla": false
-    },
-    {
-     "id": "S036",
-     "nombre": "Sol de Chambala",
-     "km_entra": 1.42,
-     "km_sale": 1.56,
-     "elev_entra_m": 371,
-     "cruza": false,
-     "dist_min_m": 89,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q161": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.78,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 5.01,
    "sectores": [
     {
@@ -4921,11 +4269,12 @@
     }
    ]
   },
-  "Q162": {
+  "Q120": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.02,
-   "desemboca_en": "Q053",
+   "desemboca_en": "Q034",
    "desemboca_km": 2.33,
    "sectores": [
     {
@@ -4950,11 +4299,12 @@
     }
    ]
   },
-  "Q163": {
+  "Q121": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.51,
-   "desemboca_en": "Q059",
+   "desemboca_en": "Q038",
    "desemboca_km": 0.92,
    "sectores": [
     {
@@ -4969,11 +4319,12 @@
     }
    ]
   },
-  "Q164": {
+  "Q122": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.03,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 1.22,
    "sectores": [
     {
@@ -4998,30 +4349,12 @@
     }
    ]
   },
-  "Q165": {
+  "Q123": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.71,
-   "desemboca_en": "Q005",
-   "desemboca_km": 13.1,
-   "sectores": [
-    {
-     "id": "S023",
-     "nombre": "Los Andenes Group",
-     "km_entra": 0.56,
-     "km_sale": 0.71,
-     "elev_entra_m": 1101,
-     "cruza": false,
-     "dist_min_m": 102,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q166": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.73,
-   "desemboca_en": "Q038",
+   "desemboca_en": "Q023",
    "desemboca_km": 1.17,
    "sectores": [
     {
@@ -5036,11 +4369,12 @@
     }
    ]
   },
-  "Q167": {
+  "Q124": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.68,
-   "desemboca_en": "Q051",
+   "desemboca_en": "Q033",
    "desemboca_km": 1.36,
    "sectores": [
     {
@@ -5065,11 +4399,12 @@
     }
    ]
   },
-  "Q168": {
+  "Q125": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.63,
-   "desemboca_en": "Q036",
+   "desemboca_en": "Q021",
    "desemboca_km": 2.33,
    "sectores": [
     {
@@ -5084,11 +4419,12 @@
     }
    ]
   },
-  "Q169": {
+  "Q126": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.53,
-   "desemboca_en": "Q080",
+   "desemboca_en": "Q053",
    "desemboca_km": 0.51,
    "sectores": [
     {
@@ -5103,30 +4439,12 @@
     }
    ]
   },
-  "Q170": {
+  "Q127": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.53,
-   "desemboca_en": "Q005",
-   "desemboca_km": 22.47,
-   "sectores": [
-    {
-     "id": "S042",
-     "nombre": "Virgen del Carmen La Era",
-     "km_entra": 0.46,
-     "km_sale": 0.53,
-     "elev_entra_m": 659,
-     "cruza": false,
-     "dist_min_m": 157,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q171": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.79,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 3.08,
    "sectores": [
     {
@@ -5141,11 +4459,12 @@
     }
    ]
   },
-  "Q172": {
+  "Q128": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.47,
-   "desemboca_en": "Q033",
+   "desemboca_en": "Q018",
    "desemboca_km": 0.57,
    "sectores": [
     {
@@ -5160,11 +4479,12 @@
     }
    ]
   },
-  "Q173": {
+  "Q129": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.59,
-   "desemboca_en": "Q043",
+   "desemboca_en": "Q027",
    "desemboca_km": 1.86,
    "sectores": [
     {
@@ -5179,9 +4499,10 @@
     }
    ]
   },
-  "Q174": {
+  "Q130": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.76,
    "desemboca_en": "Q001",
    "desemboca_km": 18.29,
@@ -5198,11 +4519,12 @@
     }
    ]
   },
-  "Q175": {
+  "Q131": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.57,
-   "desemboca_en": "Q026",
+   "desemboca_en": "Q014",
    "desemboca_km": 1.04,
    "sectores": [
     {
@@ -5217,30 +4539,12 @@
     }
    ]
   },
-  "Q176": {
+  "Q132": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.9,
-   "desemboca_en": "Q001",
-   "desemboca_km": 19.4,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 0.63,
-     "km_sale": 0.9,
-     "elev_entra_m": 656,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q177": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.5,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 6.13,
    "sectores": [
     {
@@ -5255,11 +4559,12 @@
     }
    ]
   },
-  "Q178": {
+  "Q133": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.82,
-   "desemboca_en": "Q047",
+   "desemboca_en": "Q029",
    "desemboca_km": 0.3,
    "sectores": [
     {
@@ -5274,9 +4579,10 @@
     }
    ]
   },
-  "Q179": {
+  "Q134": {
    "nombre": "Quebrada La Libertad",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.91,
    "desemboca_en": "Q001",
    "desemboca_km": 9.09,
@@ -5303,11 +4609,12 @@
     }
    ]
   },
-  "Q180": {
+  "Q135": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.54,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 24.76,
    "sectores": [
     {
@@ -5342,9 +4649,10 @@
     }
    ]
   },
-  "Q181": {
+  "Q136": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 1.0,
    "desemboca_en": "Q001",
    "desemboca_km": 24.64,
@@ -5381,11 +4689,12 @@
     }
    ]
   },
-  "Q182": {
+  "Q137": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.88,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 16.46,
    "sectores": [
     {
@@ -5400,11 +4709,12 @@
     }
    ]
   },
-  "Q183": {
+  "Q138": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.16,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 6.87,
    "sectores": [
     {
@@ -5429,11 +4739,12 @@
     }
    ]
   },
-  "Q184": {
+  "Q139": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.68,
-   "desemboca_en": "Q022",
+   "desemboca_en": "Q013",
    "desemboca_km": 1.13,
    "sectores": [
     {
@@ -5448,11 +4759,12 @@
     }
    ]
   },
-  "Q185": {
+  "Q140": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.07,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 10.76,
    "sectores": [
     {
@@ -5467,9 +4779,10 @@
     }
    ]
   },
-  "Q186": {
+  "Q141": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.69,
    "desemboca_en": "Q001",
    "desemboca_km": 12.75,
@@ -5516,11 +4829,12 @@
     }
    ]
   },
-  "Q187": {
+  "Q142": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.28,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 8.35,
    "sectores": [
     {
@@ -5565,11 +4879,12 @@
     }
    ]
   },
-  "Q188": {
+  "Q143": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.93,
-   "desemboca_en": "Q071",
+   "desemboca_en": "Q047",
    "desemboca_km": 0.64,
    "sectores": [
     {
@@ -5594,11 +4909,12 @@
     }
    ]
   },
-  "Q189": {
+  "Q144": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.75,
-   "desemboca_en": "Q018",
+   "desemboca_en": "Q010",
    "desemboca_km": 0.29,
    "sectores": [
     {
@@ -5613,11 +4929,12 @@
     }
    ]
   },
-  "Q190": {
+  "Q145": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.44,
-   "desemboca_en": "Q050",
+   "desemboca_en": "Q032",
    "desemboca_km": 1.13,
    "sectores": [
     {
@@ -5642,40 +4959,12 @@
     }
    ]
   },
-  "Q191": {
+  "Q146": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.9,
-   "desemboca_en": "Q005",
-   "desemboca_km": 11.59,
-   "sectores": [
-    {
-     "id": "S023",
-     "nombre": "Los Andenes Group",
-     "km_entra": 0.78,
-     "km_sale": 0.9,
-     "elev_entra_m": 1177,
-     "cruza": false,
-     "dist_min_m": 126,
-     "otra_orilla": false
-    },
-    {
-     "id": "S006",
-     "nombre": "Asociación de vivienda Virgen de Guadalupe",
-     "km_entra": 0.86,
-     "km_sale": 0.9,
-     "elev_entra_m": 1166,
-     "cruza": false,
-     "dist_min_m": 175,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q192": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 1.32,
-   "desemboca_en": "Q007",
+   "desemboca_en": "Q005",
    "desemboca_km": 3.55,
    "sectores": [
     {
@@ -5700,40 +4989,12 @@
     }
    ]
   },
-  "Q193": {
+  "Q147": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.34,
-   "desemboca_en": "Q001",
-   "desemboca_km": 36.98,
-   "sectores": [
-    {
-     "id": "S002",
-     "nombre": "Alameda de Huachipa",
-     "km_entra": 0.0,
-     "km_sale": 0.3,
-     "elev_entra_m": 353,
-     "cruza": false,
-     "dist_min_m": 53,
-     "otra_orilla": false
-    },
-    {
-     "id": "S021",
-     "nombre": "Las Moras",
-     "km_entra": 0.0,
-     "km_sale": 0.34,
-     "elev_entra_m": 353,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q194": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 0.34,
-   "desemboca_en": "Q040",
+   "desemboca_en": "Q024",
    "desemboca_km": 0.33,
    "sectores": [
     {
@@ -5748,30 +5009,12 @@
     }
    ]
   },
-  "Q195": {
+  "Q148": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.66,
-   "desemboca_en": "Q005",
-   "desemboca_km": 16.11,
-   "sectores": [
-    {
-     "id": "S005",
-     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
-     "km_entra": 0.38,
-     "km_sale": 0.66,
-     "elev_entra_m": 1032,
-     "cruza": false,
-     "dist_min_m": 1,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q196": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.51,
-   "desemboca_en": "Q019",
+   "desemboca_en": "Q011",
    "desemboca_km": 3.3,
    "sectores": [
     {
@@ -5786,11 +5029,12 @@
     }
    ]
   },
-  "Q197": {
+  "Q149": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.45,
-   "desemboca_en": "Q005",
+   "desemboca_en": "Q004",
    "desemboca_km": 15.42,
    "sectores": [
     {
@@ -5815,11 +5059,12 @@
     }
    ]
   },
-  "Q198": {
+  "Q150": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.52,
-   "desemboca_en": "Q026",
+   "desemboca_en": "Q014",
    "desemboca_km": 1.82,
    "sectores": [
     {
@@ -5834,11 +5079,12 @@
     }
    ]
   },
-  "Q199": {
+  "Q151": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.81,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 5.51,
    "sectores": [
     {
@@ -5863,11 +5109,12 @@
     }
    ]
   },
-  "Q200": {
+  "Q152": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.48,
-   "desemboca_en": "Q041",
+   "desemboca_en": "Q025",
    "desemboca_km": 2.53,
    "sectores": [
     {
@@ -5892,11 +5139,12 @@
     }
    ]
   },
-  "Q201": {
+  "Q153": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.63,
-   "desemboca_en": "Q033",
+   "desemboca_en": "Q018",
    "desemboca_km": 3.57,
    "sectores": [
     {
@@ -5921,11 +5169,12 @@
     }
    ]
   },
-  "Q202": {
+  "Q154": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.61,
-   "desemboca_en": "Q084",
+   "desemboca_en": "Q057",
    "desemboca_km": 0.55,
    "sectores": [
     {
@@ -5950,30 +5199,12 @@
     }
    ]
   },
-  "Q203": {
+  "Q155": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 1.22,
-   "desemboca_en": "Q005",
-   "desemboca_km": 22.65,
-   "sectores": [
-    {
-     "id": "S042",
-     "nombre": "Virgen del Carmen La Era",
-     "km_entra": 1.17,
-     "km_sale": 1.22,
-     "elev_entra_m": 645,
-     "cruza": false,
-     "dist_min_m": 177,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q204": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.45,
-   "desemboca_en": "Q072",
+   "desemboca_en": "Q048",
    "desemboca_km": 1.95,
    "sectores": [
     {
@@ -5998,30 +5229,12 @@
     }
    ]
   },
-  "Q205": {
+  "Q156": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.42,
-   "desemboca_en": "Q005",
-   "desemboca_km": 13.66,
-   "sectores": [
-    {
-     "id": "S023",
-     "nombre": "Los Andenes Group",
-     "km_entra": 0.25,
-     "km_sale": 0.42,
-     "elev_entra_m": 1103,
-     "cruza": false,
-     "dist_min_m": 74,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q206": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.46,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 2.12,
    "sectores": [
     {
@@ -6036,11 +5249,12 @@
     }
    ]
   },
-  "Q207": {
+  "Q157": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.9,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 0.68,
    "sectores": [
     {
@@ -6075,11 +5289,12 @@
     }
    ]
   },
-  "Q208": {
+  "Q158": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.58,
-   "desemboca_en": "Q065",
+   "desemboca_en": "Q042",
    "desemboca_km": 1.36,
    "sectores": [
     {
@@ -6094,11 +5309,12 @@
     }
    ]
   },
-  "Q209": {
+  "Q159": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.67,
-   "desemboca_en": "Q022",
+   "desemboca_en": "Q013",
    "desemboca_km": 1.08,
    "sectores": [
     {
@@ -6113,11 +5329,12 @@
     }
    ]
   },
-  "Q210": {
+  "Q160": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.5,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 1.58,
    "sectores": [
     {
@@ -6142,9 +5359,10 @@
     }
    ]
   },
-  "Q211": {
+  "Q161": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.63,
    "desemboca_en": "Q001",
    "desemboca_km": 10.24,
@@ -6201,30 +5419,12 @@
     }
    ]
   },
-  "Q212": {
+  "Q162": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.78,
-   "desemboca_en": "Q001",
-   "desemboca_km": 33.94,
-   "sectores": [
-    {
-     "id": "S013",
-     "nombre": "Hubert Lanssiers",
-     "km_entra": 0.46,
-     "km_sale": 0.78,
-     "elev_entra_m": 404,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q213": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.69,
-   "desemboca_en": "Q004",
+   "desemboca_en": "Q003",
    "desemboca_km": 22.54,
    "sectores": [
     {
@@ -6269,11 +5469,12 @@
     }
    ]
   },
-  "Q214": {
+  "Q163": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.35,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 1.67,
    "sectores": [
     {
@@ -6298,11 +5499,12 @@
     }
    ]
   },
-  "Q215": {
+  "Q164": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.45,
-   "desemboca_en": "Q093",
+   "desemboca_en": "Q064",
    "desemboca_km": 0.58,
    "sectores": [
     {
@@ -6317,11 +5519,12 @@
     }
    ]
   },
-  "Q216": {
+  "Q165": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.44,
-   "desemboca_en": "Q011",
+   "desemboca_en": "Q006",
    "desemboca_km": 7.89,
    "sectores": [
     {
@@ -6366,9 +5569,10 @@
     }
    ]
   },
-  "Q217": {
+  "Q166": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.54,
    "desemboca_en": "Q001",
    "desemboca_km": 15.16,
@@ -6395,11 +5599,12 @@
     }
    ]
   },
-  "Q218": {
+  "Q167": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.99,
-   "desemboca_en": "Q056",
+   "desemboca_en": "Q036",
    "desemboca_km": 1.74,
    "sectores": [
     {
@@ -6424,49 +5629,12 @@
     }
    ]
   },
-  "Q219": {
+  "Q168": {
    "nombre": null,
    "tipo": "quebrada",
-   "largo_km": 0.75,
-   "desemboca_en": "Q005",
-   "desemboca_km": 22.55,
-   "sectores": [
-    {
-     "id": "S042",
-     "nombre": "Virgen del Carmen La Era",
-     "km_entra": 0.67,
-     "km_sale": 0.75,
-     "elev_entra_m": 658,
-     "cruza": false,
-     "dist_min_m": 166,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q220": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 0.46,
-   "desemboca_en": "Q001",
-   "desemboca_km": 19.84,
-   "sectores": [
-    {
-     "id": "S004",
-     "nombre": "Alto Huampaní",
-     "km_entra": 0.22,
-     "km_sale": 0.46,
-     "elev_entra_m": 646,
-     "cruza": false,
-     "dist_min_m": 26,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q221": {
-   "nombre": null,
-   "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.43,
-   "desemboca_en": "Q114",
+   "desemboca_en": "Q081",
    "desemboca_km": 0.45,
    "sectores": [
     {
@@ -6481,28 +5649,10 @@
     }
    ]
   },
-  "Q222": {
-   "nombre": null,
-   "tipo": "quebrada",
-   "largo_km": 0.61,
-   "desemboca_en": "Q001",
-   "desemboca_km": 33.66,
-   "sectores": [
-    {
-     "id": "S013",
-     "nombre": "Hubert Lanssiers",
-     "km_entra": 0.35,
-     "km_sale": 0.61,
-     "elev_entra_m": 408,
-     "cruza": true,
-     "dist_min_m": 0,
-     "otra_orilla": false
-    }
-   ]
-  },
-  "Q223": {
+  "Q169": {
    "nombre": "Quebrada Carossio",
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.72,
    "desemboca_en": "Q001",
    "desemboca_km": 7.94,
@@ -6539,11 +5689,12 @@
     }
    ]
   },
-  "Q224": {
+  "Q170": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.55,
-   "desemboca_en": "Q097",
+   "desemboca_en": "Q067",
    "desemboca_km": 0.44,
    "sectores": [
     {
@@ -6568,11 +5719,12 @@
     }
    ]
   },
-  "Q225": {
+  "Q171": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.68,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 2.36,
    "sectores": [
     {
@@ -6587,11 +5739,12 @@
     }
    ]
   },
-  "Q226": {
+  "Q172": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.54,
-   "desemboca_en": "Q030",
+   "desemboca_en": "Q016",
    "desemboca_km": 2.27,
    "sectores": [
     {
@@ -6606,11 +5759,12 @@
     }
    ]
   },
-  "Q227": {
+  "Q173": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.92,
-   "desemboca_en": "Q036",
+   "desemboca_en": "Q021",
    "desemboca_km": 0.81,
    "sectores": [
     {
@@ -6635,11 +5789,12 @@
     }
    ]
   },
-  "Q228": {
+  "Q174": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.53,
-   "desemboca_en": "Q014",
+   "desemboca_en": "Q007",
    "desemboca_km": 5.42,
    "sectores": [
     {
@@ -6654,11 +5809,12 @@
     }
    ]
   },
-  "Q229": {
+  "Q175": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": true,
    "largo_km": 0.59,
-   "desemboca_en": "Q017",
+   "desemboca_en": "Q009",
    "desemboca_km": 3.03,
    "sectores": [
     {
@@ -6673,11 +5829,12 @@
     }
    ]
   },
-  "Q230": {
+  "Q176": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.46,
-   "desemboca_en": "Q017",
+   "desemboca_en": "Q009",
    "desemboca_km": 3.33,
    "sectores": [
     {
@@ -6692,11 +5849,12 @@
     }
    ]
   },
-  "Q231": {
+  "Q177": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.39,
-   "desemboca_en": "Q137",
+   "desemboca_en": "Q099",
    "desemboca_km": 0.15,
    "sectores": [
     {
@@ -6711,11 +5869,12 @@
     }
    ]
   },
-  "Q232": {
+  "Q178": {
    "nombre": null,
    "tipo": "quebrada",
+   "confirmado": false,
    "largo_km": 0.39,
-   "desemboca_en": "Q058",
+   "desemboca_en": "Q037",
    "desemboca_km": 3.42,
    "sectores": [
     {
