@@ -28,7 +28,7 @@ Tests (offline, no API keys needed):
 
 ```powershell
 uv run pytest
-uv run python scripts/probar_vision.py path	o\photos   # real Gemini call on your own photos
+uv run python scripts/probar_vision.py my_photos   # real Gemini call on a folder of your own photos
 ```
 
 Data (already committed in `data/`; only regenerate on purpose):
