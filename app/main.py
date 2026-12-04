@@ -24,7 +24,7 @@ app = FastAPI(title="VIGÍA", version="0.1.0")
 # Solo estas capas se pueden pedir desde la web (evita leer archivos arbitrarios).
 CAPAS = {nombre: f"{nombre}.geojson" for nombre in
          ["limite", "sectores", "barrios", "colegios", "salud", "refugios",
-          "espacios_abiertos", "entrenamiento"]}
+          "espacios_abiertos", "entrenamiento", "quebradas"]}
 CAPAS |= {"ingemmet_inventario": "ingemmet/inventario.geojson",
           "ingemmet_zonas": "ingemmet/procesos.geojson"}
 
@@ -82,6 +82,12 @@ def que_hacer(nivel: str = "normal", peligro: str = "huaico"):
 @app.get("/api/alerta")
 def alerta(ubicacion: str):
     return herramientas.alerta(ubicacion)
+
+
+@app.get("/api/aguas_abajo")
+def aguas_abajo(ubicacion: str, recorrido: bool = False):
+    """ubicacion = "latitud, longitud" o el nombre de una quebrada. Con recorrido=true trae la línea para el mapa."""
+    return herramientas.aguas_abajo(ubicacion, con_recorrido=recorrido)
 
 
 @app.get("/api/sectores")

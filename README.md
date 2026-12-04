@@ -30,6 +30,8 @@ Data (already committed in `data/`; only regenerate on purpose):
 uv run python scripts/descargar_osm.py
 uv run python scripts/crear_sectores.py
 uv run python scripts/descargar_ingemmet.py   # mapped debris-flow zones -> data/ingemmet/
+uv run python scripts/ee_quebradas.py         # ravine network + downstream sectors -> data/quebradas.geojson, data/aguas_abajo.json
+uv run python scripts/probar_quebradas.py     # offline check of the ravine network (five known ravines)
 ```
 
 ## Structure
@@ -47,4 +49,5 @@ data/       GeoJSON layers and SENAMHI notices (committed)
 - © OpenStreetMap contributors (ODbL), via Overpass API
 - SENAMHI — short-term notices for possible ravine activation
 - INGEMMET (GEOCATMIN) — geological hazard inventory, mapped debris-flow zones and critical zones
+- MERIT Hydro v1.0.1 (Yamazaki et al., 2019) — flow direction and drainage area used to trace the ravine network
 - Google Earth Engine datasets (SRTM, Sentinel-1/2, JRC, GHSL, CHIRPS, GFS) — coming next

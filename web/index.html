@@ -50,6 +50,8 @@
     <span class="pt" style="background:linear-gradient(90deg,#22c55e,#f59e0b,#dc2626);border-radius:2px;width:18px"></span>Probabilidad del modelo</label></div>
   <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)">
     <span class="pt" style="background:#0891b2"></span>Espacios abiertos</label></div>
+  <div><label><input type="checkbox" onchange="verCapa('quebradas', this.checked)">
+    <span class="pt" style="background:#0e7490;border-radius:2px;width:18px;height:4px;vertical-align:3px"></span>Quebradas y ríos</label></div>
   <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)">
     <span class="pt" style="background:#b91c1c;border-radius:2px"></span>Zonas de huaico INGEMMET</label></div>
   <div><label><input type="checkbox" onchange="verCapa('ingemmet', this.checked)">
@@ -145,8 +147,21 @@ mapa.on("load", async () => {
     mapa.on("click", id, e => popup(e, html));
   }
 
+  // Quebradas y ríos (scripts/ee_quebradas.py): las que tienen nombre se ven más gruesas
+  mapa.addSource("quebradas", { type: "geojson", data: await capa("quebradas") });
+  mapa.addLayer({ id: "quebradas", type: "line", source: "quebradas",
+    layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["match", ["get", "tipo"], "río", "#1d4ed8", "#0e7490"],
+             "line-width": ["case", ["==", ["get", "tipo"], "río"], 3.5, ["==", ["get", "nombre"], null], 1.2, 2.6] } });
+  mapa.on("click", "quebradas", e => popup(e, f => `<b>${f.properties.nombre || "Quebrada sin nombre"}</b><br>
+    ${f.properties.largo_km} km · cuenca de ${f.properties.cuenca_km2} km²<br>
+    ${f.properties.desemboca_en_nombre ? "desemboca en: " + f.properties.desemboca_en_nombre + "<br>" : ""}
+    trazo: ${f.properties.trazo}`));
+  mapa.on("mouseenter", "quebradas", () => mapa.getCanvas().style.cursor = "pointer");
+  mapa.on("mouseleave", "quebradas", () => mapa.getCanvas().style.cursor = "");
+
   mapa.on("click", "sectores-fill", e => {
-    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas"] }).length) return;
+    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas", "quebradas"] }).length) return;
     seleccionar(e.features[0].properties.id, false);
     popup(e, f => {
       // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas

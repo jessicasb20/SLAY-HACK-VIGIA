@@ -1,0 +1,6764 @@
+{
+ "fuente": "Cauces trazados con MERIT Hydro v1.0.1 (Yamazaki et al., 2019; píxeles de 90 m) en Google Earth Engine y corregidos con los cauces de OpenStreetMap (© OpenStreetMap contributors); nombres de OpenStreetMap y de los puntos de peligros geológicos del INGEMMET",
+ "generado": "2026-12-03T21:27-05:00",
+ "limites": "De 556 km de cauce, 141 km están en tramos que siguen el trazo de OpenStreetMap; el resto sale solo de un modelo de elevación de 90 m. Donde se pudo comparar, el cauce del modelo de elevación quedaba a 25 m del de OpenStreetMap (mediana), a más de 127 m en 1 de cada 10 puntos y hasta a 533 m en los conos planos: ese es el error esperable en los tramos sin corregir. No se trazan quebradas con menos de 0,25 km² de cuenca. La mayoría de las quebradas chicas no tiene nombre.",
+ "parametros": {
+  "cuenca_minima_cauce_km2": 0.25,
+  "cuenca_minima_rio_km2": 1000,
+  "dist_sector_m": 250,
+  "dist_sector_nota": "provisional, elegida por el equipo"
+ },
+ "quebradas": {
+  "Q001": {
+   "nombre": "Río Rímac",
+   "tipo": "río",
+   "largo_km": 46.31,
+   "desemboca_en": null,
+   "desemboca_km": null,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 5.94,
+     "km_sale": 10.26,
+     "elev_entra_m": 931,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 6.55,
+     "km_sale": 9.68,
+     "elev_entra_m": 919,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 7.85,
+     "km_sale": 10.62,
+     "elev_entra_m": 888,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S017",
+     "nombre": "La Rinconada de California",
+     "km_entra": 9.65,
+     "km_sale": 10.26,
+     "elev_entra_m": 848,
+     "cruza": false,
+     "dist_min_m": 216,
+     "otra_orilla": false
+    },
+    {
+     "id": "S030",
+     "nombre": "Pedregal Alto",
+     "km_entra": 10.01,
+     "km_sale": 10.78,
+     "elev_entra_m": 841,
+     "cruza": false,
+     "dist_min_m": 55,
+     "otra_orilla": false
+    },
+    {
+     "id": "S001",
+     "nombre": "3 de Octubre",
+     "km_entra": 10.13,
+     "km_sale": 11.0,
+     "elev_entra_m": 839,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S018",
+     "nombre": "La Rivera",
+     "km_entra": 10.36,
+     "km_sale": 11.18,
+     "elev_entra_m": 830,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 10.66,
+     "km_sale": 11.09,
+     "elev_entra_m": 823,
+     "cruza": false,
+     "dist_min_m": 91,
+     "otra_orilla": false
+    },
+    {
+     "id": "S011",
+     "nombre": "Emilio Del Solar",
+     "km_entra": 10.66,
+     "km_sale": 12.65,
+     "elev_entra_m": 823,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S010",
+     "nombre": "El Jardín",
+     "km_entra": 10.81,
+     "km_sale": 11.48,
+     "elev_entra_m": 823,
+     "cruza": false,
+     "dist_min_m": 149,
+     "otra_orilla": false
+    },
+    {
+     "id": "S035",
+     "nombre": "Sierra Limeña",
+     "km_entra": 11.27,
+     "km_sale": 12.69,
+     "elev_entra_m": 814,
+     "cruza": false,
+     "dist_min_m": 73,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 12.13,
+     "km_sale": 16.64,
+     "elev_entra_m": 792,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 13.12,
+     "km_sale": 14.52,
+     "elev_entra_m": 771,
+     "cruza": false,
+     "dist_min_m": 20,
+     "otra_orilla": false
+    },
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 16.18,
+     "km_sale": 21.27,
+     "elev_entra_m": 707,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 20.75,
+     "km_sale": 21.54,
+     "elev_entra_m": 619,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 20.98,
+     "km_sale": 25.07,
+     "elev_entra_m": 616,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 24.62,
+     "km_sale": 27.02,
+     "elev_entra_m": 552,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S041",
+     "nombre": "Villa Migdal Shalom",
+     "km_entra": 26.52,
+     "km_sale": 27.36,
+     "elev_entra_m": 522,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 26.93,
+     "km_sale": 29.44,
+     "elev_entra_m": 514,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 28.94,
+     "km_sale": 33.47,
+     "elev_entra_m": 479,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 32.93,
+     "km_sale": 34.52,
+     "elev_entra_m": 411,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 34.07,
+     "km_sale": 36.19,
+     "elev_entra_m": 396,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 35.7,
+     "km_sale": 36.96,
+     "elev_entra_m": 368,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 36.47,
+     "km_sale": 38.39,
+     "elev_entra_m": 355,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 37.88,
+     "km_sale": 41.14,
+     "elev_entra_m": 331,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q002": {
+   "nombre": "Río Lurín",
+   "tipo": "río",
+   "largo_km": 15.48,
+   "desemboca_en": null,
+   "desemboca_km": null,
+   "sectores": []
+  },
+  "Q003": {
+   "nombre": "Río Santa Eulalia",
+   "tipo": "río",
+   "largo_km": 10.18,
+   "desemboca_en": "Q001",
+   "desemboca_km": 5.95,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 9.97,
+     "km_sale": 10.18,
+     "elev_entra_m": 942,
+     "cruza": false,
+     "dist_min_m": 189,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q004": {
+   "nombre": "Quebrada Huaycoloro",
+   "tipo": "quebrada",
+   "largo_km": 27.3,
+   "desemboca_en": "Q001",
+   "desemboca_km": 41.0,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 14.44,
+     "km_sale": 19.29,
+     "elev_entra_m": 495,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S029",
+     "nombre": "Pampa Los Olivares Villa Leticia",
+     "km_entra": 18.8,
+     "km_sale": 20.15,
+     "elev_entra_m": 404,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S022",
+     "nombre": "Las Praderas de Huachipa",
+     "km_entra": 19.63,
+     "km_sale": 20.77,
+     "elev_entra_m": 393,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 19.73,
+     "km_sale": 20.07,
+     "elev_entra_m": 393,
+     "cruza": false,
+     "dist_min_m": 166,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 20.28,
+     "km_sale": 21.01,
+     "elev_entra_m": 382,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 20.28,
+     "km_sale": 21.86,
+     "elev_entra_m": 382,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S020",
+     "nombre": "Las Brisas de Huachipa",
+     "km_entra": 21.31,
+     "km_sale": 21.76,
+     "elev_entra_m": 368,
+     "cruza": false,
+     "dist_min_m": 67,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 21.31,
+     "km_sale": 22.88,
+     "elev_entra_m": 368,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 22.17,
+     "km_sale": 24.15,
+     "elev_entra_m": 357,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 23.63,
+     "km_sale": 24.8,
+     "elev_entra_m": 332,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S033",
+     "nombre": "Santa Rosa de Huachipa",
+     "km_entra": 24.31,
+     "km_sale": 26.25,
+     "elev_entra_m": 322,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 24.44,
+     "km_sale": 27.3,
+     "elev_entra_m": 321,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S019",
+     "nombre": "La Vizcachera",
+     "km_entra": 26.1,
+     "km_sale": 26.25,
+     "elev_entra_m": 300,
+     "cruza": false,
+     "dist_min_m": 225,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q005": {
+   "nombre": "Quebrada Río Seco",
+   "tipo": "quebrada",
+   "largo_km": 27.62,
+   "desemboca_en": "Q004",
+   "desemboca_km": 14.51,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 4.79,
+     "km_sale": 11.7,
+     "elev_entra_m": 1614,
+     "cruza": false,
+     "dist_min_m": 25,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 11.3,
+     "km_sale": 15.89,
+     "elev_entra_m": 1178,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 15.45,
+     "km_sale": 20.25,
+     "elev_entra_m": 968,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 19.87,
+     "km_sale": 20.89,
+     "elev_entra_m": 763,
+     "cruza": false,
+     "dist_min_m": 36,
+     "otra_orilla": false
+    },
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 20.38,
+     "km_sale": 25.12,
+     "elev_entra_m": 745,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 26.15,
+     "km_sale": 27.62,
+     "elev_entra_m": 530,
+     "cruza": false,
+     "dist_min_m": 38,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q006": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 9.55,
+   "desemboca_en": "Q001",
+   "desemboca_km": 31.18,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 9.12,
+     "km_sale": 9.55,
+     "elev_entra_m": 453,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q007": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 7.67,
+   "desemboca_en": "Q004",
+   "desemboca_km": 24.11,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 5.55,
+     "elev_entra_m": 932,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.64,
+     "km_sale": 5.59,
+     "elev_entra_m": 788,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 5.1,
+     "km_sale": 7.67,
+     "elev_entra_m": 366,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 7.17,
+     "km_sale": 7.67,
+     "elev_entra_m": 337,
+     "cruza": false,
+     "dist_min_m": 166,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q008": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 10.42,
+   "desemboca_en": "Q005",
+   "desemboca_km": 22.76,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 10.34,
+     "km_sale": 10.42,
+     "elev_entra_m": 645,
+     "cruza": false,
+     "dist_min_m": 144,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q009": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 8.49,
+   "desemboca_en": "Q001",
+   "desemboca_km": 37.51,
+   "sectores": [
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 8.12,
+     "km_sale": 8.49,
+     "elev_entra_m": 352,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q010": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 5.81,
+   "desemboca_en": "Q005",
+   "desemboca_km": 7.82,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 5.44,
+     "km_sale": 5.81,
+     "elev_entra_m": 1413,
+     "cruza": false,
+     "dist_min_m": 74,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q011": {
+   "nombre": "Quebrada Vizcachera",
+   "tipo": "quebrada",
+   "largo_km": 9.75,
+   "desemboca_en": "Q001",
+   "desemboca_km": 23.22,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.33,
+     "elev_entra_m": 1597,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 1.31,
+     "elev_entra_m": 1597,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.83,
+     "km_sale": 6.47,
+     "elev_entra_m": 1461,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 5.95,
+     "km_sale": 8.04,
+     "elev_entra_m": 789,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 6.03,
+     "km_sale": 8.11,
+     "elev_entra_m": 778,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 7.65,
+     "km_sale": 9.09,
+     "elev_entra_m": 646,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 7.69,
+     "km_sale": 9.75,
+     "elev_entra_m": 646,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q012": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 5.7,
+   "desemboca_en": "Q003",
+   "desemboca_km": 9.2,
+   "sectores": []
+  },
+  "Q013": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 6.29,
+   "desemboca_en": null,
+   "desemboca_km": null,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 0.0,
+     "elev_entra_m": 641,
+     "cruza": false,
+     "dist_min_m": 229,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q014": {
+   "nombre": "Quebrada La Cantuta",
+   "tipo": "quebrada",
+   "largo_km": 6.96,
+   "desemboca_en": "Q001",
+   "desemboca_km": 12.11,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 3.22,
+     "elev_entra_m": 1842,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 2.68,
+     "km_sale": 6.69,
+     "elev_entra_m": 1207,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 3.49,
+     "km_sale": 4.88,
+     "elev_entra_m": 1098,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S011",
+     "nombre": "Emilio Del Solar",
+     "km_entra": 6.08,
+     "km_sale": 6.96,
+     "elev_entra_m": 861,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S035",
+     "nombre": "Sierra Limeña",
+     "km_entra": 6.91,
+     "km_sale": 6.96,
+     "elev_entra_m": 793,
+     "cruza": false,
+     "dist_min_m": 176,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q015": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 6.19,
+   "desemboca_en": "Q005",
+   "desemboca_km": 10.33,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 5.87,
+     "km_sale": 6.19,
+     "elev_entra_m": 1255,
+     "cruza": false,
+     "dist_min_m": 53,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q016": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.67,
+   "desemboca_en": "Q004",
+   "desemboca_km": 15.36,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 4.21,
+     "km_sale": 4.67,
+     "elev_entra_m": 474,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q017": {
+   "nombre": "Quebrada Pedregal",
+   "tipo": "quebrada",
+   "largo_km": 5.93,
+   "desemboca_en": "Q001",
+   "desemboca_km": 10.59,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 2.39,
+     "elev_entra_m": 1916,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 1.81,
+     "km_sale": 5.32,
+     "elev_entra_m": 1298,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S017",
+     "nombre": "La Rinconada de California",
+     "km_entra": 4.8,
+     "km_sale": 5.82,
+     "elev_entra_m": 923,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S010",
+     "nombre": "El Jardín",
+     "km_entra": 5.22,
+     "km_sale": 5.8,
+     "elev_entra_m": 875,
+     "cruza": false,
+     "dist_min_m": 66,
+     "otra_orilla": false
+    },
+    {
+     "id": "S030",
+     "nombre": "Pedregal Alto",
+     "km_entra": 5.26,
+     "km_sale": 5.93,
+     "elev_entra_m": 875,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S018",
+     "nombre": "La Rivera",
+     "km_entra": 5.34,
+     "km_sale": 5.93,
+     "elev_entra_m": 868,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S001",
+     "nombre": "3 de Octubre",
+     "km_entra": 5.61,
+     "km_sale": 5.93,
+     "elev_entra_m": 854,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 5.87,
+     "km_sale": 5.93,
+     "elev_entra_m": 830,
+     "cruza": false,
+     "dist_min_m": 225,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q018": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 6.25,
+   "desemboca_en": "Q004",
+   "desemboca_km": 19.07,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 1.12,
+     "elev_entra_m": 881,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.63,
+     "km_sale": 6.25,
+     "elev_entra_m": 714,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S029",
+     "nombre": "Pampa Los Olivares Villa Leticia",
+     "km_entra": 5.77,
+     "km_sale": 6.25,
+     "elev_entra_m": 411,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q019": {
+   "nombre": "Quebrada Quirio",
+   "tipo": "quebrada",
+   "largo_km": 5.8,
+   "desemboca_en": "Q001",
+   "desemboca_km": 11.67,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 3.81,
+     "elev_entra_m": 1601,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S016",
+     "nombre": "La Esperanza",
+     "km_entra": 3.33,
+     "km_sale": 4.41,
+     "elev_entra_m": 1027,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S028",
+     "nombre": "Nicolás de Piérola",
+     "km_entra": 3.87,
+     "km_sale": 5.08,
+     "elev_entra_m": 968,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S035",
+     "nombre": "Sierra Limeña",
+     "km_entra": 4.55,
+     "km_sale": 5.8,
+     "elev_entra_m": 903,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S011",
+     "nombre": "Emilio Del Solar",
+     "km_entra": 5.28,
+     "km_sale": 5.8,
+     "elev_entra_m": 832,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S010",
+     "nombre": "El Jardín",
+     "km_entra": 5.31,
+     "km_sale": 5.59,
+     "elev_entra_m": 832,
+     "cruza": false,
+     "dist_min_m": 220,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q020": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 5.57,
+   "desemboca_en": "Q002",
+   "desemboca_km": 10.55,
+   "sectores": []
+  },
+  "Q021": {
+   "nombre": "Quebrada La Ronda",
+   "tipo": "quebrada",
+   "largo_km": 6.24,
+   "desemboca_en": "Q001",
+   "desemboca_km": 8.13,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 6.19,
+     "elev_entra_m": 2108,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 5.62,
+     "km_sale": 6.24,
+     "elev_entra_m": 935,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 5.66,
+     "km_sale": 6.24,
+     "elev_entra_m": 935,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q022": {
+   "nombre": "Quebrada California",
+   "tipo": "quebrada",
+   "largo_km": 4.62,
+   "desemboca_en": "Q001",
+   "desemboca_km": 13.84,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 3.5,
+     "elev_entra_m": 1302,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 3.03,
+     "km_sale": 4.62,
+     "elev_entra_m": 866,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 4.42,
+     "km_sale": 4.62,
+     "elev_entra_m": 759,
+     "cruza": false,
+     "dist_min_m": 64,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q023": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.7,
+   "desemboca_en": "Q001",
+   "desemboca_km": 20.73,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 4.44,
+     "km_sale": 4.7,
+     "elev_entra_m": 624,
+     "cruza": false,
+     "dist_min_m": 6,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 4.7,
+     "km_sale": 4.7,
+     "elev_entra_m": 619,
+     "cruza": false,
+     "dist_min_m": 245,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q024": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.44,
+   "desemboca_en": "Q005",
+   "desemboca_km": 5.88,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 3.39,
+     "km_sale": 4.44,
+     "elev_entra_m": 1606,
+     "cruza": false,
+     "dist_min_m": 94,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q025": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.96,
+   "desemboca_en": "Q001",
+   "desemboca_km": 19.99,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 4.77,
+     "km_sale": 4.96,
+     "elev_entra_m": 641,
+     "cruza": false,
+     "dist_min_m": 63,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q026": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.18,
+   "desemboca_en": "Q007",
+   "desemboca_km": 5.52,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 3.18,
+     "elev_entra_m": 547,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 2.65,
+     "km_sale": 3.18,
+     "elev_entra_m": 368,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 3.13,
+     "km_sale": 3.18,
+     "elev_entra_m": 350,
+     "cruza": false,
+     "dist_min_m": 204,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q027": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 5.04,
+   "desemboca_en": "Q002",
+   "desemboca_km": 7.37,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.25,
+     "elev_entra_m": 1757,
+     "cruza": false,
+     "dist_min_m": 156,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q028": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.07,
+   "desemboca_en": "Q001",
+   "desemboca_km": 27.03,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 2.12,
+     "elev_entra_m": 823,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S041",
+     "nombre": "Villa Migdal Shalom",
+     "km_entra": 1.6,
+     "km_sale": 3.07,
+     "elev_entra_m": 576,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 1.68,
+     "km_sale": 2.91,
+     "elev_entra_m": 576,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 2.81,
+     "km_sale": 3.07,
+     "elev_entra_m": 523,
+     "cruza": false,
+     "dist_min_m": 109,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q029": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 5.48,
+   "desemboca_en": null,
+   "desemboca_km": null,
+   "sectores": [
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 0.76,
+     "km_sale": 0.76,
+     "elev_entra_m": 298,
+     "cruza": false,
+     "dist_min_m": 237,
+     "otra_orilla": true
+    }
+   ]
+  },
+  "Q030": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.57,
+   "desemboca_en": "Q001",
+   "desemboca_km": 33.05,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.25,
+     "elev_entra_m": 729,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 0.0,
+     "km_sale": 0.44,
+     "elev_entra_m": 729,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 4.57,
+     "elev_entra_m": 729,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 4.1,
+     "km_sale": 4.57,
+     "elev_entra_m": 416,
+     "cruza": false,
+     "dist_min_m": 103,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q031": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.54,
+   "desemboca_en": "Q001",
+   "desemboca_km": 17.35,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.05,
+     "elev_entra_m": 1534,
+     "cruza": false,
+     "dist_min_m": 201,
+     "otra_orilla": false
+    },
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 4.3,
+     "km_sale": 4.54,
+     "elev_entra_m": 702,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q032": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.56,
+   "desemboca_en": "Q007",
+   "desemboca_km": 5.67,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 3.4,
+     "elev_entra_m": 768,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 2.86,
+     "km_sale": 3.56,
+     "elev_entra_m": 362,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q033": {
+   "nombre": "Quebrada Chacrasana",
+   "tipo": "quebrada",
+   "largo_km": 4.2,
+   "desemboca_en": "Q001",
+   "desemboca_km": 16.08,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 3.96,
+     "elev_entra_m": 1495,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 3.11,
+     "km_sale": 4.2,
+     "elev_entra_m": 775,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q034": {
+   "nombre": "Quebrada Silencio",
+   "tipo": "quebrada",
+   "largo_km": 4.38,
+   "desemboca_en": "Q004",
+   "desemboca_km": 14.89,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 2.66,
+     "elev_entra_m": 1021,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 2.1,
+     "km_sale": 4.38,
+     "elev_entra_m": 554,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q035": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.88,
+   "desemboca_en": "Q005",
+   "desemboca_km": 22.31,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 2.88,
+     "elev_entra_m": 954,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q036": {
+   "nombre": "Quebrada Santa María",
+   "tipo": "quebrada",
+   "largo_km": 3.24,
+   "desemboca_en": "Q001",
+   "desemboca_km": 14.0,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.69,
+     "elev_entra_m": 1311,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.23,
+     "km_sale": 3.24,
+     "elev_entra_m": 1228,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 2.93,
+     "km_sale": 3.24,
+     "elev_entra_m": 776,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q037": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.58,
+   "desemboca_en": "Q004",
+   "desemboca_km": 22.64,
+   "sectores": [
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 0.0,
+     "km_sale": 1.57,
+     "elev_entra_m": 427,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 1.05,
+     "km_sale": 2.87,
+     "elev_entra_m": 386,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 2.27,
+     "km_sale": 2.84,
+     "elev_entra_m": 372,
+     "cruza": false,
+     "dist_min_m": 46,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 2.41,
+     "km_sale": 3.58,
+     "elev_entra_m": 371,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 3.24,
+     "km_sale": 3.58,
+     "elev_entra_m": 358,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q038": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.72,
+   "desemboca_en": "Q001",
+   "desemboca_km": 23.99,
+   "sectores": [
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 3.11,
+     "elev_entra_m": 999,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 2.33,
+     "km_sale": 3.72,
+     "elev_entra_m": 610,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q039": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.22,
+   "desemboca_en": "Q001",
+   "desemboca_km": 27.52,
+   "sectores": [
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 3.91,
+     "km_sale": 4.22,
+     "elev_entra_m": 502,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q040": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.62,
+   "desemboca_en": "Q001",
+   "desemboca_km": 43.06,
+   "sectores": [
+    {
+     "id": "S019",
+     "nombre": "La Vizcachera",
+     "km_entra": 0.0,
+     "km_sale": 1.16,
+     "elev_entra_m": 488,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q041": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.16,
+   "desemboca_en": "Q004",
+   "desemboca_km": 21.31,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 1.01,
+     "elev_entra_m": 575,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 0.54,
+     "km_sale": 3.08,
+     "elev_entra_m": 452,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 2.53,
+     "km_sale": 3.16,
+     "elev_entra_m": 374,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S020",
+     "nombre": "Las Brisas de Huachipa",
+     "km_entra": 2.63,
+     "km_sale": 3.16,
+     "elev_entra_m": 372,
+     "cruza": false,
+     "dist_min_m": 84,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 3.08,
+     "km_sale": 3.16,
+     "elev_entra_m": 368,
+     "cruza": false,
+     "dist_min_m": 225,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q042": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.38,
+   "desemboca_en": "Q005",
+   "desemboca_km": 7.35,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 2.38,
+     "elev_entra_m": 1889,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q043": {
+   "nombre": "Quebrada Santo Domingo",
+   "tipo": "quebrada",
+   "largo_km": 3.66,
+   "desemboca_en": "Q001",
+   "desemboca_km": 10.73,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 3.46,
+     "elev_entra_m": 1508,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 2.93,
+     "km_sale": 3.48,
+     "elev_entra_m": 892,
+     "cruza": false,
+     "dist_min_m": 33,
+     "otra_orilla": false
+    },
+    {
+     "id": "S001",
+     "nombre": "3 de Octubre",
+     "km_entra": 2.93,
+     "km_sale": 3.66,
+     "elev_entra_m": 892,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 3.09,
+     "km_sale": 3.66,
+     "elev_entra_m": 862,
+     "cruza": false,
+     "dist_min_m": 128,
+     "otra_orilla": false
+    },
+    {
+     "id": "S018",
+     "nombre": "La Rivera",
+     "km_entra": 3.36,
+     "km_sale": 3.66,
+     "elev_entra_m": 837,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S030",
+     "nombre": "Pedregal Alto",
+     "km_entra": 3.46,
+     "km_sale": 3.66,
+     "elev_entra_m": 832,
+     "cruza": false,
+     "dist_min_m": 196,
+     "otra_orilla": false
+    },
+    {
+     "id": "S011",
+     "nombre": "Emilio Del Solar",
+     "km_entra": 3.55,
+     "km_sale": 3.66,
+     "elev_entra_m": 827,
+     "cruza": false,
+     "dist_min_m": 177,
+     "otra_orilla": true
+    }
+   ]
+  },
+  "Q044": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.12,
+   "desemboca_en": "Q014",
+   "desemboca_km": 3.44,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 2.08,
+     "elev_entra_m": 1462,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 0.6,
+     "km_sale": 2.12,
+     "elev_entra_m": 1322,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q045": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.4,
+   "desemboca_en": "Q005",
+   "desemboca_km": 5.12,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 1.42,
+     "km_sale": 2.4,
+     "elev_entra_m": 1704,
+     "cruza": false,
+     "dist_min_m": 7,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q046": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.82,
+   "desemboca_en": "Q001",
+   "desemboca_km": 4.48,
+   "sectores": []
+  },
+  "Q047": {
+   "nombre": "Quebrada Suete",
+   "tipo": "quebrada",
+   "largo_km": 2.41,
+   "desemboca_en": "Q014",
+   "desemboca_km": 4.64,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 2.41,
+     "elev_entra_m": 1318,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 1.53,
+     "km_sale": 2.41,
+     "elev_entra_m": 1076,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q048": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.81,
+   "desemboca_en": "Q026",
+   "desemboca_km": 2.86,
+   "sectores": [
+    {
+     "id": "S019",
+     "nombre": "La Vizcachera",
+     "km_entra": 0.0,
+     "km_sale": 0.94,
+     "elev_entra_m": 587,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.28,
+     "km_sale": 2.81,
+     "elev_entra_m": 530,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S033",
+     "nombre": "Santa Rosa de Huachipa",
+     "km_entra": 0.42,
+     "km_sale": 2.59,
+     "elev_entra_m": 500,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 2.13,
+     "km_sale": 2.81,
+     "elev_entra_m": 356,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q049": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 4.05,
+   "desemboca_en": "Q001",
+   "desemboca_km": 39.48,
+   "sectores": [
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 0.0,
+     "km_sale": 0.66,
+     "elev_entra_m": 370,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 0.19,
+     "km_sale": 1.61,
+     "elev_entra_m": 368,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 0.99,
+     "km_sale": 3.19,
+     "elev_entra_m": 354,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 2.7,
+     "km_sale": 4.05,
+     "elev_entra_m": 326,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q050": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.3,
+   "desemboca_en": "Q001",
+   "desemboca_km": 34.78,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.0,
+     "elev_entra_m": 457,
+     "cruza": false,
+     "dist_min_m": 225,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 1.38,
+     "elev_entra_m": 457,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 0.8,
+     "km_sale": 2.94,
+     "elev_entra_m": 420,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 2.46,
+     "km_sale": 3.3,
+     "elev_entra_m": 392,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q051": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.1,
+   "desemboca_en": "Q001",
+   "desemboca_km": 30.68,
+   "sectores": [
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 0.0,
+     "km_sale": 1.76,
+     "elev_entra_m": 752,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 1.13,
+     "km_sale": 3.1,
+     "elev_entra_m": 501,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q052": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.55,
+   "desemboca_en": "Q005",
+   "desemboca_km": 17.57,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 2.22,
+     "km_sale": 2.55,
+     "elev_entra_m": 930,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q053": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.88,
+   "desemboca_en": "Q001",
+   "desemboca_km": 25.74,
+   "sectores": [
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 1.96,
+     "elev_entra_m": 732,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 0.9,
+     "km_sale": 1.96,
+     "elev_entra_m": 576,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 1.46,
+     "km_sale": 2.88,
+     "elev_entra_m": 563,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q054": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.96,
+   "desemboca_en": "Q001",
+   "desemboca_km": 22.52,
+   "sectores": [
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 1.76,
+     "km_sale": 1.96,
+     "elev_entra_m": 597,
+     "cruza": false,
+     "dist_min_m": 43,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q055": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.17,
+   "desemboca_en": "Q007",
+   "desemboca_km": 3.22,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 2.17,
+     "elev_entra_m": 710,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q056": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.11,
+   "desemboca_en": "Q017",
+   "desemboca_km": 2.52,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 2.11,
+     "elev_entra_m": 1812,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q057": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.43,
+   "desemboca_en": "Q005",
+   "desemboca_km": 12.86,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 2.2,
+     "km_sale": 2.43,
+     "elev_entra_m": 1133,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q058": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.69,
+   "desemboca_en": "Q004",
+   "desemboca_km": 20.38,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 2.23,
+     "elev_entra_m": 675,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S029",
+     "nombre": "Pampa Los Olivares Villa Leticia",
+     "km_entra": 1.74,
+     "km_sale": 3.2,
+     "elev_entra_m": 415,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 2.49,
+     "km_sale": 3.46,
+     "elev_entra_m": 402,
+     "cruza": false,
+     "dist_min_m": 59,
+     "otra_orilla": false
+    },
+    {
+     "id": "S022",
+     "nombre": "Las Praderas de Huachipa",
+     "km_entra": 2.72,
+     "km_sale": 3.69,
+     "elev_entra_m": 400,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 3.1,
+     "km_sale": 3.69,
+     "elev_entra_m": 390,
+     "cruza": false,
+     "dist_min_m": 69,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 3.46,
+     "km_sale": 3.69,
+     "elev_entra_m": 385,
+     "cruza": false,
+     "dist_min_m": 142,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q059": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.24,
+   "desemboca_en": "Q005",
+   "desemboca_km": 19.28,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 2.24,
+     "elev_entra_m": 1250,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q060": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.23,
+   "desemboca_en": "Q001",
+   "desemboca_km": 17.06,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 2.96,
+     "km_sale": 3.23,
+     "elev_entra_m": 707,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q061": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.56,
+   "desemboca_en": "Q005",
+   "desemboca_km": 14.63,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 2.37,
+     "km_sale": 2.56,
+     "elev_entra_m": 1056,
+     "cruza": false,
+     "dist_min_m": 61,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q062": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.57,
+   "desemboca_en": "Q005",
+   "desemboca_km": 11.55,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 2.57,
+     "elev_entra_m": 1522,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 1.34,
+     "km_sale": 2.57,
+     "elev_entra_m": 1307,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q063": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.42,
+   "desemboca_en": "Q011",
+   "desemboca_km": 6.37,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.75,
+     "elev_entra_m": 1164,
+     "cruza": false,
+     "dist_min_m": 165,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 2.42,
+     "elev_entra_m": 1164,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 2.04,
+     "km_sale": 2.42,
+     "elev_entra_m": 792,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 2.42,
+     "km_sale": 2.42,
+     "elev_entra_m": 752,
+     "cruza": false,
+     "dist_min_m": 223,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q064": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.0,
+   "desemboca_en": "Q019",
+   "desemboca_km": 2.73,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 2.0,
+     "elev_entra_m": 1597,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q065": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.92,
+   "desemboca_en": "Q018",
+   "desemboca_km": 4.59,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 1.92,
+     "elev_entra_m": 565,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q066": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.27,
+   "desemboca_en": "Q011",
+   "desemboca_km": 4.51,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 2.27,
+     "elev_entra_m": 1442,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q067": {
+   "nombre": "Quebrada Perú",
+   "tipo": "quebrada",
+   "largo_km": 2.2,
+   "desemboca_en": "Q028",
+   "desemboca_km": 2.3,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 1.71,
+     "elev_entra_m": 1036,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 0.96,
+     "km_sale": 2.2,
+     "elev_entra_m": 636,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S041",
+     "nombre": "Villa Migdal Shalom",
+     "km_entra": 1.82,
+     "km_sale": 2.2,
+     "elev_entra_m": 536,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q068": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.74,
+   "desemboca_en": "Q005",
+   "desemboca_km": 12.26,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 2.19,
+     "km_sale": 2.74,
+     "elev_entra_m": 1173,
+     "cruza": false,
+     "dist_min_m": 42,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q069": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.05,
+   "desemboca_en": "Q001",
+   "desemboca_km": 17.47,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 2.05,
+     "elev_entra_m": 1185,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q070": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.04,
+   "desemboca_en": "Q004",
+   "desemboca_km": 16.65,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 0.13,
+     "elev_entra_m": 901,
+     "cruza": false,
+     "dist_min_m": 122,
+     "otra_orilla": false
+    },
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 2.04,
+     "elev_entra_m": 901,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q071": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.7,
+   "desemboca_en": "Q001",
+   "desemboca_km": 21.5,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 0.14,
+     "elev_entra_m": 710,
+     "cruza": false,
+     "dist_min_m": 150,
+     "otra_orilla": false
+    },
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.96,
+     "elev_entra_m": 710,
+     "cruza": false,
+     "dist_min_m": 33,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 0.0,
+     "km_sale": 1.7,
+     "elev_entra_m": 710,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 1.23,
+     "km_sale": 1.7,
+     "elev_entra_m": 622,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q072": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.42,
+   "desemboca_en": "Q001",
+   "desemboca_km": 13.24,
+   "sectores": [
+    {
+     "id": "S016",
+     "nombre": "La Esperanza",
+     "km_entra": 0.0,
+     "km_sale": 0.76,
+     "elev_entra_m": 1106,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 2.42,
+     "elev_entra_m": 1106,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S028",
+     "nombre": "Nicolás de Piérola",
+     "km_entra": 0.18,
+     "km_sale": 1.76,
+     "elev_entra_m": 1075,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S035",
+     "nombre": "Sierra Limeña",
+     "km_entra": 1.03,
+     "km_sale": 1.76,
+     "elev_entra_m": 880,
+     "cruza": false,
+     "dist_min_m": 59,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 1.5,
+     "km_sale": 2.42,
+     "elev_entra_m": 792,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q073": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.64,
+   "desemboca_en": "Q016",
+   "desemboca_km": 4.34,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 2.19,
+     "km_sale": 2.64,
+     "elev_entra_m": 481,
+     "cruza": false,
+     "dist_min_m": 104,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q074": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.71,
+   "desemboca_en": "Q022",
+   "desemboca_km": 2.26,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 1.71,
+     "elev_entra_m": 1175,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q075": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.72,
+   "desemboca_en": "Q005",
+   "desemboca_km": 10.93,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 2.64,
+     "km_sale": 2.72,
+     "elev_entra_m": 1194,
+     "cruza": false,
+     "dist_min_m": 143,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q076": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.56,
+   "desemboca_en": "Q016",
+   "desemboca_km": 2.65,
+   "sectores": []
+  },
+  "Q077": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.51,
+   "desemboca_en": "Q005",
+   "desemboca_km": 20.73,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.9,
+     "elev_entra_m": 1093,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 1.51,
+     "elev_entra_m": 1093,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 1.18,
+     "km_sale": 1.51,
+     "elev_entra_m": 752,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q078": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.74,
+   "desemboca_en": "Q005",
+   "desemboca_km": 10.49,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 1.74,
+     "elev_entra_m": 1459,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q079": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.46,
+   "desemboca_en": "Q011",
+   "desemboca_km": 3.66,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 1.46,
+     "elev_entra_m": 1302,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q080": {
+   "nombre": "Quebrada Vizcachaca",
+   "tipo": "quebrada",
+   "largo_km": 1.83,
+   "desemboca_en": "Q011",
+   "desemboca_km": 6.67,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 1.83,
+     "elev_entra_m": 1125,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 1.31,
+     "km_sale": 1.83,
+     "elev_entra_m": 795,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q081": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.14,
+   "desemboca_en": "Q007",
+   "desemboca_km": 7.33,
+   "sectores": [
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 0.0,
+     "km_sale": 0.18,
+     "elev_entra_m": 363,
+     "cruza": false,
+     "dist_min_m": 60,
+     "otra_orilla": false
+    },
+    {
+     "id": "S020",
+     "nombre": "Las Brisas de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 1.15,
+     "elev_entra_m": 363,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 0.42,
+     "km_sale": 0.8,
+     "elev_entra_m": 360,
+     "cruza": false,
+     "dist_min_m": 128,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 0.47,
+     "km_sale": 2.14,
+     "elev_entra_m": 360,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 0.71,
+     "km_sale": 2.14,
+     "elev_entra_m": 359,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q082": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.21,
+   "desemboca_en": "Q026",
+   "desemboca_km": 1.63,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 1.21,
+     "elev_entra_m": 464,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q083": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.53,
+   "desemboca_en": "Q019",
+   "desemboca_km": 1.63,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 1.53,
+     "elev_entra_m": 1788,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q084": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.26,
+   "desemboca_en": "Q038",
+   "desemboca_km": 1.61,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.48,
+     "elev_entra_m": 1005,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 1.26,
+     "elev_entra_m": 1005,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q085": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.07,
+   "desemboca_en": "Q005",
+   "desemboca_km": 12.77,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 1.07,
+     "elev_entra_m": 1282,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q086": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.28,
+   "desemboca_en": "Q044",
+   "desemboca_km": 1.13,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 1.19,
+     "elev_entra_m": 1571,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 0.54,
+     "km_sale": 1.28,
+     "elev_entra_m": 1385,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 1.0,
+     "km_sale": 1.28,
+     "elev_entra_m": 1261,
+     "cruza": false,
+     "dist_min_m": 74,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q087": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.5,
+   "desemboca_en": "Q001",
+   "desemboca_km": 15.16,
+   "sectores": [
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 1.13,
+     "km_sale": 1.5,
+     "elev_entra_m": 795,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q088": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.0,
+   "desemboca_en": "Q001",
+   "desemboca_km": 18.5,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 1.81,
+     "km_sale": 2.0,
+     "elev_entra_m": 668,
+     "cruza": false,
+     "dist_min_m": 45,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q089": {
+   "nombre": "Quebrada Rayos de Sol",
+   "tipo": "quebrada",
+   "largo_km": 1.44,
+   "desemboca_en": "Q001",
+   "desemboca_km": 7.35,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 1.44,
+     "elev_entra_m": 1348,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 1.3,
+     "km_sale": 1.44,
+     "elev_entra_m": 919,
+     "cruza": false,
+     "dist_min_m": 100,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q090": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.72,
+   "desemboca_en": "Q005",
+   "desemboca_km": 26.11,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 1.68,
+     "elev_entra_m": 641,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 1.41,
+     "km_sale": 1.68,
+     "elev_entra_m": 541,
+     "cruza": false,
+     "dist_min_m": 162,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q091": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.64,
+   "desemboca_en": "Q005",
+   "desemboca_km": 9.77,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 1.64,
+     "elev_entra_m": 1600,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q092": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 3.13,
+   "desemboca_en": "Q033",
+   "desemboca_km": 4.14,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.29,
+     "elev_entra_m": 1292,
+     "cruza": false,
+     "dist_min_m": 60,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 2.96,
+     "elev_entra_m": 1292,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 2.11,
+     "km_sale": 3.13,
+     "elev_entra_m": 775,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q093": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.24,
+   "desemboca_en": "Q021",
+   "desemboca_km": 2.87,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 1.24,
+     "elev_entra_m": 1605,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q094": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.29,
+   "desemboca_en": "Q005",
+   "desemboca_km": 9.13,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.85,
+     "km_sale": 1.29,
+     "elev_entra_m": 1329,
+     "cruza": false,
+     "dist_min_m": 169,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q095": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.16,
+   "desemboca_en": "Q005",
+   "desemboca_km": 15.89,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 1.16,
+     "elev_entra_m": 1222,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 1.04,
+     "km_sale": 1.16,
+     "elev_entra_m": 973,
+     "cruza": false,
+     "dist_min_m": 200,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q096": {
+   "nombre": "Quebrada Yanacoto",
+   "tipo": "quebrada",
+   "largo_km": 1.94,
+   "desemboca_en": "Q001",
+   "desemboca_km": 14.3,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 1.94,
+     "elev_entra_m": 1181,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 1.54,
+     "km_sale": 1.94,
+     "elev_entra_m": 762,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q097": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.02,
+   "desemboca_en": "Q032",
+   "desemboca_km": 2.98,
+   "sectores": [
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 0.0,
+     "km_sale": 0.39,
+     "elev_entra_m": 373,
+     "cruza": false,
+     "dist_min_m": 13,
+     "otra_orilla": false
+    },
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 1.02,
+     "elev_entra_m": 373,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 0.2,
+     "km_sale": 1.02,
+     "elev_entra_m": 372,
+     "cruza": false,
+     "dist_min_m": 97,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q098": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.69,
+   "desemboca_en": "Q001",
+   "desemboca_km": 6.73,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.69,
+     "elev_entra_m": 963,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.13,
+     "km_sale": 0.69,
+     "elev_entra_m": 946,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q099": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.43,
+   "desemboca_en": "Q001",
+   "desemboca_km": 32.51,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 2.43,
+     "elev_entra_m": 458,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q100": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.23,
+   "desemboca_en": "Q005",
+   "desemboca_km": 17.91,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 1.07,
+     "km_sale": 1.23,
+     "elev_entra_m": 876,
+     "cruza": false,
+     "dist_min_m": 91,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q101": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.39,
+   "desemboca_en": "Q041",
+   "desemboca_km": 1.34,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.54,
+     "elev_entra_m": 518,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S029",
+     "nombre": "Pampa Los Olivares Villa Leticia",
+     "km_entra": 0.0,
+     "km_sale": 1.06,
+     "elev_entra_m": 518,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 0.0,
+     "km_sale": 1.39,
+     "elev_entra_m": 518,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q102": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.36,
+   "desemboca_en": "Q001",
+   "desemboca_km": 21.26,
+   "sectores": [
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 1.11,
+     "km_sale": 1.36,
+     "elev_entra_m": 617,
+     "cruza": false,
+     "dist_min_m": 5,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 1.11,
+     "km_sale": 1.36,
+     "elev_entra_m": 617,
+     "cruza": false,
+     "dist_min_m": 40,
+     "otra_orilla": false
+    },
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 1.15,
+     "km_sale": 1.36,
+     "elev_entra_m": 617,
+     "cruza": false,
+     "dist_min_m": 197,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q103": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.31,
+   "desemboca_en": "Q021",
+   "desemboca_km": 3.7,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 1.31,
+     "elev_entra_m": 1519,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q104": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.07,
+   "desemboca_en": "Q001",
+   "desemboca_km": 27.08,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.15,
+     "elev_entra_m": 614,
+     "cruza": false,
+     "dist_min_m": 183,
+     "otra_orilla": false
+    },
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 0.0,
+     "km_sale": 1.07,
+     "elev_entra_m": 614,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S041",
+     "nombre": "Villa Migdal Shalom",
+     "km_entra": 0.0,
+     "km_sale": 1.07,
+     "elev_entra_m": 614,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q105": {
+   "nombre": "Quebrada Mariscal Castilla",
+   "tipo": "quebrada",
+   "largo_km": 1.36,
+   "desemboca_en": "Q001",
+   "desemboca_km": 8.86,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 1.29,
+     "elev_entra_m": 1193,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 0.76,
+     "km_sale": 1.36,
+     "elev_entra_m": 960,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 1.01,
+     "km_sale": 1.36,
+     "elev_entra_m": 905,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q106": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.31,
+   "desemboca_en": "Q004",
+   "desemboca_km": 16.22,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.17,
+     "km_sale": 1.31,
+     "elev_entra_m": 496,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q107": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.35,
+   "desemboca_en": "Q022",
+   "desemboca_km": 3.27,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 1.35,
+     "elev_entra_m": 1132,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 0.89,
+     "km_sale": 1.35,
+     "elev_entra_m": 901,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q108": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.42,
+   "desemboca_en": "Q021",
+   "desemboca_km": 5.36,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 1.42,
+     "elev_entra_m": 1406,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q109": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.29,
+   "desemboca_en": "Q011",
+   "desemboca_km": 5.54,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 1.29,
+     "elev_entra_m": 1167,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q110": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.36,
+   "desemboca_en": "Q032",
+   "desemboca_km": 2.83,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 0.87,
+     "elev_entra_m": 427,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 1.36,
+     "elev_entra_m": 427,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 1.36,
+     "km_sale": 1.36,
+     "elev_entra_m": 364,
+     "cruza": false,
+     "dist_min_m": 238,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q111": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.04,
+   "desemboca_en": "Q001",
+   "desemboca_km": 10.85,
+   "sectores": [
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 0.0,
+     "km_sale": 1.04,
+     "elev_entra_m": 954,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S001",
+     "nombre": "3 de Octubre",
+     "km_entra": 0.69,
+     "km_sale": 1.04,
+     "elev_entra_m": 829,
+     "cruza": false,
+     "dist_min_m": 44,
+     "otra_orilla": false
+    },
+    {
+     "id": "S011",
+     "nombre": "Emilio Del Solar",
+     "km_entra": 0.69,
+     "km_sale": 1.04,
+     "elev_entra_m": 829,
+     "cruza": false,
+     "dist_min_m": 31,
+     "otra_orilla": false
+    },
+    {
+     "id": "S018",
+     "nombre": "La Rivera",
+     "km_entra": 0.69,
+     "km_sale": 1.04,
+     "elev_entra_m": 829,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S010",
+     "nombre": "El Jardín",
+     "km_entra": 1.04,
+     "km_sale": 1.04,
+     "elev_entra_m": 823,
+     "cruza": false,
+     "dist_min_m": 227,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q112": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.45,
+   "desemboca_en": "Q001",
+   "desemboca_km": 14.45,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.24,
+     "elev_entra_m": 974,
+     "cruza": false,
+     "dist_min_m": 33,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 0.0,
+     "km_sale": 1.45,
+     "elev_entra_m": 974,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 1.43,
+     "km_sale": 1.45,
+     "elev_entra_m": 742,
+     "cruza": false,
+     "dist_min_m": 218,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q113": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 2.07,
+   "desemboca_en": "Q001",
+   "desemboca_km": 18.97,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 1.83,
+     "km_sale": 2.07,
+     "elev_entra_m": 669,
+     "cruza": false,
+     "dist_min_m": 7,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q114": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.35,
+   "desemboca_en": "Q017",
+   "desemboca_km": 2.46,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 1.35,
+     "elev_entra_m": 1534,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q115": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.8,
+   "desemboca_en": "Q019",
+   "desemboca_km": 3.4,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.8,
+     "elev_entra_m": 1210,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S016",
+     "nombre": "La Esperanza",
+     "km_entra": 0.76,
+     "km_sale": 0.8,
+     "elev_entra_m": 1027,
+     "cruza": false,
+     "dist_min_m": 186,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q116": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.89,
+   "desemboca_en": "Q001",
+   "desemboca_km": 16.8,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.28,
+     "elev_entra_m": 770,
+     "cruza": false,
+     "dist_min_m": 86,
+     "otra_orilla": false
+    },
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.89,
+     "elev_entra_m": 770,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q117": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.89,
+   "desemboca_en": "Q035",
+   "desemboca_km": 1.68,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.89,
+     "elev_entra_m": 880,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q118": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.44,
+   "desemboca_en": "Q004",
+   "desemboca_km": 26.06,
+   "sectores": [
+    {
+     "id": "S019",
+     "nombre": "La Vizcachera",
+     "km_entra": 0.0,
+     "km_sale": 1.4,
+     "elev_entra_m": 415,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S033",
+     "nombre": "Santa Rosa de Huachipa",
+     "km_entra": 0.7,
+     "km_sale": 1.44,
+     "elev_entra_m": 334,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 1.01,
+     "km_sale": 1.44,
+     "elev_entra_m": 327,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q119": {
+   "nombre": "Quebrada La Laguna",
+   "tipo": "quebrada",
+   "largo_km": 1.37,
+   "desemboca_en": "Q028",
+   "desemboca_km": 2.11,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 1.37,
+     "elev_entra_m": 791,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S041",
+     "nombre": "Villa Migdal Shalom",
+     "km_entra": 0.82,
+     "km_sale": 1.37,
+     "elev_entra_m": 577,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 0.95,
+     "km_sale": 1.37,
+     "elev_entra_m": 568,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q120": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.14,
+   "desemboca_en": "Q001",
+   "desemboca_km": 18.99,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 1.14,
+     "elev_entra_m": 895,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q121": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.35,
+   "desemboca_en": "Q001",
+   "desemboca_km": 40.67,
+   "sectores": [
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 1.35,
+     "elev_entra_m": 311,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q122": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.8,
+   "desemboca_en": "Q014",
+   "desemboca_km": 1.48,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 0.8,
+     "elev_entra_m": 1599,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q123": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.32,
+   "desemboca_en": "Q037",
+   "desemboca_km": 1.43,
+   "sectores": [
+    {
+     "id": "S029",
+     "nombre": "Pampa Los Olivares Villa Leticia",
+     "km_entra": 0.0,
+     "km_sale": 0.33,
+     "elev_entra_m": 398,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 0.0,
+     "km_sale": 1.32,
+     "elev_entra_m": 398,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 0.89,
+     "km_sale": 1.32,
+     "elev_entra_m": 390,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q124": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.09,
+   "desemboca_en": "Q012",
+   "desemboca_km": 4.27,
+   "sectores": []
+  },
+  "Q125": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.86,
+   "desemboca_en": "Q046",
+   "desemboca_km": 1.2,
+   "sectores": []
+  },
+  "Q126": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.92,
+   "desemboca_en": "Q034",
+   "desemboca_km": 2.73,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.85,
+     "elev_entra_m": 678,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.13,
+     "km_sale": 0.92,
+     "elev_entra_m": 658,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q127": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.83,
+   "desemboca_en": "Q018",
+   "desemboca_km": 5.5,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.83,
+     "elev_entra_m": 488,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q128": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.95,
+   "desemboca_en": "Q005",
+   "desemboca_km": 7.98,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.95,
+     "elev_entra_m": 1610,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q129": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.86,
+   "desemboca_en": "Q005",
+   "desemboca_km": 23.32,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.72,
+     "km_sale": 0.86,
+     "elev_entra_m": 631,
+     "cruza": false,
+     "dist_min_m": 102,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q130": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.92,
+   "desemboca_en": "Q005",
+   "desemboca_km": 20.89,
+   "sectores": [
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.92,
+     "elev_entra_m": 919,
+     "cruza": false,
+     "dist_min_m": 55,
+     "otra_orilla": false
+    },
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.92,
+     "elev_entra_m": 919,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q131": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.42,
+   "desemboca_en": "Q015",
+   "desemboca_km": 5.82,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.92,
+     "km_sale": 1.31,
+     "elev_entra_m": 1292,
+     "cruza": false,
+     "dist_min_m": 204,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q132": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.84,
+   "desemboca_en": "Q042",
+   "desemboca_km": 1.87,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.84,
+     "elev_entra_m": 1651,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q133": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.67,
+   "desemboca_en": "Q035",
+   "desemboca_km": 1.05,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.67,
+     "elev_entra_m": 875,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q134": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.63,
+   "desemboca_en": "Q001",
+   "desemboca_km": 17.53,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 1.36,
+     "km_sale": 1.63,
+     "elev_entra_m": 707,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q135": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.29,
+   "desemboca_en": "Q007",
+   "desemboca_km": 2.09,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 1.29,
+     "elev_entra_m": 841,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.73,
+     "km_sale": 1.29,
+     "elev_entra_m": 669,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q136": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.71,
+   "desemboca_en": "Q018",
+   "desemboca_km": 2.08,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.71,
+     "elev_entra_m": 562,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q137": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.64,
+   "desemboca_en": "Q018",
+   "desemboca_km": 3.74,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.64,
+     "elev_entra_m": 436,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q138": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.78,
+   "desemboca_en": "Q001",
+   "desemboca_km": 24.08,
+   "sectores": [
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 0.46,
+     "km_sale": 0.78,
+     "elev_entra_m": 564,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q139": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.4,
+   "desemboca_en": "Q023",
+   "desemboca_km": 4.4,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 1.13,
+     "km_sale": 1.36,
+     "elev_entra_m": 632,
+     "cruza": false,
+     "dist_min_m": 211,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q140": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.11,
+   "desemboca_en": "Q028",
+   "desemboca_km": 1.07,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 1.11,
+     "elev_entra_m": 896,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q141": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.67,
+   "desemboca_en": "Q019",
+   "desemboca_km": 0.9,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.67,
+     "elev_entra_m": 1525,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q142": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.65,
+   "desemboca_en": "Q017",
+   "desemboca_km": 2.82,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.52,
+     "elev_entra_m": 1320,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.04,
+     "km_sale": 0.65,
+     "elev_entra_m": 1320,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q143": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.36,
+   "desemboca_en": "Q049",
+   "desemboca_km": 3.09,
+   "sectores": [
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 0.0,
+     "km_sale": 1.36,
+     "elev_entra_m": 341,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 0.78,
+     "km_sale": 1.36,
+     "elev_entra_m": 327,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q144": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.36,
+   "desemboca_en": "Q022",
+   "desemboca_km": 2.97,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.36,
+     "elev_entra_m": 926,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q145": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.68,
+   "desemboca_en": "Q004",
+   "desemboca_km": 17.72,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.68,
+     "elev_entra_m": 439,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q146": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.75,
+   "desemboca_en": "Q021",
+   "desemboca_km": 1.62,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 0.75,
+     "elev_entra_m": 1836,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q147": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.02,
+   "desemboca_en": "Q007",
+   "desemboca_km": 7.03,
+   "sectores": [
+    {
+     "id": "S020",
+     "nombre": "Las Brisas de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.0,
+     "elev_entra_m": 354,
+     "cruza": false,
+     "dist_min_m": 241,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 1.02,
+     "elev_entra_m": 354,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q148": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.82,
+   "desemboca_en": "Q036",
+   "desemboca_km": 0.78,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.55,
+     "elev_entra_m": 1358,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.82,
+     "elev_entra_m": 1358,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q149": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.79,
+   "desemboca_en": "Q011",
+   "desemboca_km": 8.43,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.3,
+     "elev_entra_m": 688,
+     "cruza": false,
+     "dist_min_m": 130,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.79,
+     "elev_entra_m": 688,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 0.54,
+     "km_sale": 0.79,
+     "elev_entra_m": 608,
+     "cruza": false,
+     "dist_min_m": 25,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q150": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.87,
+   "desemboca_en": "Q022",
+   "desemboca_km": 1.23,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.87,
+     "elev_entra_m": 1214,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q151": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.22,
+   "desemboca_en": "Q032",
+   "desemboca_km": 2.08,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 1.22,
+     "elev_entra_m": 555,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q152": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.97,
+   "desemboca_en": "Q004",
+   "desemboca_km": 25.64,
+   "sectores": [
+    {
+     "id": "S019",
+     "nombre": "La Vizcachera",
+     "km_entra": 0.0,
+     "km_sale": 0.04,
+     "elev_entra_m": 361,
+     "cruza": false,
+     "dist_min_m": 219,
+     "otra_orilla": false
+    },
+    {
+     "id": "S033",
+     "nombre": "Santa Rosa de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.97,
+     "elev_entra_m": 361,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 0.72,
+     "km_sale": 0.97,
+     "elev_entra_m": 317,
+     "cruza": false,
+     "dist_min_m": 8,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q153": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.67,
+   "desemboca_en": "Q005",
+   "desemboca_km": 24.67,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.67,
+     "elev_entra_m": 604,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q154": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.65,
+   "desemboca_en": "Q014",
+   "desemboca_km": 4.01,
+   "sectores": [
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 0.0,
+     "km_sale": 0.65,
+     "elev_entra_m": 1106,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.3,
+     "km_sale": 0.65,
+     "elev_entra_m": 1068,
+     "cruza": false,
+     "dist_min_m": 5,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q155": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.88,
+   "desemboca_en": "Q005",
+   "desemboca_km": 6.59,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.88,
+     "elev_entra_m": 1686,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q156": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.96,
+   "desemboca_en": "Q005",
+   "desemboca_km": 5.9,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.84,
+     "km_sale": 0.96,
+     "elev_entra_m": 1524,
+     "cruza": false,
+     "dist_min_m": 130,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q157": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.45,
+   "desemboca_en": "Q030",
+   "desemboca_km": 1.11,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.45,
+     "elev_entra_m": 615,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q158": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.9,
+   "desemboca_en": "Q004",
+   "desemboca_km": 24.97,
+   "sectores": [
+    {
+     "id": "S033",
+     "nombre": "Santa Rosa de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.9,
+     "elev_entra_m": 346,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 0.7,
+     "km_sale": 0.9,
+     "elev_entra_m": 322,
+     "cruza": false,
+     "dist_min_m": 71,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q159": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.83,
+   "desemboca_en": "Q030",
+   "desemboca_km": 2.11,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.83,
+     "elev_entra_m": 525,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q160": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.56,
+   "desemboca_en": "Q001",
+   "desemboca_km": 35.97,
+   "sectores": [
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 1.42,
+     "km_sale": 1.56,
+     "elev_entra_m": 371,
+     "cruza": false,
+     "dist_min_m": 82,
+     "otra_orilla": false
+    },
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 1.42,
+     "km_sale": 1.56,
+     "elev_entra_m": 371,
+     "cruza": false,
+     "dist_min_m": 89,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q161": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.78,
+   "desemboca_en": "Q011",
+   "desemboca_km": 5.01,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 0.78,
+     "elev_entra_m": 1061,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q162": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.02,
+   "desemboca_en": "Q053",
+   "desemboca_km": 2.33,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.23,
+     "elev_entra_m": 696,
+     "cruza": false,
+     "dist_min_m": 55,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 0.0,
+     "km_sale": 1.02,
+     "elev_entra_m": 696,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q163": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.51,
+   "desemboca_en": "Q059",
+   "desemboca_km": 0.92,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.51,
+     "elev_entra_m": 1126,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q164": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.03,
+   "desemboca_en": "Q007",
+   "desemboca_km": 1.22,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 1.03,
+     "elev_entra_m": 887,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.63,
+     "km_sale": 1.03,
+     "elev_entra_m": 755,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q165": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.71,
+   "desemboca_en": "Q005",
+   "desemboca_km": 13.1,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.56,
+     "km_sale": 0.71,
+     "elev_entra_m": 1101,
+     "cruza": false,
+     "dist_min_m": 102,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q166": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.73,
+   "desemboca_en": "Q038",
+   "desemboca_km": 1.17,
+   "sectores": [
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.73,
+     "elev_entra_m": 946,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q167": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.68,
+   "desemboca_en": "Q051",
+   "desemboca_km": 1.36,
+   "sectores": [
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 0.0,
+     "km_sale": 0.68,
+     "elev_entra_m": 486,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.47,
+     "km_sale": 0.68,
+     "elev_entra_m": 477,
+     "cruza": false,
+     "dist_min_m": 124,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q168": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.63,
+   "desemboca_en": "Q036",
+   "desemboca_km": 2.33,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.63,
+     "elev_entra_m": 984,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q169": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.53,
+   "desemboca_en": "Q080",
+   "desemboca_km": 0.51,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.53,
+     "elev_entra_m": 1135,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q170": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.53,
+   "desemboca_en": "Q005",
+   "desemboca_km": 22.47,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.46,
+     "km_sale": 0.53,
+     "elev_entra_m": 659,
+     "cruza": false,
+     "dist_min_m": 157,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q171": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.79,
+   "desemboca_en": "Q030",
+   "desemboca_km": 3.08,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.79,
+     "elev_entra_m": 446,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q172": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.47,
+   "desemboca_en": "Q033",
+   "desemboca_km": 0.57,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.47,
+     "elev_entra_m": 1407,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q173": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.59,
+   "desemboca_en": "Q043",
+   "desemboca_km": 1.86,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 0.59,
+     "elev_entra_m": 1270,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q174": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.76,
+   "desemboca_en": "Q001",
+   "desemboca_km": 18.29,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.76,
+     "elev_entra_m": 860,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q175": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.57,
+   "desemboca_en": "Q026",
+   "desemboca_km": 1.04,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 0.57,
+     "elev_entra_m": 471,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q176": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.9,
+   "desemboca_en": "Q001",
+   "desemboca_km": 19.4,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.63,
+     "km_sale": 0.9,
+     "elev_entra_m": 656,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q177": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.5,
+   "desemboca_en": "Q005",
+   "desemboca_km": 6.13,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.5,
+     "elev_entra_m": 1592,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q178": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.82,
+   "desemboca_en": "Q047",
+   "desemboca_km": 0.3,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.82,
+     "elev_entra_m": 1477,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q179": {
+   "nombre": "Quebrada La Libertad",
+   "tipo": "quebrada",
+   "largo_km": 0.91,
+   "desemboca_en": "Q001",
+   "desemboca_km": 9.09,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.91,
+     "elev_entra_m": 1072,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 0.61,
+     "km_sale": 0.91,
+     "elev_entra_m": 872,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q180": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.54,
+   "desemboca_en": "Q004",
+   "desemboca_km": 24.76,
+   "sectores": [
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.54,
+     "elev_entra_m": 331,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S033",
+     "nombre": "Santa Rosa de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.54,
+     "elev_entra_m": 331,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S032",
+     "nombre": "Santa María de Huachipa",
+     "km_entra": 0.46,
+     "km_sale": 0.54,
+     "elev_entra_m": 317,
+     "cruza": false,
+     "dist_min_m": 143,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q181": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.0,
+   "desemboca_en": "Q001",
+   "desemboca_km": 24.64,
+   "sectores": [
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.77,
+     "elev_entra_m": 574,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 0.0,
+     "km_sale": 1.0,
+     "elev_entra_m": 574,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S003",
+     "nombre": "Alameda de Ñaña",
+     "km_entra": 0.72,
+     "km_sale": 1.0,
+     "elev_entra_m": 562,
+     "cruza": false,
+     "dist_min_m": 186,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q182": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.88,
+   "desemboca_en": "Q005",
+   "desemboca_km": 16.46,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.88,
+     "elev_entra_m": 1156,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q183": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.16,
+   "desemboca_en": "Q011",
+   "desemboca_km": 6.87,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 1.13,
+     "elev_entra_m": 902,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 0.63,
+     "km_sale": 1.16,
+     "elev_entra_m": 786,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q184": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.68,
+   "desemboca_en": "Q022",
+   "desemboca_km": 1.13,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.68,
+     "elev_entra_m": 1232,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q185": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.07,
+   "desemboca_en": "Q005",
+   "desemboca_km": 10.76,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 1.07,
+     "elev_entra_m": 1340,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q186": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.69,
+   "desemboca_en": "Q001",
+   "desemboca_km": 12.75,
+   "sectores": [
+    {
+     "id": "S028",
+     "nombre": "Nicolás de Piérola",
+     "km_entra": 0.0,
+     "km_sale": 0.41,
+     "elev_entra_m": 812,
+     "cruza": false,
+     "dist_min_m": 73,
+     "otra_orilla": false
+    },
+    {
+     "id": "S035",
+     "nombre": "Sierra Limeña",
+     "km_entra": 0.0,
+     "km_sale": 0.61,
+     "elev_entra_m": 812,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.61,
+     "elev_entra_m": 812,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 0.04,
+     "km_sale": 0.69,
+     "elev_entra_m": 812,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q187": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.28,
+   "desemboca_en": "Q011",
+   "desemboca_km": 8.35,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 1.01,
+     "elev_entra_m": 751,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 0.34,
+     "km_sale": 0.84,
+     "elev_entra_m": 675,
+     "cruza": false,
+     "dist_min_m": 135,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.53,
+     "km_sale": 1.28,
+     "elev_entra_m": 665,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 0.84,
+     "km_sale": 1.28,
+     "elev_entra_m": 630,
+     "cruza": false,
+     "dist_min_m": 40,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q188": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.93,
+   "desemboca_en": "Q071",
+   "desemboca_km": 0.64,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.93,
+     "elev_entra_m": 728,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 0.51,
+     "km_sale": 0.93,
+     "elev_entra_m": 643,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q189": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.75,
+   "desemboca_en": "Q018",
+   "desemboca_km": 0.29,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.75,
+     "elev_entra_m": 960,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q190": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.44,
+   "desemboca_en": "Q050",
+   "desemboca_km": 1.13,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.44,
+     "elev_entra_m": 435,
+     "cruza": false,
+     "dist_min_m": 27,
+     "otra_orilla": false
+    },
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 0.0,
+     "km_sale": 0.44,
+     "elev_entra_m": 435,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q191": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.9,
+   "desemboca_en": "Q005",
+   "desemboca_km": 11.59,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.78,
+     "km_sale": 0.9,
+     "elev_entra_m": 1177,
+     "cruza": false,
+     "dist_min_m": 126,
+     "otra_orilla": false
+    },
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.86,
+     "km_sale": 0.9,
+     "elev_entra_m": 1166,
+     "cruza": false,
+     "dist_min_m": 175,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q192": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.32,
+   "desemboca_en": "Q007",
+   "desemboca_km": 3.55,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 0.39,
+     "elev_entra_m": 562,
+     "cruza": false,
+     "dist_min_m": 26,
+     "otra_orilla": false
+    },
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 1.32,
+     "elev_entra_m": 562,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q193": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.34,
+   "desemboca_en": "Q001",
+   "desemboca_km": 36.98,
+   "sectores": [
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.3,
+     "elev_entra_m": 353,
+     "cruza": false,
+     "dist_min_m": 53,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 0.0,
+     "km_sale": 0.34,
+     "elev_entra_m": 353,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q194": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.34,
+   "desemboca_en": "Q040",
+   "desemboca_km": 0.33,
+   "sectores": [
+    {
+     "id": "S019",
+     "nombre": "La Vizcachera",
+     "km_entra": 0.0,
+     "km_sale": 0.34,
+     "elev_entra_m": 492,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q195": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.66,
+   "desemboca_en": "Q005",
+   "desemboca_km": 16.11,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.38,
+     "km_sale": 0.66,
+     "elev_entra_m": 1032,
+     "cruza": false,
+     "dist_min_m": 1,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q196": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.51,
+   "desemboca_en": "Q019",
+   "desemboca_km": 3.3,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.51,
+     "elev_entra_m": 1172,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q197": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.45,
+   "desemboca_en": "Q005",
+   "desemboca_km": 15.42,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.37,
+     "elev_entra_m": 1094,
+     "cruza": false,
+     "dist_min_m": 235,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 0.45,
+     "elev_entra_m": 1094,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q198": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.52,
+   "desemboca_en": "Q026",
+   "desemboca_km": 1.82,
+   "sectores": [
+    {
+     "id": "S014",
+     "nombre": "Jicamarca Anexo 8",
+     "km_entra": 0.0,
+     "km_sale": 0.52,
+     "elev_entra_m": 404,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q199": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.81,
+   "desemboca_en": "Q011",
+   "desemboca_km": 5.51,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.05,
+     "elev_entra_m": 1024,
+     "cruza": false,
+     "dist_min_m": 185,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 0.81,
+     "elev_entra_m": 1024,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q200": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.48,
+   "desemboca_en": "Q041",
+   "desemboca_km": 2.53,
+   "sectores": [
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 0.0,
+     "km_sale": 0.48,
+     "elev_entra_m": 384,
+     "cruza": false,
+     "dist_min_m": 192,
+     "otra_orilla": false
+    },
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 0.0,
+     "km_sale": 0.48,
+     "elev_entra_m": 384,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q201": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.63,
+   "desemboca_en": "Q033",
+   "desemboca_km": 3.57,
+   "sectores": [
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 0.0,
+     "km_sale": 0.63,
+     "elev_entra_m": 741,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.63,
+     "elev_entra_m": 741,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q202": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.61,
+   "desemboca_en": "Q084",
+   "desemboca_km": 0.55,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.24,
+     "elev_entra_m": 1051,
+     "cruza": false,
+     "dist_min_m": 118,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.0,
+     "km_sale": 0.61,
+     "elev_entra_m": 1051,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q203": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 1.22,
+   "desemboca_en": "Q005",
+   "desemboca_km": 22.65,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 1.17,
+     "km_sale": 1.22,
+     "elev_entra_m": 645,
+     "cruza": false,
+     "dist_min_m": 177,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q204": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.45,
+   "desemboca_en": "Q072",
+   "desemboca_km": 1.95,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.45,
+     "elev_entra_m": 806,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 0.33,
+     "km_sale": 0.45,
+     "elev_entra_m": 789,
+     "cruza": false,
+     "dist_min_m": 109,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q205": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.42,
+   "desemboca_en": "Q005",
+   "desemboca_km": 13.66,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.25,
+     "km_sale": 0.42,
+     "elev_entra_m": 1103,
+     "cruza": false,
+     "dist_min_m": 74,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q206": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.46,
+   "desemboca_en": "Q011",
+   "desemboca_km": 2.12,
+   "sectores": [
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 0.46,
+     "elev_entra_m": 1401,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q207": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.9,
+   "desemboca_en": "Q030",
+   "desemboca_km": 0.68,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.0,
+     "km_sale": 0.41,
+     "elev_entra_m": 834,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S007",
+     "nombre": "Barrio Amistad",
+     "km_entra": 0.0,
+     "km_sale": 0.63,
+     "elev_entra_m": 834,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.18,
+     "km_sale": 0.9,
+     "elev_entra_m": 756,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q208": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.58,
+   "desemboca_en": "Q065",
+   "desemboca_km": 1.36,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.58,
+     "elev_entra_m": 540,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q209": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.67,
+   "desemboca_en": "Q022",
+   "desemboca_km": 1.08,
+   "sectores": [
+    {
+     "id": "S008",
+     "nombre": "Brisas de California",
+     "km_entra": 0.0,
+     "km_sale": 0.67,
+     "elev_entra_m": 1248,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q210": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.5,
+   "desemboca_en": "Q030",
+   "desemboca_km": 1.58,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.05,
+     "elev_entra_m": 568,
+     "cruza": false,
+     "dist_min_m": 201,
+     "otra_orilla": false
+    },
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.5,
+     "elev_entra_m": 568,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q211": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.63,
+   "desemboca_en": "Q001",
+   "desemboca_km": 10.24,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 0.63,
+     "elev_entra_m": 918,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 0.17,
+     "km_sale": 0.63,
+     "elev_entra_m": 896,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S001",
+     "nombre": "3 de Octubre",
+     "km_entra": 0.3,
+     "km_sale": 0.63,
+     "elev_entra_m": 874,
+     "cruza": false,
+     "dist_min_m": 121,
+     "otra_orilla": true
+    },
+    {
+     "id": "S030",
+     "nombre": "Pedregal Alto",
+     "km_entra": 0.52,
+     "km_sale": 0.63,
+     "elev_entra_m": 838,
+     "cruza": false,
+     "dist_min_m": 131,
+     "otra_orilla": false
+    },
+    {
+     "id": "S017",
+     "nombre": "La Rinconada de California",
+     "km_entra": 0.63,
+     "km_sale": 0.63,
+     "elev_entra_m": 835,
+     "cruza": false,
+     "dist_min_m": 239,
+     "otra_orilla": true
+    }
+   ]
+  },
+  "Q212": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.78,
+   "desemboca_en": "Q001",
+   "desemboca_km": 33.94,
+   "sectores": [
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 0.46,
+     "km_sale": 0.78,
+     "elev_entra_m": 404,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q213": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.69,
+   "desemboca_en": "Q004",
+   "desemboca_km": 22.54,
+   "sectores": [
+    {
+     "id": "S036",
+     "nombre": "Sol de Chambala",
+     "km_entra": 0.0,
+     "km_sale": 0.11,
+     "elev_entra_m": 361,
+     "cruza": false,
+     "dist_min_m": 214,
+     "otra_orilla": false
+    },
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 0.0,
+     "km_sale": 0.15,
+     "elev_entra_m": 361,
+     "cruza": false,
+     "dist_min_m": 114,
+     "otra_orilla": false
+    },
+    {
+     "id": "S002",
+     "nombre": "Alameda de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.69,
+     "elev_entra_m": 361,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S021",
+     "nombre": "Las Moras",
+     "km_entra": 0.46,
+     "km_sale": 0.69,
+     "elev_entra_m": 358,
+     "cruza": false,
+     "dist_min_m": 32,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q214": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.35,
+   "desemboca_en": "Q011",
+   "desemboca_km": 1.67,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.0,
+     "elev_entra_m": 1429,
+     "cruza": false,
+     "dist_min_m": 233,
+     "otra_orilla": false
+    },
+    {
+     "id": "S023",
+     "nombre": "Los Andenes Group",
+     "km_entra": 0.0,
+     "km_sale": 0.35,
+     "elev_entra_m": 1429,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q215": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.45,
+   "desemboca_en": "Q093",
+   "desemboca_km": 0.58,
+   "sectores": [
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.0,
+     "km_sale": 0.45,
+     "elev_entra_m": 1536,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q216": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.44,
+   "desemboca_en": "Q011",
+   "desemboca_km": 7.89,
+   "sectores": [
+    {
+     "id": "S005",
+     "nombre": "Asociación Ecológica de la Cuenca del Rímac",
+     "km_entra": 0.0,
+     "km_sale": 0.44,
+     "elev_entra_m": 660,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S039",
+     "nombre": "Vallecito",
+     "km_entra": 0.0,
+     "km_sale": 0.44,
+     "elev_entra_m": 660,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S038",
+     "nombre": "Urbanización Mirasol de Huampaní",
+     "km_entra": 0.17,
+     "km_sale": 0.44,
+     "elev_entra_m": 656,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S026",
+     "nombre": "Los Jardínes de Ñaña",
+     "km_entra": 0.3,
+     "km_sale": 0.44,
+     "elev_entra_m": 642,
+     "cruza": false,
+     "dist_min_m": 152,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q217": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.54,
+   "desemboca_en": "Q001",
+   "desemboca_km": 15.16,
+   "sectores": [
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.38,
+     "elev_entra_m": 746,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S037",
+     "nombre": "Urbanización California",
+     "km_entra": 0.0,
+     "km_sale": 0.54,
+     "elev_entra_m": 746,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q218": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.99,
+   "desemboca_en": "Q056",
+   "desemboca_km": 1.74,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.51,
+     "elev_entra_m": 1564,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.99,
+     "elev_entra_m": 1564,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q219": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.75,
+   "desemboca_en": "Q005",
+   "desemboca_km": 22.55,
+   "sectores": [
+    {
+     "id": "S042",
+     "nombre": "Virgen del Carmen La Era",
+     "km_entra": 0.67,
+     "km_sale": 0.75,
+     "elev_entra_m": 658,
+     "cruza": false,
+     "dist_min_m": 166,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q220": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.46,
+   "desemboca_en": "Q001",
+   "desemboca_km": 19.84,
+   "sectores": [
+    {
+     "id": "S004",
+     "nombre": "Alto Huampaní",
+     "km_entra": 0.22,
+     "km_sale": 0.46,
+     "elev_entra_m": 646,
+     "cruza": false,
+     "dist_min_m": 26,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q221": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.43,
+   "desemboca_en": "Q114",
+   "desemboca_km": 0.45,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.43,
+     "elev_entra_m": 1522,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q222": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.61,
+   "desemboca_en": "Q001",
+   "desemboca_km": 33.66,
+   "sectores": [
+    {
+     "id": "S013",
+     "nombre": "Hubert Lanssiers",
+     "km_entra": 0.35,
+     "km_sale": 0.61,
+     "elev_entra_m": 408,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q223": {
+   "nombre": "Quebrada Carossio",
+   "tipo": "quebrada",
+   "largo_km": 0.72,
+   "desemboca_en": "Q001",
+   "desemboca_km": 7.94,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.72,
+     "elev_entra_m": 1139,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S034",
+     "nombre": "Santo Domingo",
+     "km_entra": 0.72,
+     "km_sale": 0.72,
+     "elev_entra_m": 887,
+     "cruza": false,
+     "dist_min_m": 249,
+     "otra_orilla": false
+    },
+    {
+     "id": "S040",
+     "nombre": "Villa Chosicana",
+     "km_entra": 0.72,
+     "km_sale": 0.72,
+     "elev_entra_m": 887,
+     "cruza": false,
+     "dist_min_m": 237,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q224": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.55,
+   "desemboca_en": "Q097",
+   "desemboca_km": 0.44,
+   "sectores": [
+    {
+     "id": "S043",
+     "nombre": "Viñas de Media Luna",
+     "km_entra": 0.0,
+     "km_sale": 0.55,
+     "elev_entra_m": 378,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S025",
+     "nombre": "Los Geranios de Huachipa",
+     "km_entra": 0.51,
+     "km_sale": 0.55,
+     "elev_entra_m": 370,
+     "cruza": false,
+     "dist_min_m": 189,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q225": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.68,
+   "desemboca_en": "Q030",
+   "desemboca_km": 2.36,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.68,
+     "elev_entra_m": 486,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q226": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.54,
+   "desemboca_en": "Q030",
+   "desemboca_km": 2.27,
+   "sectores": [
+    {
+     "id": "S009",
+     "nombre": "Carapongo",
+     "km_entra": 0.0,
+     "km_sale": 0.54,
+     "elev_entra_m": 499,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q227": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.92,
+   "desemboca_en": "Q036",
+   "desemboca_km": 0.81,
+   "sectores": [
+    {
+     "id": "S006",
+     "nombre": "Asociación de vivienda Virgen de Guadalupe",
+     "km_entra": 0.0,
+     "km_sale": 0.47,
+     "elev_entra_m": 1397,
+     "cruza": false,
+     "dist_min_m": 69,
+     "otra_orilla": false
+    },
+    {
+     "id": "S044",
+     "nombre": "Yanacoto",
+     "km_entra": 0.0,
+     "km_sale": 0.92,
+     "elev_entra_m": 1397,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q228": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.53,
+   "desemboca_en": "Q014",
+   "desemboca_km": 5.42,
+   "sectores": [
+    {
+     "id": "S015",
+     "nombre": "La Cantuta",
+     "km_entra": 0.0,
+     "km_sale": 0.53,
+     "elev_entra_m": 946,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q229": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.59,
+   "desemboca_en": "Q017",
+   "desemboca_km": 3.03,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.59,
+     "elev_entra_m": 1230,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q230": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.46,
+   "desemboca_en": "Q017",
+   "desemboca_km": 3.33,
+   "sectores": [
+    {
+     "id": "S031",
+     "nombre": "San Antonio",
+     "km_entra": 0.0,
+     "km_sale": 0.46,
+     "elev_entra_m": 1208,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q231": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.39,
+   "desemboca_en": "Q137",
+   "desemboca_km": 0.15,
+   "sectores": [
+    {
+     "id": "S024",
+     "nombre": "Los Aviadores",
+     "km_entra": 0.0,
+     "km_sale": 0.39,
+     "elev_entra_m": 444,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    }
+   ]
+  },
+  "Q232": {
+   "nombre": null,
+   "tipo": "quebrada",
+   "largo_km": 0.39,
+   "desemboca_en": "Q058",
+   "desemboca_km": 3.42,
+   "sectores": [
+    {
+     "id": "S029",
+     "nombre": "Pampa Los Olivares Villa Leticia",
+     "km_entra": 0.0,
+     "km_sale": 0.25,
+     "elev_entra_m": 390,
+     "cruza": false,
+     "dist_min_m": 3,
+     "otra_orilla": false
+    },
+    {
+     "id": "S022",
+     "nombre": "Las Praderas de Huachipa",
+     "km_entra": 0.0,
+     "km_sale": 0.39,
+     "elev_entra_m": 390,
+     "cruza": true,
+     "dist_min_m": 0,
+     "otra_orilla": false
+    },
+    {
+     "id": "S012",
+     "nombre": "Haras El Huayco",
+     "km_entra": 0.21,
+     "km_sale": 0.39,
+     "elev_entra_m": 390,
+     "cruza": false,
+     "dist_min_m": 76,
+     "otra_orilla": false
+    },
+    {
+     "id": "S027",
+     "nombre": "Mirador de Niveria",
+     "km_entra": 0.25,
+     "km_sale": 0.39,
+     "elev_entra_m": 390,
+     "cruza": false,
+     "dist_min_m": 180,
+     "otra_orilla": false
+    }
+   ]
+  }
+ }
+}

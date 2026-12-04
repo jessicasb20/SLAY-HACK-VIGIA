@@ -1,6 +1,6 @@
 # VIGÍA — instrucciones para Claude Code
 
-Proyecto para el hackathon SLAY HACKS (entrega: 7 dic 2026, 17:00 Lima). Asistente de IA que dice si una zona de Lurigancho-Chosica (Lima, Perú) está en riesgo de huaico o inundación en las próximas 48 h y qué hacer. Equipo: Jessica y Eduardo, cada uno en su PC con Windows.
+Proyecto para el hackathon SLAY HACKS (plazo extendido: Devpost marca el 25 dic 2026, 17:00 Lima; meta del equipo: entregar el dom 20 dic antes de las 12:00 y congelar el código el jue 17 a las 20:00). Asistente de IA que dice si una zona de Lurigancho-Chosica (Lima, Perú) está en riesgo de huaico o inundación en las próximas 48 h y qué hacer. Equipo: Jessica y Eduardo, cada uno en su PC con Windows.
 
 ## Reglas que no se rompen
 
@@ -18,7 +18,7 @@ Proyecto para el hackathon SLAY HACKS (entrega: 7 dic 2026, 17:00 Lima). Asisten
 
 ```
 app/main.py        FastAPI: sirve web/index.html y /api/capas, /api/sectores, /api/aviso, /api/modelo y las herramientas
-app/herramientas.py  Funciones que usa el asistente (riesgo, aviso, lluvia, punto seguro, qué hacer, alerta); solo leen data/
+app/herramientas.py  Funciones que usa el asistente (riesgo, aviso, lluvia, punto seguro, qué hacer, alerta, aguas abajo); solo leen data/
 web/index.html     Mapa con MapLibre GL JS 4.7.1 (sin frameworks ni compilación)
 bot/bot.py         Bot de Telegram, python-telegram-bot en modo polling
 scripts/           Descarga de OSM, sectores, pruebas de Gemini/Earth Engine, verificar_entorno.py
@@ -47,17 +47,16 @@ data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inv
 
 ## Plan
 
-| Día | Objetivo |
-|---|---|
-| Lun 30 nov | Preparar todo: repo, cuentas, datos OSM, mapa con sectores, bot responde "hola" |
-| Mié 2 | Capas en el mapa + script de Earth Engine con variables y ejemplos de huaicos |
-| Jue 3 | Random Forest en Earth Engine, riesgo por sector, endpoints del backend |
-| Vie 4 | Asistente: Gemini con llamadas a funciones y chat en la web |
-| Sáb 5 | Bot completo, fotos con Gemini visión, modo Repetición marzo 2023, página "Cómo funciona la IA". Congelado 20:00 |
-| Dom 6 | Video y textos |
-| Lun 7 | Enviar en Devpost antes de las 12:00 |
+Plan del 2 al 20 de diciembre (reemplaza al de 7 días). Reparto base: Jessica, asistente, bot y web; Eduardo, Earth Engine, datos, métricas y pruebas. Función nueva: "la quebrada avisa" (un reporte con foto aguas arriba avisa a los suscriptores de los sectores aguas abajo de la misma quebrada; nunca dice "evacúa" ni promete tiempos de llegada).
 
-## Estado (actualizado mar 1 dic, noche: días 1, 2 y 3 terminados)
+| Fase | Fechas | Objetivo |
+|---|---|---|
+| 1 · Núcleo de IA | mié 2 – dom 6 | Asistente con llamadas a funciones y chat web, 30 preguntas de prueba; red de quebradas y `aguas_abajo`; capas de detección de cambios; GFS de marzo 2023 y umbral de 10 mm |
+| 2 · Telegram y "la quebrada avisa" | lun 7 – dom 13 | SQLite, suscripción por zona, `app/vision.py`, reglas de escalamiento, avisos diarios, recorrido aguas abajo en el mapa, modo Repetición, `pytest` |
+| 3 · Transparencia y despliegue | lun 14 – jue 17 | Página "Cómo funciona la IA", web en celular y ES/EN, atribuciones, hosting, README. Congelar jue 17 a las 20:00 |
+| 4 · Video y entrega | vie 18 – dom 20 | Video de 3 min con subtítulos en inglés, texto de Devpost, enviar el dom 20 antes de las 12:00 |
+
+## Estado (actualizado jue 3 dic, noche: días 1 a 3 terminados; fase 1 en curso)
 
 - Hecho: entorno con `uv`; `scripts/probar_gemini.py` responde con `gemini-3.6-flash` (la clave funciona).
 - Hecho: repo git propio dentro de `vigia/` (rama `main`) con el primer commit.
@@ -82,7 +81,14 @@ data/ingemmet/     Peligros geológicos del INGEMMET: procesos (polígonos), inv
   - `data/que_hacer.json`: texto literal de gob.pe (PCM: huaicos 37566, inundaciones 37568; teléfonos gob.pe/547). No agregar consejos propios.
   - Alerta de 4 niveles: normal / atención / alerta / alerta alta. Hay detonante si el SENAMHI tiene aviso vigente para el distrito o si el pronóstico pasa de 10 mm en 48 h (`UMBRAL_LLUVIA_MM`, PROVISIONAL). VIGÍA nunca emite "alarma".
 - Ojo: "Rayos de Sol" no aparece en INGEMMET ni en OSM. "Quirio" cae en el sector La Esperanza y "Carossio" en San Antonio (por los registros del INGEMMET).
-- Falta (día 4): asistente con Gemini llamando a las funciones de `app/herramientas.py` y chat en la web.
+- Falta (fase 1, Jessica): asistente con Gemini llamando a las funciones de `app/herramientas.py` y chat en la web.
+- Hecho (jue 3 dic, Eduardo): red de quebradas para "la quebrada avisa". `scripts/ee_quebradas.py` → `data/quebradas.geojson` (3 ríos y 229 quebradas, 21 con nombre) y `data/aguas_abajo.json` (sectores junto a cada cauce, de arriba hacia abajo). Herramienta `aguas_abajo(ubicacion)` y endpoint `/api/aguas_abajo?ubicacion=` ("lat, lon" o nombre de quebrada; `&recorrido=true` trae la línea para el mapa). Casilla "Quebradas y ríos" en el mapa. Prueba sin internet: `scripts/probar_quebradas.py` (Pedregal, Quirio, Carossio, Rayos de Sol, Huaycoloro).
+  - Cauces: MERIT Hydro (90 m) seguido píxel por píxel en la PC, con cuenca ≥ 0,25 km² (más bajo que el 0,5 del modelo, a propósito: Carossio tiene 0,31 km² y La Libertad 0,44). Donde OSM tiene el cauce dibujado se usa ese trazo (30 quebradas): en el cono de Pedregal el de MERIT se desviaba unos 500 m. Los cauces de OSM quedan guardados en `data/cauces_osm.geojson`; para bajarlos de nuevo hay que borrar ese archivo.
+  - Distancias PROVISIONALES: un sector cuenta si está a < 250 m del cauce (`DIST_SECTOR_M`, en el script); un punto se asigna a un cauce si está a < 300 m (`MAX_DIST_REPORTE_M`, en `herramientas.py`).
+  - El recorrido se detiene al llegar al Rímac; los sectores río abajo van aparte (`desemboca_en.sectores_rio_abajo`) y los que están frente a la desembocadura, con el río de por medio, en `sectores_al_otro_lado_del_rio`. Los km son distancia por el cauce, nunca tiempo de llegada.
+  - Ojo: el sector "Pedregal Alto" (celda del barrio de OSM) queda en la parte BAJA de la quebrada Pedregal; la parte alta de la quebrada cae en el sector "San Antonio". Para la demo: reportar desde la parte alta (por ejemplo -11.9221, -76.7023) y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre.
+  - Límites: "Rayos de Sol" es el nombre que le pusimos a lo que el INGEMMET llama "Rayito de Sol", "Rayo del Sol" y "Corrales" (mismo punto). Carossio sale solo de MERIT y su trazo en la parte urbana es aproximado. Señor de los Milagros y Virgen del Rosario (< 0,1 km²) no se pueden trazar con píxeles de 90 m. En las zonas planas (Huachipa, Carapongo) muchos cauces sin nombre son caminos de escurrimiento del modelo de elevación, no quebradas visibles.
+  - `scripts/descargar_osm.py` ahora usa los certificados de Windows (`truststore`): con los de Python, overpass-api.de salía como "certificado vencido".
 - Hecho (para el modo Repetición): `data/senamhi/avisos_marzo_2023.json`, nivel del aviso meteorológico de lluvia del SENAMHI en el distrito, día por día del 8 al 21 mar 2023 (rojo el 12, 13 y 14; naranja el 10-11 y 15-17). Lo genera `scripts/descargar_avisos_2023.py` (se corre con `uv run --with pmtiles --with mapbox-vector-tile python ...`; esas dos librerías no están en el proyecto a propósito).
   - Ojo: es el aviso meteorológico numerado (044, 046, 048...), NO el aviso de activación de quebradas. De ese producto el SENAMHI no conserva nada de 2023 (su capa histórica `view_av_activ_qdrahist` está vacía y no hay copias en Wayback). En la Repetición hay que decirlo así.
   - Pistas para "qué pasó", encontradas por búsqueda y aún sin revisar por nosotros: reportes del IGP con hora exacta de activación del Huaycoloro y Río Seco del 12 al 18 mar (PDF en Wayback, `igp.gob.pe/.../reportes/Evento_DD_03_2023_<HL1|HL2|RS1|RS2>.pdf`); prensa (Andina, 12 mar 22:27: quebradas Tarazona, Rosario, Libertad, Quirio y Santo Domingo); balance del INDECI del 24 may 2023 (14 quebradas activadas en el distrito, sin fecha por quebrada).

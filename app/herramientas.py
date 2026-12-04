@@ -10,9 +10,11 @@ dice que el dato falta. Cada respuesta trae "fuente" y "hora_dato" para poder ci
     punto_seguro(ubicacion)       espacios abiertos aptos más cercanos
     que_hacer(nivel, peligro)     recomendaciones oficiales (texto fijo)
     alerta(ubicacion)             junta todo en un nivel de alerta de 4 escalones
+    aguas_abajo(ubicacion)        sectores por donde sigue la quebrada aguas abajo de un punto
 
 "ubicacion" puede ser el nombre de un sector o lugar ("Pedregal Alto", "Quirio"),
-el id de un sector ("S012") o coordenadas "latitud, longitud".
+el id de un sector ("S012") o coordenadas "latitud, longitud". En aguas_abajo es
+"latitud, longitud" o el nombre de una quebrada.
 """
 import difflib
 import json
@@ -23,7 +25,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from shapely.geometry import Point, shape
+from shapely.geometry import LineString, Point, shape
+from shapely.ops import substring
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -32,6 +35,7 @@ UMBRAL_LLUVIA_MM = 10        # PROVISIONAL: lluvia en 48 h desde la que se consi
 MAX_PUNTOS_SEGUROS = 3
 MAX_DIST_PUNTO_M = 2000      # no se sugieren puntos seguros más lejos que esto (en línea recta)
 MIN_DIST_QUEBRADA_M = 100    # igual que en scripts/ee_espacios.py
+MAX_DIST_REPORTE_M = 300     # PROVISIONAL: un punto se asigna a una quebrada si está a menos de esto del cauce
 NIVELES_ALERTA = ["normal", "atención", "alerta", "alerta alta"]
 # ----------------------------------------------------------------------------------
 
@@ -279,6 +283,151 @@ def punto_seguro(ubicacion: str) -> dict:
                        "nunca cruces un cauce para llegar.",
         "fuente": fc.get("fuente"), "hora_dato": fc.get("modelo_fecha"), "aviso_legal": AVISO_LEGAL,
     }
+
+
+# ------------------------- quebradas y sectores aguas abajo -------------------------
+# Para "la quebrada avisa": dónde está un punto respecto a su quebrada y por qué sectores sigue el cauce.
+# Los datos los genera scripts/ee_quebradas.py (data/quebradas.geojson y data/aguas_abajo.json).
+
+# Grados a metros (aproximación plana, igual que en scripts/ee_quebradas.py)
+M_POR_GRADO_LON = 111_320 * math.cos(math.radians(-11.95))
+M_POR_GRADO_LAT = 110_574
+
+
+def _quebradas():
+    """Cauces de data/quebradas.geojson con su línea en metros: {id: (propiedades, línea)}."""
+    fc = _leer("quebradas.geojson")
+    if not fc:
+        return {}
+    marca = (DATA / "quebradas.geojson").stat().st_mtime
+    if _cache.get("quebradas en metros", (None, None))[0] != marca:
+        lineas = {f["properties"]["id"]: (f["properties"], LineString(
+            [(x * M_POR_GRADO_LON, y * M_POR_GRADO_LAT) for x, y in f["geometry"]["coordinates"]]))
+            for f in fc["features"]}
+        _cache["quebradas en metros"] = (marca, lineas)
+    return _cache["quebradas en metros"][1]
+
+
+def _nombre_cauce(p: dict) -> str:
+    if p.get("nombre"):
+        return p["nombre"]
+    return "quebrada sin nombre" + (f" (afluente de {p['desemboca_en_nombre']})"
+                                    if (p.get("desemboca_en_nombre") or "").startswith(("Quebrada", "Río")) else "")
+
+
+def _sin_articulo(texto: str) -> str:
+    return re.sub(r"^(el|la|los|las) ", "", texto)
+
+
+def _buscar_quebrada(texto: str) -> dict:
+    """Busca una quebrada o río por su id ("Q017") o por su nombre ("Pedregal", "quebrada Quirio", "Corrales")."""
+    q = re.sub(r"^(la )?(quebrada|qda|rio|huaico|huayco)( de| del)? ", "", _normalizar(texto))
+    nombres = {}  # nombre normalizado -> id
+    for qid, (p, _) in _quebradas().items():
+        if _normalizar(qid) == q:
+            return {"encontrado": True, "id": qid}
+        if p.get("nombre"):
+            propio = re.sub(r"^(Quebrada|Río) ", "", p["nombre"])
+            for n in [propio] + (p.get("otros_nombres") or []):
+                nombres.setdefault(_sin_articulo(_normalizar(n)), qid)
+    q = _sin_articulo(q)
+    if q in nombres:
+        return {"encontrado": True, "id": nombres[q]}
+    parecidos = {nombres[n] for n in nombres if q and re.search(rf"\b{re.escape(q)}\b", n)}
+    if len(parecidos) == 1:
+        return {"encontrado": True, "id": parecidos.pop()}
+    cerca = difflib.get_close_matches(q, list(nombres), n=3, cutoff=0.6)
+    if not parecidos and cerca and difflib.SequenceMatcher(None, q, cerca[0]).ratio() >= 0.85:
+        return {"encontrado": True, "id": nombres[cerca[0]]}
+    todas = _quebradas()
+    return {"encontrado": False, "mensaje": f"No encontré una quebrada llamada '{texto}'.",
+            "sugerencias": sorted(todas[i][0]["nombre"] for i in parecidos or {nombres[n] for n in cerca}),
+            "quebradas_con_nombre": sorted(p["nombre"] for p, _ in todas.values()
+                                           if p.get("nombre") and p["tipo"] == "quebrada")}
+
+
+def aguas_abajo(ubicacion: str, con_recorrido: bool = False) -> dict:
+    """Sectores por donde sigue el cauce aguas abajo de un punto o de una quebrada.
+
+    ubicacion: coordenadas "latitud, longitud" (por ejemplo, las de un reporte con foto) o el nombre
+    o id de una quebrada ("Pedregal", "Q017"); con el nombre se toma la quebrada entera, desde arriba.
+    El recorrido baja por la quebrada y por los cauces donde va desembocando, y se detiene al llegar
+    a un río: los sectores que siguen río abajo se dan aparte.
+    con_recorrido: agrega la línea del recorrido (GeoJSON) para dibujarla en el mapa.
+    """
+    cauces, datos = _quebradas(), _leer("aguas_abajo.json")
+    if not cauces or not datos:
+        return {"encontrado": False, "hay_dato": False, "aviso_legal": AVISO_LEGAL,
+                "mensaje": "Faltan los datos de quebradas. Corre scripts/ee_quebradas.py."}
+    texto = str(ubicacion or "").strip()
+    m = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*", texto)
+    punto = None
+    if m:
+        a, b = float(m.group(1)), float(m.group(2))
+        lat, lon = (b, a) if abs(a) > 60 else (a, b)
+        xy = Point(lon * M_POR_GRADO_LON, lat * M_POR_GRADO_LAT)
+        distancia, qid = min((linea.distance(xy), qid) for qid, (_, linea) in cauces.items())
+        if distancia > MAX_DIST_REPORTE_M:
+            return {"encontrado": False, "aviso_legal": AVISO_LEGAL,
+                    "mensaje": f"Ese punto está a más de {MAX_DIST_REPORTE_M} m de una quebrada o río trazado.",
+                    "cauce_mas_cercano": {"nombre": _nombre_cauce(cauces[qid][0]), "distancia_m": round(distancia, -1)}}
+        km = cauces[qid][1].project(xy) / 1000
+        sector = _sector_de_punto(lon, lat)
+        punto = {"lat": lat, "lon": lon, "distancia_al_cauce_m": round(distancia, -1),
+                 "km_desde_la_cabecera": round(km, 1), "sector": sector["nombre"] if sector else None}
+    else:
+        b = _buscar_quebrada(texto)
+        if not b["encontrado"]:
+            return b
+        qid, km = b["id"], 0.0
+
+    inicio = cauces[qid][0]
+    sectores, otra_orilla, nombres_cauces, tramos = [], [], [], []
+    vistos, recorrido_km, rio = set(), 0.0, None
+    while qid:
+        p, linea = cauces[qid]
+        if p["tipo"] == "río" and inicio["tipo"] != "río":  # la quebrada llegó al río: hasta aquí el recorrido
+            rio = {"id": qid, "nombre": _nombre_cauce(p), "tipo": "río", "km_por_el_cauce": round(recorrido_km, 1),
+                   "sectores_rio_abajo": [s["nombre"] for s in datos["quebradas"][qid]["sectores"]
+                                          if s["km_sale"] >= km and s["id"] not in vistos]}
+            break
+        nombres_cauces.append(_nombre_cauce(p))
+        tramos.append(substring(linea, km * 1000, linea.length))
+        for s in datos["quebradas"][qid]["sectores"]:
+            if s["km_sale"] < km or s["id"] in vistos:
+                continue
+            vistos.add(s["id"])
+            if s.get("otra_orilla"):
+                otra_orilla.append(s["nombre"])
+                continue
+            sectores.append({"orden": len(sectores) + 1, "id": s["id"], "nombre": s["nombre"], "cauce": _nombre_cauce(p),
+                             "km_por_el_cauce": round(recorrido_km + max(0.0, s["km_entra"] - km), 1),
+                             "el_cauce_lo_cruza": s["cruza"]})
+        recorrido_km += linea.length / 1000 - km
+        qid, km = p.get("desemboca_en"), p.get("desemboca_km") or 0.0
+
+    r = {
+        "encontrado": True,
+        "quebrada": {"id": inicio["id"], "nombre": _nombre_cauce(inicio), "tipo": inicio["tipo"],
+                     "otros_nombres": inicio.get("otros_nombres", []), "trazo": inicio.get("trazo")},
+        "punto": punto, "desde": "el punto indicado" if punto else "la cabecera de la quebrada",
+        "cauces_del_recorrido": nombres_cauces, "largo_del_recorrido_km": round(recorrido_km, 1),
+        "sectores_aguas_abajo": sectores,
+        "sectores_al_otro_lado_del_rio": otra_orilla,  # frente a la desembocadura; el huaico no baja por ahí
+        "desemboca_en": rio,
+        "criterio": f"Sectores que el cauce cruza o tiene a menos de {datos['parametros']['dist_sector_m']} m "
+                    f"(distancia provisional), de arriba hacia abajo. Un punto se asigna a un cauce si está a "
+                    f"menos de {MAX_DIST_REPORTE_M} m (provisional).",
+        "nota": "Los kilómetros son distancia a lo largo del cauce, no un tiempo de llegada: VIGÍA no calcula "
+                "cuánto tarda un huaico. Que un sector esté aguas abajo no significa que el huaico vaya a llegar.",
+        "limites": datos.get("limites"), "fuente": datos.get("fuente"), "hora_dato": datos.get("generado"),
+        "aviso_legal": AVISO_LEGAL,
+    }
+    if con_recorrido:
+        coords = [c for t in tramos if t.geom_type == "LineString" for c in t.coords]
+        r["recorrido"] = {"type": "LineString", "coordinates": [
+            [round(x / M_POR_GRADO_LON, 6), round(y / M_POR_GRADO_LAT, 6)] for x, y in coords]}
+    return r
 
 
 # Qué parte de las recomendaciones oficiales corresponde a cada nivel de alerta de VIGÍA

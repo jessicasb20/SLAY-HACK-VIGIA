@@ -9,13 +9,18 @@ Genera en data/:
 
 Correr desde la raíz del repo:
     uv run python scripts/descargar_osm.py
-Solo usa la biblioteca estándar de Python.
 """
 import json
+import ssl
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import truststore
+
+# Certificados de Windows: con los que trae Python, overpass-api.de sale como "certificado vencido"
+CERTIFICADOS = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 DATA.mkdir(exist_ok=True)
@@ -47,7 +52,7 @@ def overpass(cuerpo: str, salida: str = "out center tags;") -> dict:
         for intento in range(2):
             try:
                 req = urllib.request.Request(url, data=datos, headers={"User-Agent": "VIGIA-hackathon/0.1"})
-                with urllib.request.urlopen(req, timeout=200) as r:
+                with urllib.request.urlopen(req, timeout=200, context=CERTIFICADOS) as r:
                     return json.loads(r.read().decode("utf-8"))
             except Exception as e:  # servidor ocupado: reintentar
                 ultimo_error = e
