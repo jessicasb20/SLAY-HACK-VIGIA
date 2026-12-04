@@ -10,7 +10,9 @@ Genera en data/:
 
 Para cada día se usa la corrida de las 12:00 UTC (07:00 de Lima), que cubre desde esa mañana hasta
 la mañana de dos días después. El número que se compara con el umbral es el mismo que usa la
-alerta: el mayor entre el máximo del distrito y el máximo en 15 km alrededor.
+alerta: el máximo dentro del distrito. Hasta el 3 dic 2026 se usaba el mayor entre ese máximo y
+el de 15 km alrededor, con 10 mm: se cumplía el 63 % de los días de la temporada (los alrededores
+incluyen la sierra, donde llueve casi a diario), así que se cambió con los datos de este script.
 
 Ojo: esto mide qué tan seguido el pronóstico pasa del umbral, no si acierta. Para saber si acierta
 harían falta las fechas de todos los huaicos, y solo tenemos las de marzo de 2023.
@@ -35,7 +37,7 @@ HORA_CORRIDA_UTC = 12                       # 07:00 de Lima
 REPETICION = (date(2023, 3, 8), date(2023, 3, 21))   # los mismos días que data/senamhi/avisos_marzo_2023.json
 PRIMERA_TEMPORADA = 2020                    # temporada dic 2019 - abr 2020: desde ahí el archivo del GFS es uniforme
 UMBRALES_MM = [5, 10, 15, 20, 30, 40]
-UMBRAL_ACTUAL_MM = 10                       # igual que UMBRAL_LLUVIA_MM en app/herramientas.py
+UMBRAL_ACTUAL_MM = 15                       # igual que UMBRAL_LLUVIA_MM en app/herramientas.py
 # Días con huaicos confirmados en el distrito (ciclón Yaku; ver CLAUDE.md)
 EVENTO_2023 = (date(2023, 3, 12), date(2023, 3, 18))
 # ----------------------------------------------------------------------------------
@@ -118,21 +120,22 @@ def main():
             "hasta_utc": (corrida + timedelta(hours=HORAS)).isoformat(timespec="minutes"),
             "distrito": {"promedio_mm": r["promedio_mm"], "maximo_mm": r["maximo_mm"]},
             "alrededores_maximo_mm": r["alrededores_maximo_mm"], "mayor_mm": r["mayor_mm"],
-            "supera_umbral": r["mayor_mm"] >= UMBRAL_ACTUAL_MM,
+            "supera_umbral": r["maximo_mm"] >= UMBRAL_ACTUAL_MM,
             "hubo_huaicos": EVENTO_2023[0] <= f <= EVENTO_2023[1],
             "aviso_senamhi": avisos.get(f.isoformat(), {}).get("color"),
             "sectores": por_sector(f, centros),
         })
         d = lista[-1]
-        print(f"   {f:%d %b}: distrito {d['distrito']['promedio_mm']:5.1f} mm, alrededores {d['alrededores_maximo_mm']:5.1f} mm"
-              f" · aviso SENAMHI {d['aviso_senamhi'] or '-':8} · {'HUAICOS' if d['hubo_huaicos'] else ''}")
+        print(f"   {f:%d %b}: máximo del distrito {d['distrito']['maximo_mm']:5.1f} mm "
+              f"{'(pasa el umbral)' if d['supera_umbral'] else '                '} · alrededores "
+              f"{d['alrededores_maximo_mm']:5.1f} mm · aviso SENAMHI {d['aviso_senamhi'] or '-':8} · {'HUAICOS' if d['hubo_huaicos'] else ''}")
     (DATA / "pronostico_marzo_2023.json").write_text(json.dumps({
         "fuente": "NOAA GFS 0,25° (Google Earth Engine, NOAA/GFS0P25), corridas archivadas",
         "generado": datetime.now().astimezone().isoformat(timespec="minutes"),
         "que_es": f"Lo que pronosticaba el GFS cada día a las {HORA_CORRIDA_UTC}:00 UTC (07:00 de Lima) para las "
                   f"{HORAS} horas siguientes. No es la lluvia que cayó.",
         "horas": HORAS, "unidad": f"mm acumulados en {HORAS} horas", "alrededores_km": RADIO_ALREDEDORES_M // 1000,
-        "umbral_mm": UMBRAL_ACTUAL_MM,
+        "umbral_mm": UMBRAL_ACTUAL_MM, "umbral_se_compara_con": "distrito.maximo_mm",
         "hubo_huaicos_nota": "Días del 12 al 18 de marzo de 2023 (ciclón Yaku), cuando se activaron quebradas del "
                              "distrito según la prensa y el INDECI. No tenemos la fecha exacta de cada quebrada.",
         "aviso_senamhi_nota": "Color del aviso meteorológico de lluvia del SENAMHI ese día en el distrito "
@@ -150,23 +153,25 @@ def main():
             break
         filas = serie(dias(desde, hasta), aoi)
         todos.update(filas)
-        mayores = sorted(v["mayor_mm"] for v in filas.values())
+        mayores = sorted(v["maximo_mm"] for v in filas.values())
         temporadas.append({
             "temporada": f"dic {anio - 1} - abr {anio}", "dias_con_dato": len(mayores),
             "completa": hasta == date(anio, 4, 30),
             "dias_sobre_umbral": {str(u): sum(m >= u for m in mayores) for u in UMBRALES_MM},
             "mediana_mm": mayores[len(mayores) // 2], "maximo_mm": mayores[-1],
-            "dia_del_maximo": max(filas, key=lambda k: filas[k]["mayor_mm"]),
+            "dia_del_maximo": max(filas, key=lambda k: filas[k]["maximo_mm"]),
         })
         t = temporadas[-1]
         print(f"   {t['temporada']}: {t['dias_con_dato']} días; pasan de "
               + ", ".join(f"{u} mm: {t['dias_sobre_umbral'][str(u)]}" for u in UMBRALES_MM)
               + f"; máximo {t['maximo_mm']} mm el {t['dia_del_maximo']}")
     total = len(todos)
-    evento = [todos[f.isoformat()]["mayor_mm"] for f in dias(*EVENTO_2023) if f.isoformat() in todos]
+    evento = [todos[f.isoformat()]["maximo_mm"] for f in dias(*EVENTO_2023) if f.isoformat() in todos]
     # Las tres formas de resumir la lluvia del día, para comparar cuál separa mejor marzo de 2023 del resto
-    medidas = {"mayor_mm": "el mayor entre el máximo del distrito y el máximo en los alrededores (lo que usa la alerta)",
-               "maximo_mm": "máximo dentro del distrito", "promedio_mm": "promedio del distrito"}
+    medidas = {"maximo_mm": "máximo dentro del distrito (lo que usa la alerta)",
+               "mayor_mm": "el mayor entre el máximo del distrito y el máximo en los alrededores "
+                           "(lo que usaba la alerta hasta el 3 dic 2026, con 10 mm)",
+               "promedio_mm": "promedio del distrito"}
     comparacion = {}
     for clave, que_es in medidas.items():
         valores = sorted(v[clave] for v in todos.values())
@@ -182,12 +187,13 @@ def main():
         "fuente": "NOAA GFS 0,25° (Google Earth Engine, NOAA/GFS0P25), corridas archivadas",
         "generado": datetime.now().astimezone().isoformat(timespec="minutes"),
         "que_mide": f"Para cada día de diciembre a abril, el pronóstico de lluvia a {HORAS} horas de la corrida de las "
-                    f"{HORA_CORRIDA_UTC}:00 UTC: el mayor entre el máximo del distrito y el máximo en "
-                    f"{RADIO_ALREDEDORES_M // 1000} km alrededor (el mismo número que usa la alerta de VIGÍA).",
+                    f"{HORA_CORRIDA_UTC}:00 UTC: el máximo dentro del distrito (el mismo número que usa la alerta de "
+                    f"VIGÍA). En comparacion_de_medidas están también el promedio del distrito y el máximo contando "
+                    f"{RADIO_ALREDEDORES_M // 1000} km alrededor.",
         "umbral_actual_mm": UMBRAL_ACTUAL_MM, "dias_en_total": total,
-        "pct_dias_sobre_umbral": {str(u): round(100 * sum(v["mayor_mm"] >= u for v in todos.values()) / total, 1)
+        "pct_dias_sobre_umbral": {str(u): round(100 * sum(v["maximo_mm"] >= u for v in todos.values()) / total, 1)
                                   for u in UMBRALES_MM},
-        "marzo_2023": {"dias": [f.isoformat() for f in dias(*EVENTO_2023)], "mayor_mm_por_dia": evento,
+        "marzo_2023": {"dias": [f.isoformat() for f in dias(*EVENTO_2023)], "maximo_mm_por_dia": evento,
                        "minimo_mm": min(evento), "maximo_mm": max(evento)},
         "limites": ["Mide qué tan seguido el pronóstico pasa de cada umbral, no si acierta: solo conocemos las fechas "
                     "de los huaicos de marzo de 2023, y con un solo episodio no se puede calcular una tasa de aciertos.",
@@ -199,7 +205,7 @@ def main():
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"✔ data/umbral_lluvia.json ({total} días)")
     print("   días que pasan de cada umbral: " + ", ".join(
-        f"{u} mm: {100 * sum(v['mayor_mm'] >= u for v in todos.values()) / total:.0f} %" for u in UMBRALES_MM))
+        f"{u} mm: {100 * sum(v['maximo_mm'] >= u for v in todos.values()) / total:.1f} %" for u in UMBRALES_MM))
     print(f"   12 al 18 de marzo de 2023: entre {min(evento)} y {max(evento)} mm")
     for clave, c in comparacion.items():
         print(f"   {clave}: % de días sobre cada umbral {c['pct_dias_sobre_umbral']}; percentiles {c['percentiles_mm']}")

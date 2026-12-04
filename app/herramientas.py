@@ -31,7 +31,11 @@ from shapely.ops import substring
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 # ----------------------------- parámetros ajustables -----------------------------
-UMBRAL_LLUVIA_MM = 10        # PROVISIONAL: lluvia en 48 h desde la que se considera que hay detonante
+# Lluvia pronosticada en 48 h (máximo dentro del distrito) desde la que se considera que hay detonante.
+# Sale de data/umbral_lluvia.json (scripts/ee_pronostico_historico.py): de diciembre a abril, desde 2019,
+# el pronóstico pasó de 15 mm el 6 % de los días; el 12, 13 y 14 de marzo de 2023 dio entre 21 y 25 mm.
+# No detecta los huaicos del 15 al 18 de marzo de 2023 (6 a 12 mm): para eso está el aviso del SENAMHI.
+UMBRAL_LLUVIA_MM = 15
 MAX_PUNTOS_SEGUROS = 3
 MAX_DIST_PUNTO_M = 2000      # no se sugieren puntos seguros más lejos que esto (en línea recta)
 MIN_DIST_QUEBRADA_M = 100    # igual que en scripts/ee_espacios.py
@@ -204,6 +208,18 @@ def aviso_vigente(ubicacion: str = "") -> dict:
     }
 
 
+def _nota_umbral() -> str:
+    """Explica de dónde sale el umbral de lluvia, con los números de data/umbral_lluvia.json si están."""
+    nota = (f"Se compara el máximo pronosticado dentro del distrito con {UMBRAL_LLUVIA_MM} mm. Lo eligió el equipo; "
+            "con un solo episodio conocido (marzo de 2023) no se puede medir cuántas veces acierta.")
+    datos = _leer("umbral_lluvia.json")
+    pct = ((datos or {}).get("pct_dias_sobre_umbral") or {}).get(str(UMBRAL_LLUVIA_MM))
+    if pct is not None:
+        nota += (f" De diciembre a abril, desde diciembre de 2019, el pronóstico pasó de ese valor el "
+                 f"{str(pct).replace('.', ',')} % de los días.")
+    return nota
+
+
 def pronostico_lluvia(ubicacion: str = "") -> dict:
     """Lluvia esperada en 48 horas según el GFS (data/pronostico.json, lo genera scripts/ee_pronostico.py)."""
     pr = _leer("pronostico.json")
@@ -215,7 +231,7 @@ def pronostico_lluvia(ubicacion: str = "") -> dict:
         "hay_dato": True, "horas": pr["horas"],
         "mm_distrito_promedio": pr["distrito"]["promedio_mm"], "mm_distrito_maximo": pr["distrito"]["maximo_mm"],
         "mm_maximo_alrededores": pr["alrededores_maximo_mm"], "alrededores_km": pr["alrededores_km"],
-        "umbral_mm": UMBRAL_LLUVIA_MM, "umbral_nota": "umbral provisional elegido por el equipo",
+        "umbral_mm": UMBRAL_LLUVIA_MM, "umbral_nota": _nota_umbral(),
         "desactualizado": datetime.now(timezone.utc) > hasta,  # ya pasó el periodo que cubre
         "cubre_hasta_utc": pr["hasta_utc"], "limites": pr["limites"],
         "fuente": pr["fuente"], "hora_dato": pr["corrida_utc"], "aviso_legal": AVISO_LEGAL,
@@ -226,9 +242,9 @@ def pronostico_lluvia(ubicacion: str = "") -> dict:
             return b
         r["sector"] = b["sector"]["nombre"]
         r["mm_sector"] = pr["sectores"].get(b["sector"]["id"])
-    # Las quebradas se activan con la lluvia que cae cerro arriba: se compara el mayor de los valores
-    mayor = max(v for v in (r.get("mm_sector"), r["mm_distrito_maximo"], r["mm_maximo_alrededores"]) if v is not None)
-    r["supera_umbral"] = None if r["desactualizado"] else mayor >= UMBRAL_LLUVIA_MM
+    # Se compara el máximo dentro del distrito. El máximo en los alrededores no se usa para decidir:
+    # incluye la sierra, donde llueve casi a diario, y pasaba del umbral la mayoría de los días.
+    r["supera_umbral"] = None if r["desactualizado"] else r["mm_distrito_maximo"] >= UMBRAL_LLUVIA_MM
     return r
 
 
@@ -486,8 +502,8 @@ def alerta(ubicacion: str) -> dict:
     if not lluvia["hay_dato"] or lluvia["desactualizado"]:
         faltan.append("pronóstico de lluvia actualizado")
     elif lluvia["supera_umbral"]:
-        razones.append(f"se esperan hasta {lluvia['mm_maximo_alrededores']} mm de lluvia en 48 horas en la zona "
-                       f"(umbral provisional: {UMBRAL_LLUVIA_MM} mm)")
+        razones.append(f"se esperan hasta {lluvia['mm_distrito_maximo']} mm de lluvia en 48 horas en el distrito "
+                       f"(umbral: {UMBRAL_LLUVIA_MM} mm)")
     if razones:
         nivel = {"bajo": "atención", "medio": "alerta", "alto": "alerta alta"}[riesgo["nivel"]]
     else:

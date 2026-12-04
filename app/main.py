@@ -133,6 +133,26 @@ def riesgo_png():
     return FileResponse(ruta, media_type="image/png")
 
 
+@app.get("/api/cambios")
+def cambios():
+    """Imágenes de satélite de antes y después de 2017 y 2023: fechas, esquinas y límites (scripts/ee_cambios.py)."""
+    ruta = DATA / "cambios.json"
+    if not ruta.exists():
+        raise HTTPException(404, "Faltan las imágenes de satélite: corre scripts/ee_cambios.py")
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+@app.get("/api/cambios/{archivo}")
+def cambios_imagen(archivo: str):
+    """Una de las imágenes listadas en data/cambios.json (solo esas: evita leer archivos arbitrarios)."""
+    ruta = DATA / "cambios.json"
+    capas = json.loads(ruta.read_text(encoding="utf-8"))["capas"] if ruta.exists() else {}
+    permitidos = {Path(c["archivo"]).name for c in capas.values()}
+    if archivo not in permitidos or not (DATA / "cambios" / archivo).exists():
+        raise HTTPException(404, "Imagen no disponible")
+    return FileResponse(DATA / "cambios" / archivo)
+
+
 @app.get("/api/aviso")
 def aviso():
     """Aviso del SENAMHI guardado a mano en data/senamhi/aviso_hoy.json."""

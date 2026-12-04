@@ -1,0 +1,141 @@
+{
+ "generado": "2026-12-03T22:09-05:00",
+ "fuente": "Copernicus Sentinel-2 (ESA), procesado en Google Earth Engine",
+ "atribucion": "Contiene datos modificados de Copernicus Sentinel (2016-2023)",
+ "limites_imagen": [
+  -76.96976,
+  -12.023066,
+  -76.646636,
+  -11.87454
+ ],
+ "crs": "EPSG:3857",
+ "pixel_m": 10,
+ "que_muestra": {
+  "imagen": "Color real. Cada píxel es la mediana de las imágenes sin nubes del periodo: no es una foto de un día, y lo que duró pocos días (agua, lodo fresco) no aparece. 'Antes' son las mismas fechas del año anterior, para que las sombras de los cerros sean iguales en las dos imágenes.",
+  "verdor": "Suelo casi sin vegetación antes (NDVI menor que 0,2) cuyo NDVI subió 0,1 o más frente a las mismas fechas del año anterior. Señala dónde llovió lo suficiente para que brotara vegetación. No señala huaicos ni daños."
+ },
+ "limites": [
+  "A 10 m por píxel el lodo de un huaico no se distingue del suelo de alrededor: estas capas no muestran daños.",
+  "El reverdecimiento depende también del tipo de suelo y de la orientación del cerro: que una ladera no reverdezca no quiere decir que ahí no llovió.",
+  "La imagen de 2017 no tiene corrección atmosférica (no existe para esa fecha en Perú): los colores no son comparables con los de 2023."
+ ],
+ "mascaras_descartadas": {
+  "que_son": "Detección automática de lodo (Sentinel-2) y de agua (radar Sentinel-1) con los criterios de scripts/ee_tabla_entrenamiento.py. No se muestran en el mapa.",
+  "como_se_midio": "pct_en_zonas_ingemmet = parte de lo detectado que cae dentro de las zonas que el INGEMMET mapeó en 2022 (flujo de detritos para el lodo; inundación y erosión fluvial para el agua). pct_esperado_por_azar = la misma parte para todo el terreno donde el criterio puede marcar algo. Si lo detectado no supera al azar, la capa no distingue nada.",
+  "resultado": "El lodo detectado cae en zonas de huaico mucho menos que el azar (marca sobre todo chacras de Carapongo y Huachipa) y el agua, igual que el azar.",
+  "medidas": {
+   "agua_2017": {
+    "hectareas": 213.6,
+    "pct_en_zonas_ingemmet": 9,
+    "pct_esperado_por_azar": 9
+   },
+   "agua_2023": {
+    "hectareas": 166.1,
+    "pct_en_zonas_ingemmet": 8,
+    "pct_esperado_por_azar": 9
+   },
+   "lodo_2017": {
+    "hectareas": 69.9,
+    "pct_en_zonas_ingemmet": 3,
+    "pct_esperado_por_azar": 31
+   },
+   "lodo_2023": {
+    "hectareas": 26.2,
+    "pct_en_zonas_ingemmet": 7,
+    "pct_esperado_por_azar": 31
+   }
+  }
+ },
+ "capas": {
+  "s2_2017_antes": {
+   "archivo": "cambios/s2_2017_antes.jpg",
+   "tipo": "imagen",
+   "evento": "2017",
+   "momento": "antes",
+   "titulo": "2017 · un año antes (18 mar - 14 may 2016)",
+   "periodo": [
+    "2016-03-18",
+    "2016-05-15"
+   ],
+   "dias_con_imagen": 5,
+   "producto": "Sentinel-2 nivel 1C (sin corrección atmosférica)",
+   "pct_sin_dato": 0.0
+  },
+  "s2_2017_despues": {
+   "archivo": "cambios/s2_2017_despues.jpg",
+   "tipo": "imagen",
+   "evento": "2017",
+   "momento": "despues",
+   "titulo": "2017 · después (18 mar - 14 may 2017)",
+   "periodo": [
+    "2017-03-18",
+    "2017-05-15"
+   ],
+   "dias_con_imagen": 5,
+   "producto": "Sentinel-2 nivel 1C (sin corrección atmosférica)",
+   "pct_sin_dato": 0.4
+  },
+  "verdor_2017": {
+   "archivo": "cambios/verdor_2017.png",
+   "tipo": "verdor",
+   "evento": "2017",
+   "color": "#16a34a",
+   "titulo": "Cerros que reverdecieron (2017)",
+   "periodo_antes": [
+    "2016-03-18",
+    "2016-05-15"
+   ],
+   "periodo_despues": [
+    "2017-03-18",
+    "2017-05-15"
+   ],
+   "hectareas_en_la_imagen": 11624,
+   "hectareas_en_el_distrito": 4494
+  },
+  "s2_2023_antes": {
+   "archivo": "cambios/s2_2023_antes.jpg",
+   "tipo": "imagen",
+   "evento": "2023",
+   "momento": "antes",
+   "titulo": "2023 · un año antes (19 mar - 29 abr 2022)",
+   "periodo": [
+    "2022-03-19",
+    "2022-04-30"
+   ],
+   "dias_con_imagen": 8,
+   "producto": "Sentinel-2 nivel 2A",
+   "pct_sin_dato": 0.0
+  },
+  "s2_2023_despues": {
+   "archivo": "cambios/s2_2023_despues.jpg",
+   "tipo": "imagen",
+   "evento": "2023",
+   "momento": "despues",
+   "titulo": "2023 · después (19 mar - 29 abr 2023)",
+   "periodo": [
+    "2023-03-19",
+    "2023-04-30"
+   ],
+   "dias_con_imagen": 8,
+   "producto": "Sentinel-2 nivel 2A",
+   "pct_sin_dato": 0.1
+  },
+  "verdor_2023": {
+   "archivo": "cambios/verdor_2023.png",
+   "tipo": "verdor",
+   "evento": "2023",
+   "color": "#16a34a",
+   "titulo": "Cerros que reverdecieron (2023)",
+   "periodo_antes": [
+    "2022-03-19",
+    "2022-04-30"
+   ],
+   "periodo_despues": [
+    "2023-03-19",
+    "2023-04-30"
+   ],
+   "hectareas_en_la_imagen": 8654,
+   "hectareas_en_el_distrito": 3546
+  }
+ }
+}

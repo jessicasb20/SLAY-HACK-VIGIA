@@ -1,11 +1,12 @@
 {
  "fuente": "NOAA GFS 0,25° (Google Earth Engine, NOAA/GFS0P25), corridas archivadas",
- "generado": "2026-12-03T22:00-05:00",
+ "generado": "2026-12-03T22:05-05:00",
  "que_es": "Lo que pronosticaba el GFS cada día a las 12:00 UTC (07:00 de Lima) para las 48 horas siguientes. No es la lluvia que cayó.",
  "horas": 48,
  "unidad": "mm acumulados en 48 horas",
  "alrededores_km": 15,
- "umbral_mm": 10,
+ "umbral_mm": 15,
+ "umbral_se_compara_con": "distrito.maximo_mm",
  "hubo_huaicos_nota": "Días del 12 al 18 de marzo de 2023 (ciclón Yaku), cuando se activaron quebradas del distrito según la prensa y el INDECI. No tenemos la fecha exacta de cada quebrada.",
  "aviso_senamhi_nota": "Color del aviso meteorológico de lluvia del SENAMHI ese día en el distrito (data/senamhi/avisos_marzo_2023.json).",
  "limites": "El GFS tiene cuadros de unos 27 km: indica si se espera lluvia en la zona, no cuánto caerá en cada barrio. Es un pronóstico global, no el pronóstico oficial del SENAMHI.",
@@ -204,7 +205,7 @@
    },
    "alrededores_maximo_mm": 32.7,
    "mayor_mm": 32.7,
-   "supera_umbral": true,
+   "supera_umbral": false,
    "hubo_huaicos": false,
    "aviso_senamhi": "naranja",
    "sectores": {
@@ -448,7 +449,7 @@
    },
    "alrededores_maximo_mm": 17,
    "mayor_mm": 17,
-   "supera_umbral": true,
+   "supera_umbral": false,
    "hubo_huaicos": true,
    "aviso_senamhi": "naranja",
    "sectores": {
@@ -509,7 +510,7 @@
    },
    "alrededores_maximo_mm": 14.3,
    "mayor_mm": 14.3,
-   "supera_umbral": true,
+   "supera_umbral": false,
    "hubo_huaicos": true,
    "aviso_senamhi": "naranja",
    "sectores": {
@@ -570,7 +571,7 @@
    },
    "alrededores_maximo_mm": 16.2,
    "mayor_mm": 16.2,
-   "supera_umbral": true,
+   "supera_umbral": false,
    "hubo_huaicos": true,
    "aviso_senamhi": "naranja",
    "sectores": {
@@ -631,7 +632,7 @@
    },
    "alrededores_maximo_mm": 36.3,
    "mayor_mm": 36.3,
-   "supera_umbral": true,
+   "supera_umbral": false,
    "hubo_huaicos": true,
    "aviso_senamhi": "sin aviso (blanco)",
    "sectores": {

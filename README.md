@@ -34,6 +34,7 @@ uv run python scripts/ee_quebradas.py         # ravine network + downstream sect
 uv run python scripts/probar_quebradas.py     # offline check of the ravine network (five known ravines)
 uv run python scripts/ee_pronostico.py        # GFS 48-hour rain forecast -> data/pronostico.json (run to refresh)
 uv run python scripts/ee_pronostico_historico.py  # archived GFS forecasts: March 2023 replay + rain-threshold check
+uv run python scripts/ee_cambios.py           # Sentinel-2 before/after images + hillside greening -> data/cambios/
 ```
 
 ## Structure
@@ -52,4 +53,6 @@ data/       GeoJSON layers and SENAMHI notices (committed)
 - SENAMHI — short-term notices for possible ravine activation
 - INGEMMET (GEOCATMIN) — geological hazard inventory, mapped debris-flow zones and critical zones
 - MERIT Hydro v1.0.1 (Yamazaki et al., 2019) — flow direction and drainage area used to trace the ravine network
-- Google Earth Engine datasets (SRTM, Sentinel-1/2, JRC, GHSL, CHIRPS, GFS) — coming next
+- Contains modified Copernicus Sentinel data (2016-2023) — Sentinel-2 before/after images
+- NOAA GFS — 48-hour rain forecast
+- Other Google Earth Engine datasets (SRTM, JRC, GHSL, CHIRPS) — used by the risk model

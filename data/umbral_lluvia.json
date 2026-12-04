@@ -1,16 +1,16 @@
 {
  "fuente": "NOAA GFS 0,25° (Google Earth Engine, NOAA/GFS0P25), corridas archivadas",
- "generado": "2026-12-03T22:00-05:00",
- "que_mide": "Para cada día de diciembre a abril, el pronóstico de lluvia a 48 horas de la corrida de las 12:00 UTC: el mayor entre el máximo del distrito y el máximo en 15 km alrededor (el mismo número que usa la alerta de VIGÍA).",
- "umbral_actual_mm": 10,
+ "generado": "2026-12-03T22:05-05:00",
+ "que_mide": "Para cada día de diciembre a abril, el pronóstico de lluvia a 48 horas de la corrida de las 12:00 UTC: el máximo dentro del distrito (el mismo número que usa la alerta de VIGÍA). En comparacion_de_medidas están también el promedio del distrito y el máximo contando 15 km alrededor.",
+ "umbral_actual_mm": 15,
  "dias_en_total": 1057,
  "pct_dias_sobre_umbral": {
-  "5": 85.9,
-  "10": 62.9,
-  "15": 46.7,
-  "20": 33.0,
-  "30": 14.1,
-  "40": 4.6
+  "5": 70.0,
+  "10": 29.6,
+  "15": 6.3,
+  "20": 0.7,
+  "30": 0.0,
+  "40": 0.0
  },
  "marzo_2023": {
   "dias": [
@@ -22,60 +22,25 @@
    "2023-03-17",
    "2023-03-18"
   ],
-  "mayor_mm_por_dia": [
-   43.6,
-   49.6,
-   48.9,
-   17,
-   14.3,
-   16.2,
-   36.3
+  "maximo_mm_por_dia": [
+   21.7,
+   24.2,
+   21.9,
+   11.4,
+   6.5,
+   6.4,
+   12.0
   ],
-  "minimo_mm": 14.3,
-  "maximo_mm": 49.6
+  "minimo_mm": 6.4,
+  "maximo_mm": 24.2
  },
  "limites": [
   "Mide qué tan seguido el pronóstico pasa de cada umbral, no si acierta: solo conocemos las fechas de los huaicos de marzo de 2023, y con un solo episodio no se puede calcular una tasa de aciertos.",
   "El GFS tiene cuadros de unos 27 km: indica si se espera lluvia en la zona, no cuánto caerá en cada barrio. Es un pronóstico global, no el pronóstico oficial del SENAMHI."
  ],
  "comparacion_de_medidas": {
-  "mayor_mm": {
-   "que_es": "el mayor entre el máximo del distrito y el máximo en los alrededores (lo que usa la alerta)",
-   "pct_dias_sobre_umbral": {
-    "5": 85.9,
-    "10": 62.9,
-    "15": 46.7,
-    "20": 33.0,
-    "30": 14.1,
-    "40": 4.6
-   },
-   "percentiles_mm": {
-    "50": 13.9,
-    "75": 23.4,
-    "90": 32.8,
-    "95": 38.9,
-    "99": 49.6
-   },
-   "marzo_2023_mm": {
-    "2023-03-12": 43.6,
-    "2023-03-13": 49.6,
-    "2023-03-14": 48.9,
-    "2023-03-15": 17,
-    "2023-03-16": 14.3,
-    "2023-03-17": 16.2,
-    "2023-03-18": 36.3
-   },
-   "dias_de_marzo_2023_sobre_umbral": {
-    "5": 7,
-    "10": 7,
-    "15": 6,
-    "20": 4,
-    "30": 4,
-    "40": 3
-   }
-  },
   "maximo_mm": {
-   "que_es": "máximo dentro del distrito",
+   "que_es": "máximo dentro del distrito (lo que usa la alerta)",
    "pct_dias_sobre_umbral": {
     "5": 70.0,
     "10": 29.6,
@@ -107,6 +72,41 @@
     "20": 3,
     "30": 0,
     "40": 0
+   }
+  },
+  "mayor_mm": {
+   "que_es": "el mayor entre el máximo del distrito y el máximo en los alrededores (lo que usaba la alerta hasta el 3 dic 2026, con 10 mm)",
+   "pct_dias_sobre_umbral": {
+    "5": 85.9,
+    "10": 62.9,
+    "15": 46.7,
+    "20": 33.0,
+    "30": 14.1,
+    "40": 4.6
+   },
+   "percentiles_mm": {
+    "50": 13.9,
+    "75": 23.4,
+    "90": 32.8,
+    "95": 38.9,
+    "99": 49.6
+   },
+   "marzo_2023_mm": {
+    "2023-03-12": 43.6,
+    "2023-03-13": 49.6,
+    "2023-03-14": 48.9,
+    "2023-03-15": 17,
+    "2023-03-16": 14.3,
+    "2023-03-17": 16.2,
+    "2023-03-18": 36.3
+   },
+   "dias_de_marzo_2023_sobre_umbral": {
+    "5": 7,
+    "10": 7,
+    "15": 6,
+    "20": 4,
+    "30": 4,
+    "40": 3
    }
   },
   "promedio_mm": {
@@ -151,111 +151,111 @@
    "dias_con_dato": 152,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 130,
-    "10": 81,
-    "15": 48,
-    "20": 32,
-    "30": 7,
-    "40": 3
+    "5": 99,
+    "10": 31,
+    "15": 6,
+    "20": 0,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 10.3,
-   "maximo_mm": 43.8,
-   "dia_del_maximo": "2020-02-29"
+   "mediana_mm": 6.1,
+   "maximo_mm": 18.5,
+   "dia_del_maximo": "2020-01-25"
   },
   {
    "temporada": "dic 2020 - abr 2021",
    "dias_con_dato": 151,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 123,
-    "10": 92,
-    "15": 68,
-    "20": 43,
-    "30": 11,
-    "40": 2
+    "5": 104,
+    "10": 39,
+    "15": 4,
+    "20": 0,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 14.2,
-   "maximo_mm": 48.1,
-   "dia_del_maximo": "2020-12-06"
+   "mediana_mm": 7.7,
+   "maximo_mm": 19.5,
+   "dia_del_maximo": "2021-03-08"
   },
   {
    "temporada": "dic 2021 - abr 2022",
    "dias_con_dato": 149,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 122,
-    "10": 81,
-    "15": 64,
-    "20": 44,
-    "30": 17,
-    "40": 7
+    "5": 96,
+    "10": 36,
+    "15": 6,
+    "20": 0,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 11.2,
-   "maximo_mm": 48.5,
-   "dia_del_maximo": "2022-01-05"
+   "mediana_mm": 6.4,
+   "maximo_mm": 16.9,
+   "dia_del_maximo": "2022-03-06"
   },
   {
    "temporada": "dic 2022 - abr 2023",
    "dias_con_dato": 151,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 142,
-    "10": 110,
-    "15": 80,
-    "20": 55,
-    "30": 32,
-    "40": 8
+    "5": 120,
+    "10": 53,
+    "15": 10,
+    "20": 4,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 15.3,
-   "maximo_mm": 55.4,
-   "dia_del_maximo": "2023-02-03"
+   "mediana_mm": 7.9,
+   "maximo_mm": 24.2,
+   "dia_del_maximo": "2023-03-13"
   },
   {
    "temporada": "dic 2023 - abr 2024",
    "dias_con_dato": 152,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 143,
-    "10": 107,
-    "15": 82,
-    "20": 61,
-    "30": 27,
-    "40": 9
+    "5": 115,
+    "10": 54,
+    "15": 12,
+    "20": 0,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 16.6,
-   "maximo_mm": 63.5,
-   "dia_del_maximo": "2024-01-09"
+   "mediana_mm": 8.3,
+   "maximo_mm": 17.8,
+   "dia_del_maximo": "2024-01-29"
   },
   {
    "temporada": "dic 2024 - abr 2025",
    "dias_con_dato": 151,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 137,
-    "10": 109,
-    "15": 85,
-    "20": 67,
-    "30": 31,
-    "40": 9
+    "5": 116,
+    "10": 56,
+    "15": 14,
+    "20": 2,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 17.4,
-   "maximo_mm": 59.4,
-   "dia_del_maximo": "2025-02-22"
+   "mediana_mm": 8.8,
+   "maximo_mm": 23.4,
+   "dia_del_maximo": "2025-02-11"
   },
   {
    "temporada": "dic 2025 - abr 2026",
    "dias_con_dato": 151,
    "completa": true,
    "dias_sobre_umbral": {
-    "5": 111,
-    "10": 85,
-    "15": 67,
-    "20": 47,
-    "30": 24,
-    "40": 11
+    "5": 90,
+    "10": 44,
+    "15": 15,
+    "20": 1,
+    "30": 0,
+    "40": 0
    },
-   "mediana_mm": 11.1,
-   "maximo_mm": 59.4,
+   "mediana_mm": 6.4,
+   "maximo_mm": 20.6,
    "dia_del_maximo": "2026-02-16"
   }
  ],
