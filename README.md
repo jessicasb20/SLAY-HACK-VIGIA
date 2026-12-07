@@ -24,6 +24,8 @@ uv run uvicorn app.main:app --reload       # web: http://127.0.0.1:8000
 uv run python bot/bot.py                   # Telegram bot
 ```
 
+The two pieces of data that change every day (the SENAMHI ravine-activation notice and the 48-hour GFS rain forecast) are downloaded automatically when the web page is opened or the bot starts, and again while they run, whenever the saved copy is older than 3 hours (notice) or 6 hours (forecast). They are not in git. If a download fails, the old copy is kept and every answer marks it as out of date. To force a refresh: `uv run python -m app.actualizar --forzar` (the forecast needs Earth Engine access).
+
 Tests (offline, no API keys needed):
 
 ```powershell
@@ -52,6 +54,33 @@ How it works (`app/asistente.py`):
 - It does not predict debris flows, give arrival times or issue evacuation orders, and it says so. Safe spots are open spaces ranked by the risk model, not official evacuation points.
 - If Gemini is unavailable, the reply says so and shows the emergency numbers (115, 116, 105).
 
+## Telegram bot and "la quebrada avisa" (the ravine warns)
+
+Debris flows travel downstream, so a photo taken upstream can warn the people below. In the bot:
+
+| Send | What happens |
+|---|---|
+| any question | answered by the same assistant as the web app, with sources and the time of each piece of data |
+| `/suscribir Pedregal` | subscribes the chat to that sector (or send your location instead of a name) |
+| `/riesgo` | current alert level of your sector(s), without calling Gemini |
+| a photo you took, then your location | a neighbour report (see below) |
+| `/repeticion 13` · `/hoy` | replay of 13 March 2023 for that chat (every message is marked SIMULACIÓN) · back to today |
+| `/baja` | removes all subscriptions |
+
+A report is a photo followed by the sender's location. Gemini vision classifies the photo (`app/vision.py`: debris flow / flood / nothing, severity, whether it looks like a screenshot). The point is matched to a confirmed ravine within 300 m and the ravine is followed downstream (`data/aguas_abajo.json`). `app/avisos.py` then applies fixed rules, not the model:
+
+- **No notice:** nothing in the photo, low severity, or no confirmed ravine within 300 m. The report still appears on the map.
+- **Neighbour notice:** one report of a debris flow or flood with medium or high severity. Subscribers of the sectors downstream on the same ravine get a message that says it is not confirmed.
+- **Community alert:** two reports from different people on the same ravine within 30 minutes, or one report while a SENAMHI notice is in force for the district.
+
+Safeguards: forwarded photos and screenshots are rejected; a photo without a location within 10 minutes is dropped; at most 3 reports per person per hour; the same ravine does not repeat the same level within 20 minutes; nobody is notified if Gemini fails; messages never tell people to evacuate and never give arrival times; reports made in replay mode only reach subscribers who are in the same replay. Every report and every notice sent is stored in SQLite (`vigia.db`, local, not in git) and shown in the web app: the **Avisos** tab is a timeline of the notices sent, and reports are drawn on the map as "no verificado" (not verified) with their downstream route. These thresholds were chosen by the team and have not been calibrated against real events.
+
+The bot also checks every 30 minutes whether the alert level of a subscribed sector went up (new SENAMHI notice or forecast above the rain threshold) and messages its subscribers once.
+
+Privacy: the database stores the Telegram chat number (needed to send notices) and nothing else about the person: no names, phone numbers or photos. Only the image goes to Gemini, re-encoded without its metadata. The public API rounds report coordinates to about 100 m and never returns chat numbers.
+
+Status: the rules, the bot handlers and the API are covered by offline tests with Telegram and Gemini simulated. The full path with two real phones has not been tested yet.
+
 Data (already committed in `data/`; only regenerate on purpose):
 
 ```powershell
@@ -60,8 +89,6 @@ uv run python scripts/crear_sectores.py
 uv run python scripts/descargar_ingemmet.py   # mapped debris-flow zones -> data/ingemmet/
 uv run python scripts/ee_quebradas.py         # ravine network + downstream sectors -> data/quebradas.geojson, data/aguas_abajo.json
 uv run python scripts/probar_quebradas.py     # offline check of the ravine network (five known ravines)
-uv run python scripts/ee_pronostico.py        # GFS 48-hour rain forecast -> data/pronostico.json (run to refresh)
-uv run python scripts/descargar_aviso.py      # today's SENAMHI ravine-activation notice -> data/senamhi/aviso_hoy.json (run daily, after ~13:00 Lima)
 uv run python scripts/ee_pronostico_historico.py  # archived GFS forecasts: March 2023 replay + rain-threshold check
 uv run python scripts/ee_cambios.py           # Sentinel-2 before/after images + hillside greening -> data/cambios/
 ```
@@ -69,12 +96,13 @@ uv run python scripts/ee_cambios.py           # Sentinel-2 before/after images +
 ## Structure
 
 ```
-app/        FastAPI backend (serves web + data), assistant (Gemini function calling), its tools, Gemini helper and photo classifier
-web/        index.html with MapLibre GL JS: map, sector list and chat
-bot/        Telegram bot (polling)
+app/        FastAPI backend (serves web + data), assistant (Gemini function calling), its tools, Gemini helper, photo classifier,
+            SQLite storage (db.py), report rules (avisos.py) and automatic refresh of the daily data (actualizar.py)
+web/        index.html with MapLibre GL JS: map, chat, sector list and timeline of notices
+bot/        Telegram bot (polling): questions, subscriptions, photo reports, replay mode
 scripts/    data download, Earth Engine and environment checks
-pruebas/    automated tests (pytest)
-data/       GeoJSON layers and SENAMHI notices (committed)
+pruebas/    automated tests (pytest); pruebas/datos/ holds fixed copies of the two daily files so tests give the same result on any day
+data/       GeoJSON layers and March 2023 archives (committed). Not committed: today's notice and forecast (downloaded automatically)
 ```
 
 ## Data sources

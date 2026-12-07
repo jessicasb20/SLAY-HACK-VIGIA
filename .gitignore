@@ -15,3 +15,8 @@ __pycache__/
 
 # Descargas crudas pesadas (lo procesado sí se sube en data/)
 data/raw/
+
+# Datos del día: cada PC los baja sola al abrir la web o el bot (app/actualizar.py).
+# Si estuvieran en git, chocarían en cada "git pull". Las pruebas usan las copias de pruebas/datos/.
+data/pronostico.json
+data/senamhi/aviso_hoy.json

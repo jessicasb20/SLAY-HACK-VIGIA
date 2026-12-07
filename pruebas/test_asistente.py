@@ -194,9 +194,10 @@ def test_ubicar_y_nombres_demasiado_amplios():
     assert not r["encontrado"] and "barrio" in r["mensaje"]   # antes caía en San Antonio
 
 
-def test_reportes_cercanos_dice_que_aun_no_hay():
+def test_reportes_cercanos_sin_reportes_lo_dice():
     r = h.reportes_cercanos("Pedregal")
-    assert r["hay_dato"] is False and r["reportes"] == [] and "no significa" in r["mensaje"]
+    assert r["hay_dato"] and r["reportes"] == [] and r["cantidad"] == 0 and "no significa" in r["mensaje"]
+    assert "no verificados" in r["fuente"] and r["hora_dato"]
 
 
 def test_un_aviso_consultado_hace_dias_no_cuenta_como_dato(monkeypatch):

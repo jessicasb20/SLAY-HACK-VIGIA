@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from app import asistente, herramientas
+from app import actualizar, asistente, db, herramientas
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "data"
@@ -42,7 +42,21 @@ def leer_geojson(nombre: str) -> dict:
 
 @app.get("/")
 def inicio():
+    actualizar.en_segundo_plano()   # si el aviso o la lluvia están viejos, se bajan mientras carga la página
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/api/datos")
+def datos():
+    """Qué tan viejos están el aviso del SENAMHI y el pronóstico, y si se están bajando ahora mismo.
+
+    La web lo consulta al abrir: si "actualizando" es true, espera y vuelve a pedir el aviso y la alerta.
+    """
+    arranco = actualizar.en_segundo_plano()
+    return {"actualizando": arranco or actualizar.ocupado(),
+            "horas_de_antiguedad": {dato: (None if (horas := actualizar.horas_de_antiguedad(dato)) is None else round(horas, 1))
+                                    for dato in actualizar.DATOS},
+            "pendientes": actualizar.pendientes()}
 
 
 @app.get("/api/salud")
@@ -146,6 +160,69 @@ def chat(datos: Chat, request: Request):
     return asistente.responder([m.model_dump() for m in datos.mensajes], fecha_simulada(datos.modo, datos.fecha))
 
 
+# Privacidad: el punto de un reporte se publica redondeado a 3 decimales (unos 100 m), nunca exacto,
+# y nunca sale el chat de quien lo mandó.
+DECIMALES_PUNTO = 3
+
+
+def _punto_publico(fila: dict) -> dict:
+    if fila.get("lat") is None or fila.get("lon") is None:
+        return {"lat": None, "lon": None}
+    return {"lat": round(fila["lat"], DECIMALES_PUNTO), "lon": round(fila["lon"], DECIMALES_PUNTO)}
+
+
+@app.get("/api/reportes")
+def reportes(horas: float = 24, modo: str = "", fecha: str = ""):
+    """Reportes con foto de los vecinos (huaico o inundación) de las últimas horas. Todos son "no verificado"."""
+    fecha = fecha_simulada(modo, fecha)
+    filas = db.reportes_recientes(min(max(horas, 1), 24 * 7), fecha)
+    return {
+        "reportes": [{"id": r["id"], "hora": r["creado"], "tipo": r["tipo"], "gravedad": r["gravedad"],
+                      "confianza": r["confianza"], "descripcion": r["descripcion"], "sector": r["sector"],
+                      "quebrada": r["quebrada"], "sectores_aguas_abajo": r["sectores_abajo"],
+                      "aviso": r["nivel"], "motivo": r["motivo"],
+                      "estado": "no verificado", **_punto_publico(r)} for r in filas],
+        "nota": "Fotos enviadas por vecinos por Telegram y clasificadas automáticamente con IA (Gemini). Ninguna "
+                "está verificada. El punto se muestra aproximado (unos 100 m) para cuidar a quien reportó.",
+        "repeticion": bool(fecha), "fecha_simulada": fecha or None, "aviso_legal": herramientas.AVISO_LEGAL,
+    }
+
+
+@app.get("/api/reportes/{reporte_id}/recorrido")
+def recorrido_de_reporte(reporte_id: int):
+    """Por dónde sigue el cauce aguas abajo de un reporte, para dibujarlo en el mapa.
+
+    Se calcula con el punto exacto (redondeado podría caer en otro cauce), pero el punto que se devuelve es
+    el aproximado. La línea empieza en el cauce, a la altura del reporte, no donde estaba la persona.
+    """
+    fila = db.reporte(reporte_id)
+    if not fila or fila["estado"] != "aceptado" or fila["lat"] is None:
+        raise HTTPException(404, "Reporte no disponible")
+    r = herramientas.aguas_abajo(f"{fila['lat']}, {fila['lon']}", con_recorrido=True)
+    if r.get("punto"):
+        r["punto"] = {**_punto_publico(fila), "sector": r["punto"].get("sector")}
+    return r
+
+
+@app.get("/api/alertas")
+def alertas(horas: float = 48, modo: str = "", fecha: str = ""):
+    """Línea de tiempo de los avisos que VIGÍA envió a los suscriptores (por reportes o porque subió el nivel)."""
+    fecha = fecha_simulada(modo, fecha)
+    filas = db.alertas_recientes(min(max(horas, 1), 24 * 7), fecha)
+    return {
+        "alertas": [{"id": a["id"], "hora": a["creado"], "origen": a["origen"], "nivel": a["nivel"],
+                     "quebrada": a["quebrada"], "sectores": a["sectores"], "motivo": a["motivo"],
+                     "suscriptores_avisados": a["enviados"] if a["enviados"] is not None else a["destinatarios"],
+                     "reporte": ({"id": a["reporte_id"], "tipo": a["tipo"], "gravedad": a["gravedad"],
+                                  "descripcion": a["descripcion"], **_punto_publico(a)} if a["reporte_id"] else None)}
+                    for a in filas],
+        "reglas": "Aviso de vecino: un reporte de huaico o inundación con gravedad media o alta. Alerta comunitaria: "
+                  "dos reportes de personas distintas en la misma quebrada en 30 minutos, o un reporte con aviso del "
+                  "SENAMHI vigente. Ningún aviso está confirmado por una autoridad.",
+        "repeticion": bool(fecha), "fecha_simulada": fecha or None, "aviso_legal": herramientas.AVISO_LEGAL,
+    }
+
+
 @app.get("/api/sectores")
 def sectores():
     """Lista lateral: nombre del sector, lo que hay dentro y su riesgo según el modelo."""
@@ -211,7 +288,7 @@ def cambios_imagen(archivo: str):
 
 @app.get("/api/aviso")
 def aviso():
-    """Aviso del SENAMHI guardado a mano en data/senamhi/aviso_hoy.json."""
+    """Aviso del SENAMHI tal como lo guardó scripts/descargar_aviso.py en data/senamhi/aviso_hoy.json."""
     ruta = DATA / "senamhi" / "aviso_hoy.json"
     if not ruta.exists():
         return {"vigente": False, "nota": "Sin aviso guardado"}

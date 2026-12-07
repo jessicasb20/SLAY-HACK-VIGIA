@@ -131,7 +131,8 @@ DECLARACIONES = [
               {"ubicacion": {"type": "string", "description": "Nombre de la quebrada (\"Pedregal\", \"Quirio\", "
                              "\"Huaycoloro\") o coordenadas \"latitud, longitud\" de un punto junto al cauce."}},
               ["ubicacion"]),
-    _declarar("reportes_cercanos", "Reportes con foto enviados por vecinos cerca de un lugar (no verificados).",
+    _declarar("reportes_cercanos", "Reportes con foto que mandaron vecinos por Telegram en las últimas 24 horas, en un sector o "
+              "aguas arriba de él. Ninguno está verificado: dilo siempre.",
               {"ubicacion": _UBICACION}, ["ubicacion"]),
 ]
 
@@ -145,7 +146,7 @@ FUNCIONES = {
     "punto_seguro": (herramientas.punto_seguro, ["ubicacion"], False),
     "que_hacer": (herramientas.que_hacer, ["nivel", "peligro"], False),
     "aguas_abajo": (herramientas.aguas_abajo, ["ubicacion"], False),
-    "reportes_cercanos": (herramientas.reportes_cercanos, ["ubicacion"], False),
+    "reportes_cercanos": (herramientas.reportes_cercanos, ["ubicacion"], True),
 }
 
 CORREGIR = ("Revisión automática: en tu respuesta hay números que no están en los datos de las herramientas ni en lo "

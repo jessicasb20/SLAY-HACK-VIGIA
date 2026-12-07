@@ -31,6 +31,8 @@ from pathlib import Path
 from shapely.geometry import LineString, Point, shape
 from shapely.ops import substring
 
+from app import db
+
 DATA = Path(__file__).resolve().parent.parent / "data"
 LIMA = timezone(timedelta(hours=-5))   # Perú no cambia de hora en el año
 
@@ -44,6 +46,7 @@ MAX_PUNTOS_SEGUROS = 3
 MAX_DIST_PUNTO_M = 2000      # no se sugieren puntos seguros más lejos que esto (en línea recta)
 MIN_DIST_QUEBRADA_M = 100    # igual que en scripts/ee_espacios.py
 MAX_DIST_REPORTE_M = 300     # PROVISIONAL: un punto se asigna a una quebrada si está a menos de esto del cauce
+HORAS_REPORTES = 24          # los reportes de vecinos más viejos que esto ya no se muestran
 AVISO_HORAS_VALIDO = 24      # el aviso de quebradas del SENAMHI sale cada día: una consulta más vieja ya no cuenta
 NIVELES_ALERTA = ["normal", "atención", "alerta", "alerta alta"]
 # Modo Repetición: de marzo de 2023 solo queda el aviso METEOROLÓGICO de lluvia del SENAMHI (amarillo,
@@ -200,15 +203,44 @@ def ubicar(ubicacion: str) -> dict:
             "fuente": "Sectores de VIGÍA, a partir de los barrios de OpenStreetMap y los lugares registrados por el INGEMMET"}
 
 
-def reportes_cercanos(ubicacion: str) -> dict:
-    """Reportes con foto de los vecinos cerca de un lugar. Todavía no hay: llegan con el bot (Fase 2)."""
+def reportes_cercanos(ubicacion: str, fecha: str = "", ahora=None) -> dict:
+    """Reportes con foto que mandaron vecinos por Telegram en las últimas 24 horas, en el sector o aguas arriba.
+
+    "Aguas arriba" = el reporte está en una quebrada que después pasa por este sector. Ninguno está
+    verificado: son fotos clasificadas con IA (app/vision.py). Con fecha (modo Repetición) solo salen los
+    reportes hechos en esa simulación.
+    """
     b = buscar_sector(ubicacion)
     if not b["encontrado"]:
         return b
-    return {"encontrado": True, "hay_dato": False, "sector": b["sector"]["nombre"], "reportes": [],
-            "mensaje": "VIGÍA todavía no recibe reportes de vecinos: esa función está en construcción. "
-                       "Que no haya reportes no significa que no esté pasando nada.",
-            "aviso_legal": AVISO_LEGAL}
+    sector = b["sector"]
+    ahora = (ahora or datetime.now(LIMA)).astimezone(LIMA)
+    reportes = []
+    for r in db.reportes_recientes(HORAS_REPORTES, fecha, ahora=ahora):
+        if r["sector_id"] != sector["id"] and sector["id"] not in r["sectores_abajo"]:
+            continue
+        reportes.append({
+            "hora": r["creado"], "hace_minutos": round((ahora.timestamp() - r["ts"]) / 60),
+            "tipo": r["tipo"], "gravedad": r["gravedad"], "descripcion_de_la_foto": r["descripcion"],
+            "quebrada": r["quebrada"], "sector_del_reporte": r["sector"],
+            "donde": "en este sector" if r["sector_id"] == sector["id"] else "aguas arriba, en una quebrada que pasa por este sector",
+            "aviso_enviado_a_los_vecinos": r["nivel"], "estado": "no verificado"})
+    respuesta = {
+        "encontrado": True, "hay_dato": True, "sector": sector["nombre"], "periodo": f"últimas {HORAS_REPORTES} horas",
+        "cantidad": len(reportes), "reportes": reportes,
+        "nota": "Son fotos enviadas por vecinos y clasificadas automáticamente con IA. Ninguna está verificada por "
+                "una persona ni por una autoridad.",
+        "fuente": "Reportes de vecinos por Telegram (VIGÍA), clasificados con IA; no verificados",
+        "hora_dato": ahora.isoformat(timespec="minutes"), "aviso_legal": AVISO_LEGAL,
+    }
+    if not reportes:
+        respuesta["mensaje"] = (f"No hay reportes de vecinos en las últimas {HORAS_REPORTES} horas en este sector ni "
+                                "aguas arriba. Que no haya reportes no significa que no esté pasando nada: depende "
+                                "de que algún vecino haya enviado una foto.")
+    if fecha:
+        respuesta |= {"repeticion": True, "fecha_simulada": fecha,
+                      "repeticion_nota": "Solo se cuentan los reportes hechos en esta simulación."}
+    return respuesta
 
 
 def riesgo_sector(ubicacion: str) -> dict:
@@ -292,7 +324,7 @@ def _aviso_desactualizado(fecha_consulta) -> bool:
 
 
 def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
-    """Aviso de activación de quebradas del SENAMHI (se guarda a mano en data/senamhi/aviso_hoy.json).
+    """Aviso de activación de quebradas del SENAMHI (data/senamhi/aviso_hoy.json, lo baja scripts/descargar_aviso.py).
 
     Con fecha (modo Repetición) devuelve el aviso meteorológico de lluvia de ese día de marzo de 2023.
     """
@@ -331,7 +363,8 @@ def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
     }
     if viejo:
         r["mensaje"] = (f"El aviso guardado se consultó hace más de {AVISO_HORAS_VALIDO} horas: no se sabe si hoy hay "
-                        "aviso. Hay que actualizarlo (scripts/descargar_aviso.py) o mirar la página del SENAMHI.")
+                        "aviso. VIGÍA lo vuelve a bajar solo al abrir la web o el bot; si sigue así, el servidor del "
+                        "SENAMHI no está respondiendo: hay que mirar su página.")
     # Detalle que guarda scripts/descargar_aviso.py: qué parte del distrito cubre y qué pasa en los distritos vecinos
     for campo in ("fecha_aviso", "pct_distrito", "sectores_que_toca", "distritos_vecinos", "descripcion", "recomendacion"):
         if a.get(campo) not in (None, [], ""):
@@ -365,7 +398,8 @@ def pronostico_lluvia(ubicacion: str = "", fecha: str = "") -> dict:
     else:
         pr = _leer("pronostico.json")
     if not pr:
-        return {"hay_dato": False, "mensaje": "No hay pronóstico guardado. Corre scripts/ee_pronostico.py.",
+        return {"hay_dato": False, "mensaje": "Todavía no hay pronóstico de lluvia en esta PC. Se baja solo al abrir la "
+                                              "web o el bot (necesita Earth Engine); a mano: scripts/ee_pronostico.py.",
                 "aviso_legal": AVISO_LEGAL}
     hasta = datetime.fromisoformat(pr["hasta_utc"])
     r = {

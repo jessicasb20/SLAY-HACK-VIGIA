@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIGÍA · Lurigancho-Chosica</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -74,6 +75,18 @@
   #emergencia a { flex:1; text-align:center; background:#b91c1c; color:#fff; text-decoration:none; border-radius:8px;
                   padding:6px 4px; font-size:12.5px; line-height:1.2; }
   #emergencia a b { display:block; font-size:15px; }
+  /* Pestaña Avisos: lo que VIGÍA envió por Telegram y los reportes de vecinos (nunca verificados) */
+  #avisos-caja { flex:1; min-height:0; overflow-y:auto; padding:10px 14px 14px; font-size:13px; }
+  #avisos-caja h2 { margin:14px 0 6px; font-size:13px; }
+  #avisos-caja .nota { margin:0 0 6px; font-size:12px; color:var(--suave); line-height:1.4; }
+  .linea { list-style:none; margin:0; padding:0; }
+  .linea li { border-left:4px solid #9ca3af; padding:6px 10px; margin:0 0 8px; background:#f9fafb;
+              border-radius:0 8px 8px 0; cursor:pointer; line-height:1.4; }
+  .linea li:hover { background:#f1f3f5; }
+  .linea li.vacio { cursor:default; color:var(--suave); border-left-color:var(--borde); }
+  .linea .hora, .linea .det2 { font-size:12px; color:var(--suave); }
+  .etq { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; color:#fff;
+         background:#6b7280; text-transform:uppercase; letter-spacing:.2px; }
   @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} #cartel{left:0; max-width:90vw;} }
 </style>
 </head>
@@ -88,6 +101,7 @@
   <nav id="tabs">
     <button data-panel="panel-chat" class="on">Asistente</button>
     <button data-panel="panel-sectores">Sectores</button>
+    <button data-panel="panel-avisos" id="tab-avisos">Avisos</button>
   </nav>
   <section id="panel-chat" class="panel">
     <div id="mensajes" aria-live="polite"></div>
@@ -108,6 +122,17 @@
     <input id="buscar" placeholder="Buscar sector…" autocomplete="off">
     <ul id="lista"></ul>
   </section>
+  <!-- "La quebrada avisa": se llena con /api/alertas y /api/reportes -->
+  <section id="panel-avisos" class="panel" hidden>
+    <div id="avisos-caja">
+      <p class="nota" id="avisos-intro"></p>
+      <h2>Avisos enviados por Telegram</h2>
+      <ul class="linea" id="linea-avisos"></ul>
+      <h2>Reportes de vecinos · no verificados</h2>
+      <ul class="linea" id="linea-reportes"></ul>
+      <p class="nota" id="avisos-reglas"></p>
+    </div>
+  </section>
 </aside>
 <div id="mapa"></div>
 <div id="cartel" hidden></div>
@@ -116,6 +141,8 @@
   <div><span class="pt" style="background:#059669"></span>Salud</div>
   <div><span class="pt" style="background:#7c3aed"></span>Refugio / punto de reunión</div>
   <hr style="border:0;border-top:1px solid #e2e5ea;margin:6px 0">
+  <div><label><input type="checkbox" checked onchange="verCapa('reportes', this.checked); verCapa('reportes-signo', this.checked)">
+    <span class="pt" style="background:#ea580c;border:2px solid #fff;box-shadow:0 0 0 1px #9ca3af"></span>Reportes de vecinos (no verificados)</label></div>
   <div><label><input type="checkbox" onchange="verCapa('modelo', this.checked)">
     <span class="pt" style="background:linear-gradient(90deg,#22c55e,#f59e0b,#dc2626);border-radius:2px;width:18px"></span>Probabilidad del modelo</label></div>
   <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)">
@@ -169,8 +196,10 @@ mapa.on("load", async () => {
   mapa.addLayer({ id: "sectores-fill", type: "fill", source: "sectores",
     paint: { "fill-color": COLOR_RIESGO,
              "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.55, 0.28] } });
+  // Borde grueso = sector por donde sigue el cauce aguas abajo del punto o del reporte que se está mirando
   mapa.addLayer({ id: "sectores-line", type: "line", source: "sectores",
-    paint: { "line-color": "#475569", "line-width": 0.8 } });
+    paint: { "line-color": ["case", ["boolean", ["feature-state", "abajo"], false], "#be123c", "#475569"],
+             "line-width": ["case", ["boolean", ["feature-state", "abajo"], false], 3, 0.8] } });
   mapa.addLayer({ id: "sectores-label", type: "symbol", source: "sectores", minzoom: 12.5,
     layout: { "text-field": ["get", "nombre"], "text-size": 11, "text-font": ["Noto Sans Regular"] },
     paint: { "text-color": "#1e293b", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
@@ -269,7 +298,23 @@ mapa.on("load", async () => {
   mapa.addSource("recorrido", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   mapa.addLayer({ id: "recorrido", type: "line", source: "recorrido", layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": "#be123c", "line-width": 5, "line-opacity": 0.85 } });
-  mapa.on("click", "quebradas", e => verRecorrido(e.lngLat.lat, e.lngLat.lng));
+  const hayReporte = e => mapa.queryRenderedFeatures(e.point, { layers: ["reportes"] }).length > 0;
+  mapa.on("click", "quebradas", e => hayReporte(e) || verRecorrido(e.lngLat.lat, e.lngLat.lng));
+  // Reportes de vecinos que llegaron por Telegram (foto + ubicación): naranja = se envió "aviso de vecino",
+  // rojo = "alerta comunitaria", gris = no se avisó. El punto es aproximado y ninguno está verificado.
+  mapa.addSource("reportes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  mapa.addLayer({ id: "reportes", type: "circle", source: "reportes",
+    paint: { "circle-radius": 10, "circle-stroke-color": "#fff", "circle-stroke-width": 3,
+             "circle-color": ["match", ["get", "aviso"], "alerta comunitaria", "#b91c1c", "aviso de vecino", "#ea580c", "#6b7280"] } });
+  mapa.addLayer({ id: "reportes-signo", type: "symbol", source: "reportes",
+    layout: { "text-field": "!", "text-size": 14, "text-font": ["Noto Sans Regular"], "text-allow-overlap": true },
+    paint: { "text-color": "#fff" } });
+  mapa.on("click", "reportes", e => {
+    const r = reportes.find(x => x.id === e.features[0].properties.id);
+    if (r) verReporteEnMapa(r);
+  });
+  mapa.on("mouseenter", "reportes", () => mapa.getCanvas().style.cursor = "pointer");
+  mapa.on("mouseleave", "reportes", () => mapa.getCanvas().style.cursor = "");
   // Lugares que nombra el asistente al responder (punto_seguro): verdes los que cumplen el criterio de
   // riesgo bajo, grises los "menos expuestos". Ninguno es un punto de evacuación oficial.
   mapa.addSource("chat-puntos", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -283,7 +328,7 @@ mapa.on("load", async () => {
   mapa.on("mouseenter", "chat-puntos", () => mapa.getCanvas().style.cursor = "pointer");
   mapa.on("mouseleave", "chat-puntos", () => mapa.getCanvas().style.cursor = "");
 
-  mapa.on("click", "quebradas", e => popup(e, f => {
+  mapa.on("click", "quebradas", e => hayReporte(e) || popup(e, f => {
     const p = f.properties, esRio = p.tipo === "río";
     // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
     const respaldo = typeof p.respaldo === "string" ? JSON.parse(p.respaldo) : (p.respaldo || []);
@@ -298,7 +343,7 @@ mapa.on("load", async () => {
   mapa.on("mouseleave", "quebradas", () => mapa.getCanvas().style.cursor = "");
 
   mapa.on("click", "sectores-fill", e => {
-    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas", "quebradas", "chat-puntos"] }).length) return;
+    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas", "quebradas", "chat-puntos", "reportes"] }).length) return;
     seleccionar(e.features[0].properties.id, false);
     popup(e, f => {
       // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
@@ -325,16 +370,19 @@ mapa.on("load", async () => {
   if (!b.isEmpty()) mapa.fitBounds(b, { padding: 30 });
 
   pintarLista(sectores.features);
+  pintarReportesEnMapa();   // por si los reportes llegaron antes de que el mapa terminara de cargar
 });
 
-// Dibuja por dónde sigue el cauce aguas abajo de un punto y lista los sectores que toca.
-// La usará también la capa de reportes: verRecorrido(latitud, longitud).
-window.verRecorrido = async (lat, lon) => {
-  const r = await fetch(`/api/aguas_abajo?ubicacion=${lat.toFixed(5)},${lon.toFixed(5)}&recorrido=true`)
-    .then(r => r.json()).catch(() => null);
-  const ok = r && r.encontrado;
-  mapa.getSource("recorrido").setData({ type: "FeatureCollection",
+// Dibuja por dónde sigue el cauce aguas abajo (r = respuesta de /api/aguas_abajo o del recorrido de un
+// reporte), marca el borde de los sectores que toca y los lista en el globo abierto. Con null lo borra.
+let sectoresAbajo = [];
+function pintarRecorrido(r) {
+  const ok = !!(r && r.encontrado && mapa.getSource("recorrido"));
+  if (mapa.getSource("recorrido")) mapa.getSource("recorrido").setData({ type: "FeatureCollection",
     features: ok ? [{ type: "Feature", properties: {}, geometry: r.recorrido }] : [] });
+  sectoresAbajo.forEach(id => mapa.setFeatureState({ source: "sectores", id }, { abajo: false }));
+  sectoresAbajo = ok ? r.sectores_aguas_abajo.map(s => s.id) : [];
+  sectoresAbajo.forEach(id => mapa.setFeatureState({ source: "sectores", id }, { abajo: true }));
   const caja = [...document.querySelectorAll(".recorrido-pop")].pop();
   if (!caja) return r;
   if (!ok) { caja.textContent = r ? r.mensaje : ""; return r; }
@@ -343,7 +391,12 @@ window.verRecorrido = async (lat, lon) => {
     ${sectores}${r.desemboca_en ? "<br>desemboca en: " + r.desemboca_en.nombre : ""}
     <br><span style="color:#5d6675">Distancia por el cauce, no tiempo de llegada.</span>`;
   return r;
-};
+}
+// Desde un punto del mapa (clic en una quebrada) o desde un reporte (el servidor usa su punto exacto, sin mostrarlo)
+window.verRecorrido = (lat, lon) => fetch(`/api/aguas_abajo?ubicacion=${lat.toFixed(5)},${lon.toFixed(5)}&recorrido=true`)
+  .then(r => r.json()).catch(() => null).then(pintarRecorrido);
+window.verReporte = id => fetch(`/api/reportes/${id}/recorrido`)
+  .then(r => r.ok ? r.json() : null).catch(() => null).then(pintarRecorrido);
 window.verCapa = (id, on) => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", on ? "visible" : "none");
 const personas = p => p.poblacion ? `${Number(p.poblacion).toLocaleString("es-PE")} pers. · ` : "";
 // El riesgo es un índice relativo (0-100), no una probabilidad: nunca mostrarlo como "%"
@@ -449,9 +502,119 @@ fetch("/api/repeticion").then(r => r.json()).then(rep => {
     fechaSim = elegir.value;
     document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());  // los globos abiertos son de otro día
     pintarAviso();
+    pintarRecorrido(null);
+    cargarAvisos();           // los reportes de ejercicio de ese día simulado, o los de verdad al volver a hoy
   };
   elegir.hidden = false;
 }).catch(() => {});
+
+// Si el aviso o el pronóstico estaban viejos, el servidor los está bajando ahora (tarda unos 10 segundos):
+// se vuelve a pintar el aviso cuando ya debería haber terminado.
+fetch("/api/datos").then(r => r.json()).then(d => {
+  if (d.actualizando) [12, 30, 60].forEach(s => setTimeout(() => fechaSim || pintarAviso(), s * 1000));
+}).catch(() => {});
+
+// ----- "La quebrada avisa": reportes de vecinos y avisos enviados por Telegram -----
+// La web solo los muestra (se envían por el bot): punto aproximado, lo que vio la IA en la foto y si se
+// avisó a los suscriptores aguas abajo. Ninguno está verificado, y así se dice en cada uno.
+const HORAS_AVISOS = 48, SEGUNDOS_ENTRE_CARGAS = 30;
+const COLOR_AVISO = { "alerta comunitaria": "#b91c1c", "aviso de vecino": "#ea580c" };
+const COLOR_SUBIO_NIVEL = "#a16207";
+let reportes = [], avisosEnviados = [], avisosPintados = "";
+const etiqueta = (texto, color) => `<span class="etq" style="background:${color || "#6b7280"}">${esc(texto)}</span>`;
+const mayuscula = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+function pintarReportesEnMapa() {
+  const fuente = mapa.getSource("reportes");
+  if (fuente) fuente.setData({ type: "FeatureCollection", features: reportes.filter(r => r.lat != null).map(r => (
+    { type: "Feature", properties: { id: r.id, aviso: r.aviso }, geometry: { type: "Point", coordinates: [r.lon, r.lat] } })) });
+}
+
+// Qué pasó con el reporte: se avisó, no se avisó (y por qué) o no se repitió un aviso reciente
+const resultadoReporte = r => r.aviso === "sin aviso" ? `No se avisó a los vecinos: ${esc(r.motivo || "sin motivo anotado")}.`
+  : r.motivo ? `Nivel: ${esc(r.aviso)}. No se repitió el aviso: ${esc(r.motivo)}.` : `Se envió: <b>${esc(r.aviso)}</b>.`;
+
+function verReporteEnMapa(r) {
+  document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());
+  new maplibregl.Popup({ maxWidth: "300px" }).setLngLat([r.lon, r.lat]).setHTML(
+    `<b>Reporte de un vecino · NO VERIFICADO</b>${fechaSim ? ` <span class="etq" style="background:#facc15;color:#1c1917">simulación</span>` : ""}<br>
+     ${esc(mayuscula(r.tipo))}, gravedad ${esc(r.gravedad)}, según la IA al ver la foto<br>
+     ${r.descripcion ? `«${esc(r.descripcion)}»<br>` : ""}
+     ${fechaHora(r.hora)} · sector ${esc(r.sector)}${r.quebrada ? " · " + esc(r.quebrada) : ""}<br>
+     ${resultadoReporte(r)}<br>
+     <span style="color:#5d6675">Punto aproximado (unos 100 m). Nadie verificó la foto. VIGÍA no reemplaza las alertas oficiales.</span>
+     <div class="recorrido-pop" style="margin-top:4px">${r.quebrada ? "Buscando los sectores aguas abajo…" : ""}</div>`).addTo(mapa);
+  if (r.quebrada) verReporte(r.id); else pintarRecorrido(null);
+}
+
+// Clic en un aviso de la lista: va al reporte que lo originó o, si fue por subida de nivel, al sector
+function verAviso(a) {
+  if (a.reporte && a.reporte.lat != null) {
+    mapa.flyTo({ center: [a.reporte.lon, a.reporte.lat], zoom: Math.max(mapa.getZoom(), 13.5) });
+    const r = reportes.find(x => x.id === a.reporte.id);
+    if (r) verReporteEnMapa(r); else verReporte(a.reporte.id);
+  } else {
+    const f = todos.find(f => (a.sectores || []).includes(f.properties.nombre));
+    if (f) seleccionar(f.properties.id);
+  }
+}
+
+function pintarAvisos(nota, reglas) {
+  document.getElementById("tab-avisos").textContent = avisosEnviados.length ? `Avisos (${avisosEnviados.length})` : "Avisos";
+  document.getElementById("avisos-intro").textContent =
+    (fechaSim ? `SIMULACIÓN · ${fechaCorta(fechaSim)}: aquí solo salen los reportes de ejercicio hechos en este modo. ` : "")
+    + `Últimas ${HORAS_AVISOS} horas, lo más reciente arriba. ${nota}`;
+  document.getElementById("avisos-reglas").textContent = reglas + " VIGÍA nunca ordena evacuar ni calcula tiempos de llegada.";
+
+  const enviados = document.getElementById("linea-avisos");
+  enviados.innerHTML = avisosEnviados.length ? "" : `<li class="vacio">Todavía no se envió ningún aviso.</li>`;
+  for (const a of avisosEnviados) {
+    const subio = a.origen === "nivel", color = subio ? COLOR_SUBIO_NIVEL : COLOR_AVISO[a.nivel];
+    const li = document.createElement("li");
+    li.style.borderLeftColor = color || "#6b7280";
+    li.innerHTML = `<div class="hora">${fechaHora(a.hora)}</div>
+      ${etiqueta(subio ? "nivel de alerta: " + a.nivel : a.nivel, color)}
+      <div>${subio ? esc((a.sectores || []).join(", "))
+                   : esc(mayuscula(a.reporte ? a.reporte.tipo : "reporte")) + (a.quebrada ? " · " + esc(a.quebrada) : "")}</div>
+      ${!subio && a.reporte && a.reporte.descripcion ? `<div class="det2">La IA vio en la foto: «${esc(a.reporte.descripcion)}»</div>` : ""}
+      <div class="det2">Motivo: ${esc(a.motivo || "—")}</div>
+      <div class="det2">${a.suscriptores_avisados
+        ? `Se avisó a ${cuantos(a.suscriptores_avisados, "suscriptor", "suscriptores")}${subio ? "" : " aguas abajo: " + esc((a.sectores || []).join(", "))}`
+        : "No había suscriptores aguas abajo: no se avisó a nadie"}</div>`;
+    li.onclick = () => verAviso(a);
+    enviados.appendChild(li);
+  }
+
+  const recibidos = document.getElementById("linea-reportes");
+  recibidos.innerHTML = reportes.length ? "" : `<li class="vacio">Sin reportes. Los vecinos los envían por Telegram:
+    una foto tomada por ellos y su ubicación.</li>`;
+  for (const r of reportes) {
+    const li = document.createElement("li");
+    li.style.borderLeftColor = COLOR_AVISO[r.aviso] || "#6b7280";
+    li.innerHTML = `<div class="hora">${fechaHora(r.hora)} · sector ${esc(r.sector)}</div>
+      <div>${esc(mayuscula(r.tipo))}, gravedad ${esc(r.gravedad)}${r.quebrada ? " · " + esc(r.quebrada) : ""}</div>
+      <div class="det2">${resultadoReporte(r)}</div>`;
+    li.onclick = () => { if (r.lat != null) { mapa.flyTo({ center: [r.lon, r.lat], zoom: Math.max(mapa.getZoom(), 13.5) }); verReporteEnMapa(r); } };
+    recibidos.appendChild(li);
+  }
+}
+
+async function cargarAvisos() {
+  const dia = fechaSim, pedido = `horas=${HORAS_AVISOS}${dia ? "&fecha=" + dia : ""}`;
+  const [r, a] = await Promise.all(["reportes", "alertas"].map(cual =>
+    fetch(`/api/${cual}?${pedido}`).then(x => x.ok ? x.json() : null).catch(() => null)));
+  if (dia !== fechaSim || !r || !a) return;        // cambió el día mientras cargaba, o no hubo respuesta
+  const nuevo = JSON.stringify([dia, r.reportes, a.alertas]);
+  if (nuevo === avisosPintados) return;            // nada cambió: no se vuelve a pintar
+  avisosPintados = nuevo;
+  reportes = r.reportes;
+  avisosEnviados = a.alertas;
+  pintarReportesEnMapa();
+  pintarAvisos(r.nota, a.reglas);
+}
+cargarAvisos();
+setInterval(cargarAvisos, SEGUNDOS_ENTRE_CARGAS * 1000);
 
 // ----- Pestañas del panel -----
 document.querySelectorAll("#tabs button").forEach(boton => boton.onclick = () => {
