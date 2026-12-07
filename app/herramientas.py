@@ -25,13 +25,14 @@ import math
 import re
 import unicodedata
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from shapely.geometry import LineString, Point, shape
 from shapely.ops import substring
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+LIMA = timezone(timedelta(hours=-5))   # Perú no cambia de hora en el año
 
 # ----------------------------- parámetros ajustables -----------------------------
 # Lluvia pronosticada en 48 h (máximo dentro del distrito) desde la que se considera que hay detonante.
@@ -43,6 +44,7 @@ MAX_PUNTOS_SEGUROS = 3
 MAX_DIST_PUNTO_M = 2000      # no se sugieren puntos seguros más lejos que esto (en línea recta)
 MIN_DIST_QUEBRADA_M = 100    # igual que en scripts/ee_espacios.py
 MAX_DIST_REPORTE_M = 300     # PROVISIONAL: un punto se asigna a una quebrada si está a menos de esto del cauce
+AVISO_HORAS_VALIDO = 24      # el aviso de quebradas del SENAMHI sale cada día: una consulta más vieja ya no cuenta
 NIVELES_ALERTA = ["normal", "atención", "alerta", "alerta alta"]
 # Modo Repetición: de marzo de 2023 solo queda el aviso METEOROLÓGICO de lluvia del SENAMHI (amarillo,
 # naranja, rojo), no el de activación de quebradas. Cuenta como detonante desde este nivel (3 = naranja).
@@ -63,6 +65,9 @@ TIPOS_LUGAR = {"park": "parque", "pitch": "losa deportiva", "stadium": "estadio"
 
 RELLENO = {"vivo", "estoy", "en", "el", "la", "los", "las", "de", "del", "mi", "casa", "zona", "sector", "barrio",
            "por", "cerca", "a"}
+# Nombres que abarcan todo el distrito o más: no se asignan a un sector (antes "Chosica" caía en San Antonio
+# porque un registro del INGEMMET se llama "A. H. Libertad de Chosica").
+DEMASIADO_AMPLIO = {"chosica", "lurigancho", "lurigancho chosica", "distrito", "lima", "lima este", "peru"}
 
 _cache = {}
 
@@ -145,6 +150,9 @@ def buscar_sector(ubicacion: str) -> dict:
     por_id = [p for p, _ in sectores if _normalizar(p["id"]) == q]
     if por_id:
         return {"encontrado": True, "sector": por_id[0], "como": "id del sector"}
+    if q in DEMASIADO_AMPLIO:
+        return {"encontrado": False, "mensaje": f"'{texto}' abarca muchos sectores. Hace falta el nombre del barrio "
+                "o sector (por ejemplo: Pedregal, Quirio, Carapongo, Ñaña, Huachipa) o unas coordenadas."}
 
     # 2) Nombre de sector: igual, o contenido en la frase ("vivo en pedregal alto"), o al revés ("pedregal")
     nombres = {_normalizar(p["nombre"]): p for p, _ in sectores if p.get("nombre")}
@@ -180,6 +188,28 @@ def buscar_sector(ubicacion: str) -> dict:
 
 
 # --------------------------------- herramientas ---------------------------------
+
+def ubicar(ubicacion: str) -> dict:
+    """A qué sector corresponde un lugar (lo mismo que buscar_sector, sin los datos internos del sector)."""
+    b = buscar_sector(ubicacion)
+    if not b["encontrado"]:
+        return b
+    p = b["sector"]
+    return {"encontrado": True, "sector": p["nombre"], "id": p["id"], "ubicado_por": b["como"],
+            "nota": "Los sectores son los barrios de OpenStreetMap agrupados por VIGÍA: no son límites oficiales.",
+            "fuente": "Sectores de VIGÍA, a partir de los barrios de OpenStreetMap y los lugares registrados por el INGEMMET"}
+
+
+def reportes_cercanos(ubicacion: str) -> dict:
+    """Reportes con foto de los vecinos cerca de un lugar. Todavía no hay: llegan con el bot (Fase 2)."""
+    b = buscar_sector(ubicacion)
+    if not b["encontrado"]:
+        return b
+    return {"encontrado": True, "hay_dato": False, "sector": b["sector"]["nombre"], "reportes": [],
+            "mensaje": "VIGÍA todavía no recibe reportes de vecinos: esa función está en construcción. "
+                       "Que no haya reportes no significa que no esté pasando nada.",
+            "aviso_legal": AVISO_LEGAL}
+
 
 def riesgo_sector(ubicacion: str) -> dict:
     """Nivel de riesgo del sector según el modelo y los factores que lo explican."""
@@ -250,6 +280,17 @@ def repeticion() -> dict:
     }
 
 
+def _aviso_desactualizado(fecha_consulta) -> bool:
+    """True si el aviso guardado se consultó hace más de AVISO_HORAS_VALIDO horas (el SENAMHI saca uno cada día)."""
+    try:
+        consulta = datetime.fromisoformat(str(fecha_consulta))
+    except ValueError:
+        return False   # fecha escrita a mano en otro formato: no se puede saber
+    if consulta.tzinfo is None:
+        consulta = consulta.replace(tzinfo=LIMA)
+    return (datetime.now(timezone.utc) - consulta).total_seconds() > AVISO_HORAS_VALIDO * 3600
+
+
 def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
     """Aviso de activación de quebradas del SENAMHI (se guarda a mano en data/senamhi/aviso_hoy.json).
 
@@ -276,14 +317,26 @@ def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
     a = _leer("senamhi/aviso_hoy.json")
     if not a:
         return {"hay_dato": False, "mensaje": "No hay ningún aviso del SENAMHI guardado.", "aviso_legal": AVISO_LEGAL}
+    viejo = _aviso_desactualizado(a.get("fecha_consulta"))
     vigente = bool(a.get("vigente") and a.get("cubre_lurigancho"))
-    return {
-        "hay_dato": True, "vigente_en_lurigancho": vigente, "nivel": a.get("nivel") if vigente else None,
+    r = {
+        "hay_dato": True,
+        # Si la consulta es vieja no se sabe si hoy hay aviso: None, no False
+        "vigente_en_lurigancho": None if viejo else vigente, "nivel": a.get("nivel") if vigente and not viejo else None,
+        "desactualizado": viejo,
         "inicio": a.get("inicio"), "fin": a.get("fin"), "nota": a.get("nota"),
-        "alcance": "El aviso del SENAMHI es por distrito: vale igual para todos los sectores de Lurigancho-Chosica.",
+        "alcance": "VIGÍA usa el aviso a nivel de distrito: si cubre Lurigancho-Chosica, vale igual para todos sus sectores.",
         "fuente": a.get("fuente"), "url": a.get("url"), "hora_dato": a.get("fecha_consulta"),
         "aviso_legal": AVISO_LEGAL,
     }
+    if viejo:
+        r["mensaje"] = (f"El aviso guardado se consultó hace más de {AVISO_HORAS_VALIDO} horas: no se sabe si hoy hay "
+                        "aviso. Hay que actualizarlo (scripts/descargar_aviso.py) o mirar la página del SENAMHI.")
+    # Detalle que guarda scripts/descargar_aviso.py: qué parte del distrito cubre y qué pasa en los distritos vecinos
+    for campo in ("fecha_aviso", "pct_distrito", "sectores_que_toca", "distritos_vecinos", "descripcion", "recomendacion"):
+        if a.get(campo) not in (None, [], ""):
+            r[campo] = a[campo]
+    return r
 
 
 def _nota_umbral() -> str:
@@ -566,7 +619,13 @@ def que_hacer(nivel: str = "normal", peligro: str = "huaico") -> dict:
     return {
         "hay_dato": True, "peligro": clave, "nivel": nivel_norm or momentos[0],
         "recomendaciones": [{"momento": guia["momentos"][m], "pasos": parte[m]} for m in momentos],
-        "mochila": guia["mochila"]["texto"], "telefonos": guia["telefonos"]["numeros"],
+        "mochila": guia["mochila"]["texto"],
+        # La lista de artículos no está copiada en data/: se da el enlace al documento oficial, no una lista propia
+        "mochila_detalle": {"lista_completa_en": guia["mochila"].get("lista_completa"),
+                            "nota": "VIGÍA no tiene copiada la lista de artículos: está en ese documento del INDECI.",
+                            "fuente": guia["mochila"]["fuente"], "url": guia["mochila"]["url"],
+                            "hora_dato": f"página actualizada el {guia['mochila']['ultimo_cambio']}"},
+        "telefonos": guia["telefonos"]["numeros"],
         "nota": "Texto copiado de la fuente oficial, sin consejos propios.",
         "fuente": parte["fuente"], "url": parte["url"], "hora_dato": f"página actualizada el {parte['ultimo_cambio']}",
         "aviso_legal": AVISO_LEGAL,
@@ -591,8 +650,12 @@ def alerta(ubicacion: str, fecha: str = "") -> dict:
     razones, faltan = [], []
     if not aviso["hay_dato"]:
         faltan.append("aviso del SENAMHI")
+    elif aviso.get("desactualizado"):
+        faltan.append("aviso del SENAMHI actualizado")
     elif aviso["vigente_en_lurigancho"]:
-        razones.append(f"aviso del SENAMHI vigente (nivel {aviso['nivel']}) hasta {aviso['fin']}")
+        razones.append(f"aviso del SENAMHI vigente ({str(aviso['nivel']).replace('Nivel', 'nivel')})"
+                       if not aviso.get("fin") else
+                       f"aviso del SENAMHI vigente (nivel {aviso['nivel']}) hasta {aviso['fin']}")
     if not lluvia["hay_dato"] or lluvia["desactualizado"]:
         faltan.append("pronóstico de lluvia actualizado")
     elif lluvia["supera_umbral"]:

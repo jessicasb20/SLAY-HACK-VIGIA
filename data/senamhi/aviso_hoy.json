@@ -1,12 +1,36 @@
 {
   "vigente": false,
-  "fecha_consulta": "2026-12-01",
-  "nivel": null,
   "cubre_lurigancho": false,
+  "fecha_consulta": "2026-12-06T20:55-05:00",
+  "fecha_aviso": "2026-12-06",
+  "nivel": null,
   "inicio": null,
   "fin": null,
+  "pct_distrito": 0.3,
+  "minimo_pct_para_contar": 1.0,
+  "nivel_en_el_borde": "Nivel 2",
+  "sectores_que_toca": [
+    "Asociación de vivienda Virgen de Guadalupe",
+    "San Antonio",
+    "Santo Domingo"
+  ],
+  "distritos_vecinos": [
+    {
+      "distrito": "Ricardo Palma",
+      "provincia": "Huarochiri",
+      "nivel": "Nivel 2"
+    },
+    {
+      "distrito": "Santa Eulalia",
+      "provincia": "Huarochiri",
+      "nivel": "Nivel 2"
+    }
+  ],
+  "descripcion": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mismas, con posible afectación de la población bajo la influencia de las quebradas.",
+  "recomendacion": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
   "fuente": "SENAMHI - Aviso de corto plazo ante posible activación de quebradas",
   "url": "https://www.senamhi.gob.pe/mapas/mapa-quebradas/index.php",
+  "servicio": "https://idesep.senamhi.gob.pe/geoserver/g_acti_quebrada/ows (capa g_acti_quebrada:view_av_activ_qdra)",
   "archivo": null,
-  "nota": "Consultado el 1 dic 2026, 00:30. El aviso vigente incluye Yauyos (Alis, Laraos, Tomas) en Lima, pero no Lurigancho ni Huarochirí."
+  "nota": "El aviso del 2026-12-06 solo toca el borde de Lurigancho-Chosica (0.3 % del distrito, Nivel 2), junto a: Asociación de vivienda Virgen de Guadalupe, San Antonio, Santo Domingo. No se cuenta como aviso para el distrito (mínimo 1.0 %, valor provisional). Distritos vecinos con aviso: Ricardo Palma (Nivel 2), Santa Eulalia (Nivel 2)."
 }

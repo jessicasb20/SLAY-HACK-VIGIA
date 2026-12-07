@@ -5,13 +5,17 @@ Correr desde la raíz del repo:
 y abrir http://127.0.0.1:8000
 """
 import json
+import time
+from collections import defaultdict, deque
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
 
-from app import herramientas
+from app import asistente, herramientas
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "data"
@@ -106,6 +110,40 @@ def alerta(ubicacion: str, modo: str = "", fecha: str = ""):
 def aguas_abajo(ubicacion: str, recorrido: bool = False):
     """ubicacion = "latitud, longitud" o el nombre de una quebrada. Con recorrido=true trae la línea para el mapa."""
     return herramientas.aguas_abajo(ubicacion, con_recorrido=recorrido)
+
+
+class Mensaje(BaseModel):
+    rol: Literal["usuario", "asistente"]
+    texto: str = Field(max_length=4000)
+
+
+class Chat(BaseModel):
+    mensajes: list[Mensaje] = Field(min_length=1, max_length=40)
+    modo: str = ""
+    fecha: str = ""
+
+
+# Límite sencillo por dirección IP para que nadie agote la cuota gratuita de Gemini.
+# Ojo al publicar la web: detrás de un proxy hay que correr uvicorn con --proxy-headers para ver la IP real.
+CHAT_MAX_POR_MINUTO = 12
+_pedidos_chat = defaultdict(deque)   # ip -> horas (time.time()) de sus últimos pedidos
+
+
+@app.post("/api/chat")
+def chat(datos: Chat, request: Request):
+    """Asistente VIGÍA. Recibe la conversación ([{rol: "usuario" | "asistente", texto}]) y responde al último mensaje.
+
+    Devuelve el texto, las fuentes con la hora de cada dato, las herramientas usadas y qué dibujar en el mapa.
+    Con modo=repeticion_2023 (y fecha opcional) responde como en ese día de marzo de 2023.
+    """
+    ip = request.client.host if request.client else "?"
+    ahora, pedidos = time.time(), _pedidos_chat[ip]
+    while pedidos and pedidos[0] < ahora - 60:
+        pedidos.popleft()
+    if len(pedidos) >= CHAT_MAX_POR_MINUTO:
+        raise HTTPException(429, "Demasiadas preguntas seguidas. Espera un minuto y vuelve a intentar.")
+    pedidos.append(ahora)
+    return asistente.responder([m.model_dump() for m in datos.mensajes], fecha_simulada(datos.modo, datos.fecha))
 
 
 @app.get("/api/sectores")

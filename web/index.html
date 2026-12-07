@@ -10,7 +10,7 @@
   :root { --borde:#e2e5ea; --texto:#1d2430; --suave:#5d6675; --acento:#c2410c; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--texto);
-         display:grid; grid-template-columns:340px 1fr; height:100vh; }
+         display:grid; grid-template-columns:380px 1fr; height:100vh; }
   aside { border-right:1px solid var(--borde); display:flex; flex-direction:column; min-height:0; }
   header { padding:16px 18px 12px; border-bottom:1px solid var(--borde); }
   h1 { margin:0; font-size:22px; letter-spacing:.5px; }
@@ -20,7 +20,7 @@
   #aviso.on { background:#fff1e6; color:#9a3412; }
   #rep-dia { margin:8px 0 0; width:100%; padding:6px 8px; border:1px solid var(--borde); border-radius:8px; font:inherit; font-size:13px; }
   /* Cartel del modo Repetición: siempre visible sobre el mapa mientras se mira un día de 2023 */
-  #cartel { position:absolute; top:10px; left:340px; right:0; margin:0 auto; width:fit-content; max-width:60vw; z-index:2;
+  #cartel { position:absolute; top:10px; left:380px; right:0; margin:0 auto; width:fit-content; max-width:60vw; z-index:2;
             background:#facc15; color:#1c1917; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600;
             text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.3); }
   #buscar { margin:10px 18px; padding:8px 10px; border:1px solid var(--borde); border-radius:8px; font:inherit; }
@@ -33,6 +33,47 @@
              font-size:12px; box-shadow:0 1px 4px rgba(0,0,0,.15); line-height:1.7;
              max-height:calc(100vh - 60px); overflow-y:auto; }
   .pt { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  /* Pestañas del panel: Asistente (chat) y Sectores (lista) */
+  #tabs { display:flex; border-bottom:1px solid var(--borde); }
+  #tabs button { flex:1; padding:10px 0; border:0; background:none; font:inherit; font-size:14px; font-weight:600;
+                 color:var(--suave); cursor:pointer; border-bottom:3px solid transparent; }
+  #tabs button.on { color:var(--acento); border-bottom-color:var(--acento); }
+  .panel { display:flex; flex-direction:column; flex:1; min-height:0; }
+  .panel[hidden] { display:none; }
+  /* Chat */
+  #mensajes { flex:1; overflow-y:auto; padding:12px 14px 4px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:92%; padding:9px 12px; border-radius:12px; font-size:14px; line-height:1.45; overflow-wrap:anywhere; }
+  .msg.usuario { align-self:flex-end; background:#ffedd5; border-bottom-right-radius:3px; white-space:pre-wrap; }
+  .msg.asistente { align-self:flex-start; background:#f3f4f6; border-bottom-left-radius:3px; }
+  .msg.error { background:#fef2f2; color:#991b1b; }
+  .msg p { margin:0 0 6px; } .msg p:last-child { margin-bottom:0; }
+  .msg ul { margin:2px 0 6px; padding-left:18px; }
+  .msg .sim { display:inline-block; background:#facc15; color:#1c1917; font-size:11px; font-weight:700;
+              padding:1px 7px; border-radius:6px; margin-bottom:5px; }
+  .msg details { margin-top:8px; border-top:1px solid #d9dde3; padding-top:6px; font-size:12px; color:var(--suave); }
+  .msg summary { cursor:pointer; font-weight:600; }
+  .msg details ul { margin:4px 0 2px; padding-left:16px; }
+  .msg details a { color:#1d4ed8; }
+  .msg .legal { margin-top:6px; font-size:11.5px; color:var(--suave); }
+  .msg .revisar { margin-top:8px; padding:6px 8px; font-size:12px; border-radius:6px; background:#fff4d6; color:#5c4300; border:1px solid #e6c65c; }
+  .pensando { color:var(--suave); font-style:italic; }
+  #sugerencias { display:flex; flex-wrap:wrap; gap:6px; padding:6px 14px 0; }
+  #sugerencias[hidden] { display:none; }
+  #sugerencias button { border:1px solid var(--borde); background:#fff; border-radius:14px; padding:5px 10px;
+                        font:inherit; font-size:12.5px; cursor:pointer; text-align:left; }
+  #sugerencias button:hover { border-color:var(--acento); color:var(--acento); }
+  #chat-form { display:flex; gap:8px; padding:8px 14px 4px; align-items:flex-end; }
+  #pregunta { flex:1; resize:none; padding:8px 10px; border:1px solid var(--borde); border-radius:10px; font:inherit; font-size:14px; }
+  #chat-form button { padding:9px 14px; border:0; border-radius:10px; background:var(--acento); color:#fff;
+                      font:inherit; font-weight:600; cursor:pointer; }
+  #chat-form button:disabled { opacity:.5; cursor:default; }
+  .chat-nota { margin:0; padding:0 14px 6px; font-size:11.5px; color:var(--suave); }
+  /* Teléfonos de emergencia: siempre a la vista en el chat */
+  #emergencia { display:flex; gap:6px; align-items:center; padding:8px 14px; border-top:1px solid var(--borde);
+                background:#fef2f2; font-size:12.5px; font-weight:600; color:#991b1b; }
+  #emergencia a { flex:1; text-align:center; background:#b91c1c; color:#fff; text-decoration:none; border-radius:8px;
+                  padding:6px 4px; font-size:12.5px; line-height:1.2; }
+  #emergencia a b { display:block; font-size:15px; }
   @media (max-width:760px){ body{grid-template-columns:1fr; grid-template-rows:45vh 55vh;} #mapa{height:55vh;} aside{order:2;} #cartel{left:0; max-width:90vw;} }
 </style>
 </head>
@@ -44,8 +85,29 @@
     <div id="aviso">Consultando aviso del SENAMHI…</div>
     <select id="rep-dia" hidden title="Modo Repetición: ver lo que VIGÍA habría respondido cada día de marzo de 2023"></select>
   </header>
-  <input id="buscar" placeholder="Buscar sector…" autocomplete="off">
-  <ul id="lista"></ul>
+  <nav id="tabs">
+    <button data-panel="panel-chat" class="on">Asistente</button>
+    <button data-panel="panel-sectores">Sectores</button>
+  </nav>
+  <section id="panel-chat" class="panel">
+    <div id="mensajes" aria-live="polite"></div>
+    <div id="sugerencias"></div>
+    <form id="chat-form">
+      <textarea id="pregunta" rows="2" maxlength="500" placeholder="Escribe tu barrio y tu pregunta…"></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+    <p class="chat-nota">No escribas tu nombre, teléfono ni dirección exacta. VIGÍA no reemplaza las alertas oficiales.</p>
+    <div id="emergencia">
+      <span>Emergencia:</span>
+      <a href="tel:115"><b>115</b>Defensa Civil</a>
+      <a href="tel:116"><b>116</b>Bomberos</a>
+      <a href="tel:105"><b>105</b>Policía</a>
+    </div>
+  </section>
+  <section id="panel-sectores" class="panel" hidden>
+    <input id="buscar" placeholder="Buscar sector…" autocomplete="off">
+    <ul id="lista"></ul>
+  </section>
 </aside>
 <div id="mapa"></div>
 <div id="cartel" hidden></div>
@@ -208,6 +270,18 @@ mapa.on("load", async () => {
   mapa.addLayer({ id: "recorrido", type: "line", source: "recorrido", layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": "#be123c", "line-width": 5, "line-opacity": 0.85 } });
   mapa.on("click", "quebradas", e => verRecorrido(e.lngLat.lat, e.lngLat.lng));
+  // Lugares que nombra el asistente al responder (punto_seguro): verdes los que cumplen el criterio de
+  // riesgo bajo, grises los "menos expuestos". Ninguno es un punto de evacuación oficial.
+  mapa.addSource("chat-puntos", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  mapa.addLayer({ id: "chat-puntos", type: "circle", source: "chat-puntos",
+    paint: { "circle-radius": 8, "circle-color": ["case", ["get", "apto"], "#16a34a", "#9ca3af"],
+             "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 } });
+  mapa.on("click", "chat-puntos", e => popup(e, f => `<b>${esc(f.properties.nombre)}</b><br>
+    ${f.properties.apto ? "Espacio abierto de riesgo bajo según el modelo" : "No cumple el criterio de riesgo bajo: solo es de los menos expuestos de la zona"}<br>
+    índice de riesgo alrededor: ${f.properties.indice_riesgo_alrededor}/100 · a ${Math.round(f.properties.distancia_m)} m en línea recta<br>
+    <span style="color:#5d6675">No es un punto de evacuación oficial. Nunca cruces un cauce para llegar.</span>`));
+  mapa.on("mouseenter", "chat-puntos", () => mapa.getCanvas().style.cursor = "pointer");
+  mapa.on("mouseleave", "chat-puntos", () => mapa.getCanvas().style.cursor = "");
 
   mapa.on("click", "quebradas", e => popup(e, f => {
     const p = f.properties, esRio = p.tipo === "río";
@@ -224,7 +298,7 @@ mapa.on("load", async () => {
   mapa.on("mouseleave", "quebradas", () => mapa.getCanvas().style.cursor = "");
 
   mapa.on("click", "sectores-fill", e => {
-    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas", "quebradas"] }).length) return;
+    if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas", "quebradas", "chat-puntos"] }).length) return;
     seleccionar(e.features[0].properties.id, false);
     popup(e, f => {
       // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
@@ -326,6 +400,8 @@ let diasRepeticion = [];
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaCorta = f => `${+f.slice(8)} ${MESES[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}`;
 const mm = v => String(v).replace(".", ",");
+// "2026-12-06T20:55-05:00" -> "6 dic 2026, 20:55"; lo que no es una fecha se muestra tal cual
+const fechaHora = f => /^\d{4}-\d{2}-\d{2}/.test(f || "") ? fechaCorta(f.slice(0, 10)) + (f.length > 10 ? ", " + f.slice(11, 16) : "") : (f || "—");
 // "rojo" -> "aviso rojo"; "sin aviso (blanco)" -> "sin aviso"
 const textoAvisoLluvia = color => color.startsWith("sin") ? "sin aviso" : "aviso " + color;
 
@@ -342,12 +418,20 @@ function pintarAviso() {
     return;
   }
   fetch("/api/aviso").then(r => r.json()).then(a => {
-    if (a.vigente && a.cubre_lurigancho) {
+    // El SENAMHI saca un aviso por día: una consulta de hace más de 24 horas ya no dice nada de hoy
+    const consulta = new Date(a.fecha_consulta);
+    const viejo = !isNaN(consulta) && Date.now() - consulta > 24 * 3600 * 1000;
+    const cuando = `consulta: ${fechaHora(a.fecha_consulta)}${viejo ? ", desactualizada" : ""}`;
+    const vecinos = (a.distritos_vecinos || []).map(v => `${v.distrito} (${v.nivel})`).join(", ");
+    if (a.vigente && a.cubre_lurigancho && !viejo) {
       el.className = "on";
-      el.textContent = `⚠ Aviso SENAMHI nivel ${a.nivel} vigente hasta ${a.fin}`;
+      el.textContent = `⚠ Aviso de quebradas del SENAMHI, ${String(a.nivel).toLowerCase().startsWith("nivel") ? a.nivel : "nivel " + a.nivel}`
+        + `${a.fin ? ", vigente hasta " + a.fin : ""} (${cuando})`;
     } else {
       el.className = "";
-      el.textContent = `Sin aviso de quebradas para Lurigancho (consulta: ${a.fecha_consulta || "—"})`;
+      el.textContent = viejo ? `Aviso de quebradas del SENAMHI sin actualizar (${cuando})`
+        : `Sin aviso de quebradas del SENAMHI para Lurigancho-Chosica (${cuando}).`
+          + (vecinos ? ` Con aviso en distritos vecinos: ${vecinos}.` : "");
     }
   });
 }
@@ -368,6 +452,131 @@ fetch("/api/repeticion").then(r => r.json()).then(rep => {
   };
   elegir.hidden = false;
 }).catch(() => {});
+
+// ----- Pestañas del panel -----
+document.querySelectorAll("#tabs button").forEach(boton => boton.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b === boton));
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== boton.dataset.panel);
+});
+
+// ----- Asistente (chat) -----
+// La conversación vive solo en esta página: al recargar se borra. Al servidor van los últimos mensajes.
+const conversacion = [];   // [{rol: "usuario" | "asistente", texto}]
+const PREGUNTAS_DE_EJEMPLO = ["Vivo en Pedregal, ¿qué hago esta noche?", "¿Hay aviso del SENAMHI hoy?",
+  "¿Dónde hay un punto seguro cerca de Carapongo?", "¿Por dónde baja la quebrada Quirio?"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// El asistente escribe texto simple con listas ("- ") y **negritas**: se convierte a HTML después de
+// escapar todo, así nada de lo que escriba el modelo se interpreta como código.
+function formato(texto) {
+  let html = "", enLista = false;
+  for (const linea of esc(texto).split("\n")) {
+    const item = linea.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+    const t = (item ? item[1] : linea).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+    if (item) { html += (enLista ? "" : "<ul>") + `<li>${t}</li>`; enLista = true; continue; }
+    if (enLista) { html += "</ul>"; enLista = false; }
+    if (t.trim()) html += `<p>${t}</p>`;
+  }
+  return html + (enLista ? "</ul>" : "");
+}
+
+function burbuja(clase, html) {
+  const caja = document.getElementById("mensajes"), div = document.createElement("div");
+  div.className = "msg " + clase;
+  div.innerHTML = html;
+  caja.appendChild(div);
+  caja.scrollTop = caja.scrollHeight;
+  return div;
+}
+
+// Debajo de cada respuesta: de dónde salió cada dato y de cuándo es. Lo arma el servidor con lo que
+// devolvieron las herramientas, no con lo que escribió el modelo.
+function pieDeRespuesta(r) {
+  const fuentes = (r.fuentes || []).map(f => {
+    const nombre = /^https?:\/\//.test(f.url || "") ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.fuente)}</a>` : esc(f.fuente);
+    return `<li>${nombre}${f.hora_dato ? ` · dato: ${esc(f.hora_dato)}` : ""}</li>`;
+  }).join("");
+  const usadas = [...new Set((r.herramientas || []).map(h => h.nombre))].join(", ");
+  // El servidor comprueba que cada número de la respuesta exista en los datos; si alguno no está, se avisa aquí
+  const dudosos = (r.numeros_por_revisar || []).map(esc).join(", ");
+  return (dudosos ? `<div class="revisar">⚠ Revisa este número en las fuentes: ${dudosos}. No lo encontramos en los datos consultados.</div>` : "")
+    + (fuentes ? `<details open><summary>Fuentes y hora de los datos (${r.fuentes.length})</summary><ul>${fuentes}</ul>
+      ${usadas ? `<div>Consultó: ${esc(usadas)}${r.modelo ? " · redactó: " + esc(r.modelo) : ""}</div>` : ""}</details>` : "")
+    + `<div class="legal">${esc(r.aviso_legal || "")}</div>`;
+}
+
+// Lo que el asistente consultó se muestra en el mapa: el sector, los lugares y el recorrido de la quebrada
+function mostrarEnMapa(m) {
+  if (!m || !mapa.getSource("chat-puntos")) return;
+  if (m.sector_id && todos.some(f => f.properties.id === m.sector_id)) seleccionar(m.sector_id);
+  mapa.getSource("chat-puntos").setData({ type: "FeatureCollection", features: (m.puntos || []).map(p => (
+    { type: "Feature", properties: p, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })) });
+  if (m.aguas_abajo) {
+    fetch(`/api/aguas_abajo?ubicacion=${encodeURIComponent(m.aguas_abajo)}&recorrido=true`).then(r => r.json()).then(r => {
+      if (!r.encontrado || !r.recorrido.coordinates.length) return;
+      mapa.getSource("recorrido").setData({ type: "FeatureCollection",
+        features: [{ type: "Feature", properties: {}, geometry: r.recorrido }] });
+      const b = new maplibregl.LngLatBounds();
+      r.recorrido.coordinates.forEach(c => b.extend(c));
+      mapa.fitBounds(b, { padding: 80, maxZoom: 15 });
+    }).catch(() => {});
+  }
+}
+
+let esperando = false;
+async function preguntar(texto) {
+  texto = texto.trim();
+  if (!texto || esperando) return;
+  esperando = true;
+  document.querySelector("#chat-form button").disabled = true;
+  document.getElementById("sugerencias").hidden = true;
+  const pregunta = burbuja("usuario", esc(texto));
+  conversacion.push({ rol: "usuario", texto });
+  const espera = burbuja("asistente pensando", "Consultando los datos…");
+  const simulacion = fechaSim ? `<div class="sim">SIMULACIÓN · ${fechaCorta(fechaSim)}</div>` : "";
+  try {
+    const resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes: conversacion.slice(-12), fecha: fechaSim }) });
+    const r = await resp.json();
+    if (!resp.ok) throw new Error(typeof r.detail === "string" ? r.detail : "El servidor no pudo responder.");
+    espera.className = "msg asistente" + (r.ok ? "" : " error");
+    espera.innerHTML = simulacion + formato(r.texto) + pieDeRespuesta(r);
+    if (r.ok) { conversacion.push({ rol: "asistente", texto: r.texto }); mostrarEnMapa(r.mapa); }
+    else conversacion.pop();   // la pregunta no se respondió: no se guarda, para poder repetirla
+  } catch (e) {
+    conversacion.pop();
+    espera.className = "msg asistente error";
+    espera.innerHTML = `<p>${esc(e.message || "No hay conexión con el servidor.")}</p>
+      <p>Si hay una emergencia llama al 115 (Defensa Civil), 116 (Bomberos) o 105 (Policía).</p>`;
+  }
+  // Se deja a la vista la pregunta y el inicio de la respuesta (las fuentes quedan debajo)
+  const caja = document.getElementById("mensajes");
+  caja.scrollTop += pregunta.getBoundingClientRect().top - caja.getBoundingClientRect().top - 8;
+  esperando = false;
+  document.querySelector("#chat-form button").disabled = false;
+}
+
+burbuja("asistente", `<p>Hola, soy <b>VIGÍA</b>. Dime en qué barrio o sector de Lurigancho-Chosica estás y te digo
+  el riesgo de huaico o inundación, si hay aviso del SENAMHI, la lluvia esperada y qué hacer.</p>
+  <p>Respondo solo con datos y te muestro la fuente y la hora de cada uno.</p>`);
+for (const p of PREGUNTAS_DE_EJEMPLO) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.textContent = p;
+  boton.onclick = () => preguntar(p);
+  document.getElementById("sugerencias").appendChild(boton);
+}
+document.getElementById("chat-form").onsubmit = e => {
+  e.preventDefault();
+  if (esperando) return;   // todavía está respondiendo la pregunta anterior: no se pierde lo escrito
+  const campo = document.getElementById("pregunta");
+  preguntar(campo.value);
+  campo.value = "";
+};
+// Enter envía; Mayús + Enter hace un salto de línea
+document.getElementById("pregunta").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("chat-form").requestSubmit(); }
+};
 </script>
 </body>
 </html>

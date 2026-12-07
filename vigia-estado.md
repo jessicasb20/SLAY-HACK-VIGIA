@@ -1,6 +1,6 @@
 # VIGÍA · SLAY HACKS: contexto del proyecto
 
-> Actualizado: jueves 3 de diciembre de 2026, 22:40 (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás.
+> Actualizado: domingo 6 de diciembre de 2026, 22:00 (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás.
 
 ## 1. Qué es
 
@@ -13,7 +13,7 @@
 - **Pitch:** "Los avisos oficiales llegan de arriba hacia abajo. Los huaicos también. VIGÍA convierte la foto del vecino de arriba en un aviso para todos los de abajo." (Antes: "Los avisos oficiales existen, pero nadie le pregunta a un portal si su casa está en peligro. A VIGÍA sí.")
 
 ### Las funciones de IA
-1. **Asistente VIGÍA** (principal): Gemini con llamadas a funciones. Nunca responde de memoria; usa herramientas del backend (`app/herramientas.py`): `riesgo_sector`, `aviso_vigente`, `pronostico_lluvia`, `punto_seguro`, `que_hacer`, `alerta`, `aguas_abajo` (falta `reportes_cercanos`). **Aún no está en el repo** (parte de Jessica).
+1. **Asistente VIGÍA** (principal): Gemini con llamadas a funciones. Nunca responde de memoria; usa herramientas del backend (`app/herramientas.py`): `riesgo_sector`, `aviso_vigente`, `pronostico_lluvia`, `punto_seguro`, `que_hacer`, `alerta`, `aguas_abajo`, `ubicar` y `reportes_cercanos` (esta última responde "todavía no hay" hasta que exista el bot). **Ya está en el repo** (`app/asistente.py`, `/api/chat` y la pestaña "Asistente" de la web; dom 6 dic).
 2. **Reporte ciudadano con foto:** foto por Telegram → Gemini visión clasifica (huaico / inundación / nada, gravedad) → aparece en el mapa como "no verificado".
 3. **La quebrada avisa (nueva):** el reporte se ubica en su quebrada y se avisa a los suscriptores de los sectores aguas abajo (`data/quebradas.geojson`, `data/aguas_abajo.json`). Reglas:
    - Sin aviso: Gemini dice "nada" o el punto está a más de 300 m de una quebrada (provisional).
@@ -51,8 +51,8 @@
   - Librerías nuevas: `uv add nombre`, nunca `pip install`.
   - Rutina: `git pull --rebase` → `uv sync` → trabajar → commit → push.
 - **Secretos:** solo en `.env` (no se sube). Variables: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.6-flash`, `TELEGRAM_BOT_TOKEN`, `EE_PROJECT=vigia-chosica`. Plantilla en `.env.example`.
-- **Claude Code:** `CLAUDE.md` tiene las reglas del proyecto y `.claude/settings.json` bloquea que lea o edite `.env`, que haga `git push --force` y que use `pip install`. Claude Code pregunta antes de hacer push.
-- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling, shapely, SQLite (para suscriptores, reportes y alertas; aún no está), `pytest` (`uv run pytest`, 58 pruebas).
+- **Claude Code:** `CLAUDE.md` tiene las reglas del proyecto y `.claude/settings.json` bloquea que lea o edite `.env`, que haga `git push --force` y que use `pip install`. Claude Code puede hacer commit y push normal sin preguntar (muestra antes `git status`); `git reset --hard` y `git push --force` siguen prohibidos sin permiso.
+- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling, shapely, SQLite (para suscriptores, reportes y alertas; aún no está), `pytest` (`uv run pytest`, 118 pruebas).
 
 ### Cuentas
 - **Gemini:** clave de AI Studio. `gemini-3.8-flash` estuvo saturado (503), así que se usa `gemini-3.6-flash`. Siempre con timeout de 20 s, reintentos y modelos de respaldo (`gemini-3.6-flash` → `gemini-3.5-flash-lite`). google-genai lanza errores de **`httpx2`** (no `httpx`).
@@ -63,12 +63,13 @@
 
 ```
 app/main.py              FastAPI: sirve la web y los endpoints /api/...
+app/asistente.py         Asistente: Gemini pide herramientas, se ejecutan aquí y se juntan las fuentes
 app/herramientas.py      Herramientas del asistente; solo leen data/
 app/gemini.py            Llamada a Gemini con timeout, reintentos y modelos de respaldo (usarla siempre)
 app/vision.py            clasificar_foto(): huaico / inundación / nada, gravedad, confianza
-web/index.html           Mapa MapLibre: sectores, capas, quebradas, satélite, modo Repetición
+web/index.html           Mapa MapLibre y panel con dos pestañas: Asistente (chat) y Sectores; capas, quebradas, satélite, modo Repetición
 bot/bot.py               Bot de Telegram (por ahora responde "hola")
-pruebas/                 Pruebas automáticas (pytest), sin internet
+pruebas/                 Pruebas automáticas (pytest), sin internet; preguntas.csv = las 30 preguntas del asistente
 scripts/
   descargar_osm.py, crear_sectores.py, descargar_ingemmet.py, descargar_espacios.py
   ee_tabla_entrenamiento.py, ee_modelo_riesgo.py, ee_espacios.py     modelo de riesgo y puntos seguros
@@ -77,6 +78,8 @@ scripts/
   ee_quebradas.py                red de quebradas y sectores aguas abajo
   ee_cambios.py                  imágenes Sentinel-2 antes/después y reverdecimiento
   descargar_avisos_2023.py       avisos de lluvia del SENAMHI de marzo 2023
+  descargar_aviso.py             aviso de quebradas del SENAMHI de HOY → data/senamhi/aviso_hoy.json (correr cada día)
+  probar_asistente.py            hace las 30 preguntas con Gemini de verdad → data/asistente_pruebas.json
   probar_gemini.py, probar_earthengine.py, probar_quebradas.py, probar_vision.py, verificar_entorno.py
 data/
   limite, barrios, colegios, salud, refugios, sectores, espacios_abiertos, puntos_seguros (.geojson)
@@ -86,12 +89,13 @@ data/
   pronostico.json, pronostico_marzo_2023.json, umbral_lluvia.json
   cambios.json, cambios/ (4 JPG y 2 PNG)
   que_hacer.json
-  senamhi/aviso_hoy.json (actualizar a mano cada día después de las 13:00), senamhi/avisos_marzo_2023.json
+  senamhi/aviso_hoy.json (cada día después de las 13:00: uv run python scripts/descargar_aviso.py), senamhi/avisos_marzo_2023.json
+  asistente_pruebas.json (resultado de las 30 preguntas)
 ```
 
 ## 4. Avance
 
-Los Días 1 a 3 están **terminados y comprobados contra el repo** (3 dic). De la Fase 1 está hecha **la parte de Eduardo**; la de Jessica (asistente, chat web, 30 preguntas) **no está en GitHub**: su último commit es del 1 dic. También está adelantada parte de la Fase 2 de Eduardo. Avance estimado de todo el proyecto: **alrededor de 35 %**.
+Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) están terminados y en GitHub. También está adelantada parte de la Fase 2 de Eduardo. Avance estimado de todo el proyecto: **alrededor de 45 %**.
 
 ### Día 1 ✅
 - Repo con FastAPI, mapa MapLibre, bot y entorno uv idéntico en las dos PCs.
@@ -162,6 +166,32 @@ Los Días 1 a 3 están **terminados y comprobados contra el repo** (3 dic). De l
 - **Decidido (Eduardo, 3 dic):** mostrar antes/después real. Cuatro imágenes Sentinel-2 en color real (después del evento y mismas fechas del año anterior, para que las sombras sean iguales) y la capa "cerros que reverdecieron" (solo laderas de 10° o más): 4 311 ha en 2017 y 3 301 ha en 2023. Indica dónde llovió, no daños.
 - Esto respalda haber elegido la versión d del modelo (sin los puntos de Sentinel).
 
+### Fase 1 · parte de Jessica ✅ (dom 6 dic)
+
+**Asistente (`app/asistente.py`, `POST /api/chat`).**
+- Gemini recibe 9 herramientas, pide las que necesita y responde solo con lo que devuelven. "Vivo en Pedregal, ¿qué hago esta noche?" pide `alerta` y `punto_seguro` y contesta con el sector, el riesgo, el aviso, la lluvia, el punto seguro y las recomendaciones oficiales.
+- Las fuentes y la hora de cada dato las arma el servidor con lo que devolvieron las herramientas, no el modelo. La web las muestra debajo de cada respuesta, con enlaces.
+- Antes de enviar el mensaje a Gemini se quitan teléfonos, correos y números de documento.
+- Comprobación de números: cada número de la respuesta tiene que estar en los datos de las herramientas o en lo que escribió la persona. Si alguno no está, se le pide al modelo que corrija (una vez) y, si sigue, la web lo avisa en amarillo debajo de la respuesta. Nació de un error real: el modelo escribió "índice 78 de 10100". No detecta un número real puesto en el lugar equivocado.
+- Tarda unos 3 a 5 segundos (con el modelo "pensando" lo mínimo; con más razonamiento tardaba 27 s). Si Gemini no responde, lo dice y muestra los teléfonos de emergencia.
+- En el modo Repetición responde como en el día elegido y lo marca como SIMULACIÓN.
+
+**Chat en la web.** El panel izquierdo tiene dos pestañas: "Asistente" y "Sectores". Preguntas de ejemplo, fuentes con hora, botones de emergencia (115, 116, 105) siempre visibles. Lo que el asistente consulta se ve en el mapa: el sector, los espacios abiertos (verde = cumple, gris = "menos expuesto") y el recorrido de la quebrada.
+
+**Las 30 preguntas (`pruebas/preguntas.csv`, `scripts/probar_asistente.py`).**
+- Cada pregunta dice qué herramientas debe usar el asistente, qué debe decir y qué no puede decir. La revisión es automática y por palabras; por eso además hay que leer las respuestas.
+- El domingo 6 se corrió 9 veces: 25, 26, 30, 29, 30, 30, 28, 30 y 24 de 30, ajustando entre una y otra el texto de instrucciones del asistente y la propia revisión. La meta del plan era 27 de 30.
+- **Lo guardado en `data/asistente_pruebas.json` es la última corrida: 24 de 30.** Cinco de las seis fallas son preguntas que Gemini no respondió (error 429: cuota gratuita); la otra es real (en la pregunta de Pedregal no dijo el nivel de alerta) y ya tiene una regla nueva, **sin probar todavía con Gemini**. Hay que volver a correrla el lunes 7.
+- Todas las respuestas las redactó el modelo de respaldo (`gemini-3.5-flash-lite`). Leyéndolas aparecieron errores que el puntaje no ve (una lista de mochila inventada, un número mal escrito); se corrigieron con reglas y con la comprobación de números. Aún salen frases torpes de vez en cuando, sin datos falsos.
+
+**Cuota gratuita de Gemini (medido el 6 dic).** El modelo principal (`gemini-3.6-flash`) da solo 20 pedidos por día; el de respaldo, 500. Cada pregunta gasta 2 o 3 pedidos: el tope real es de unas 200 preguntas al día entre web, bot y pruebas, y se reinicia hacia las 03:00. El 6 dic empezó a fallar hacia las 22:10 y a las 22:42 ya no respondía nada (muestra los teléfonos de emergencia). **Falta decidir en equipo** si se activa la facturación de Google Cloud o se usa otra clave para la demo y el jurado.
+
+**Aviso del SENAMHI de hoy, automático (`scripts/descargar_aviso.py`).**
+- Baja el aviso de activación de quebradas del servidor de mapas del SENAMHI y lo guarda en `aviso_hoy.json`. Ya no hay que copiarlo a mano; sí hay que correrlo cada día.
+- Hallazgo: el aviso no es "por distrito entero", son polígonos. El 6 dic había aviso "Nivel 2" en Ricardo Palma y Santa Eulalia (aguas arriba) y solo unas tiras en el borde de Lurigancho (0,3 % del distrito).
+- Regla provisional: el aviso cuenta para el distrito si cubre al menos 1 %. Si no, se informa como aviso en el borde o en distritos vecinos, sin subir el nivel de alerta.
+- **Falta decidir en equipo:** desde qué nivel del aviso (2, 3 o 4) sube la alerta de VIGÍA. Hoy sube con cualquiera.
+
 ### Adelantado de la Fase 2 (Eduardo, jue 3 dic)
 
 - **`app/gemini.py`:** llamada a Gemini con timeout, reintentos y respaldo. El asistente debe usarla.
@@ -174,11 +204,10 @@ Los Días 1 a 3 están **terminados y comprobados contra el repo** (3 dic). De l
 
 ### Lo que falta
 
-- **Jessica, Fase 1:** asistente con function calling, `/api/chat`, chat web, 30 preguntas.
 - **Jessica, Fase 2:** SQLite, suscripción, preguntas en el bot, "la quebrada avisa", avisos diarios, Repetición en el bot.
 - **Eduardo, Fase 2 (depende de las tablas SQLite):** `/api/reportes`, `/api/alertas`, capa de reportes "no verificado"; prueba de `vision.py` con 20 fotos propias.
 - **Fases 3 y 4 completas:** página "Cómo funciona la IA", celular y ES/EN, atribuciones, hosting, README final, video y Devpost.
-- **Pendientes sueltos:** `aviso_hoy.json` sigue con la consulta del 1 dic y no está decidido quién lo actualiza; el guion del video todavía cita AUC 0,889 y "radar de 2023".
+- **Pendientes sueltos:** decidir quién corre `descargar_aviso.py` y `ee_pronostico.py` cada día (o automatizarlo al publicar la web); decidir desde qué nivel del aviso de quebradas sube la alerta; decidir qué hacer con la cuota gratuita de Gemini (unas 200 preguntas al día) antes de la demo; volver a correr las 30 preguntas el lun 7 (una vez); en celular la leyenda del mapa tapa el chat (se arregla en la Fase 3); el guion del video todavía cita AUC 0,889 y "radar de 2023".
 
 ## 5. Plan del 2 al 20 de diciembre (resumen)
 
@@ -203,5 +232,5 @@ Detalle día por día y por persona en [VIGÍA · Plan del 2 al 20 de diciembre]
 - No mostrar el token de Telegram ni el `.env` en capturas ni en el video.
 - Para ver la web sin capturas, Claude Code puede abrirla con el Edge instalado en modo sin ventana (Playwright; receta en `CLAUDE.md`).
 - Los ids de quebradas (Q001...) cambian si se regeneran: buscar por nombre o coordenadas.
-- Actualizar `data/senamhi/aviso_hoy.json` cada día (el aviso sale desde las 13:00) en senamhi.gob.pe/mapas/mapa-quebradas/index.php.
+- Actualizar `data/senamhi/aviso_hoy.json` cada día (el aviso sale cerca del mediodía) con `uv run python scripts/descargar_aviso.py` y subirlo. Si pasan más de 24 horas sin actualizar, el asistente dice que el aviso está desactualizado. Para comparar a mano: senamhi.gob.pe/mapas/mapa-quebradas/index.php.
 - Citar en la web y el README todas las fuentes de datos (OSM con "© OpenStreetMap contributors", INGEMMET, Copernicus, GHSL, CHIRPS, MERIT Hydro, HydroSHEDS, JRC).
