@@ -36,7 +36,7 @@ uv run python scripts/probar_asistente.py          # real Gemini calls: the 30 t
 
 ## The assistant
 
-Open the web app and use the **Asistente** tab, or call the API directly:
+Open the web app and click the round chat button at the bottom right (the assistant opens over the map), or call the API directly:
 
 ```powershell
 $body = @{ mensajes = @(@{ rol = "usuario"; texto = "Vivo en Pedregal, ¿qué hago esta noche?" }) } | ConvertTo-Json -Depth 5
@@ -98,7 +98,8 @@ uv run python scripts/ee_cambios.py           # Sentinel-2 before/after images +
 ```
 app/        FastAPI backend (serves web + data), assistant (Gemini function calling), its tools, Gemini helper, photo classifier,
             SQLite storage (db.py), report rules (avisos.py) and automatic refresh of the daily data (actualizar.py)
-web/        index.html with MapLibre GL JS: map, chat, sector list and timeline of notices
+web/        index.html with MapLibre GL JS (single file, no build step): dark map with floating panels (sectors, notices, layers),
+            readouts for today's notice and rain, and the assistant behind a round chat button
 bot/        Telegram bot (polling): questions, subscriptions, photo reports, replay mode
 scripts/    data download, Earth Engine and environment checks
 pruebas/    automated tests (pytest); pruebas/datos/ holds fixed copies of the two daily files so tests give the same result on any day
@@ -108,6 +109,9 @@ data/       GeoJSON layers and March 2023 archives (committed). Not committed: t
 ## Data sources
 
 - © OpenStreetMap contributors (ODbL), via Overpass API
+- Base map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap (fallback when it does not answer: OpenStreetMap standard tiles)
+- Hillshade: Terrain Tiles (Tilezen Joerd, AWS Open Data). SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration
+- Fonts: Archivo and Martian Mono (SIL Open Font License), served by Google Fonts
 - SENAMHI — short-term notices for possible ravine activation (WFS layer `g_acti_quebrada:view_av_activ_qdra`) and numbered rain warnings of March 2023
 - Presidencia del Consejo de Ministros / INDECI (gob.pe) — official recommendations quoted by the assistant
 - INGEMMET (GEOCATMIN) — geological hazard inventory, mapped debris-flow zones and critical zones

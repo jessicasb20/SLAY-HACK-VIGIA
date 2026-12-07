@@ -4,7 +4,7 @@
 
 ## 0. Dónde estamos y por dónde seguir
 
-**Estado al lun 7 dic, 00:20.** Fase 1 terminada. De la Fase 2 ya está escrito y subido todo el código (bot, base de datos, "la quebrada avisa", pestaña "Avisos" y reportes en el mapa, datos del día automáticos, aviso del SENAMHI desde el Nivel 3). Pasan las 180 pruebas automáticas. Avance estimado: 55 a 60 % (estimación). Último commit en GitHub: `SENAMHI ravine notice raises the alert from level 3`. No hay cambios sin subir.
+**Estado al lun 7 dic, 01:15.** La web tiene diseño nuevo (oscuro, con el chat en un botón redondo; detalle en la sección 4, "Rediseño de la web"). Fase 1 terminada. De la Fase 2 ya está escrito y subido todo el código (bot, base de datos, "la quebrada avisa", pestaña "Avisos" y reportes en el mapa, datos del día automáticos, aviso del SENAMHI desde el Nivel 3). Pasan las 180 pruebas automáticas. Avance estimado: 55 a 60 % (estimación). Último commit en GitHub: `Web redesign: dark map, floating panels and chat button`. No hay cambios sin subir.
 
 **Cómo abrir las cosas (PowerShell, en la carpeta del proyecto):**
 
@@ -20,10 +20,11 @@ uv run pytest                            # las pruebas automáticas (8 segundos,
 2. **Probar "la quebrada avisa" con dos celulares** (nunca se ha hecho de verdad). Con el bot y la web prendidos: en el celular de "abajo", `/suscribir Pedregal`; en el de "arriba", mandar una foto tomada por uno mismo (no reenviada) y luego la ubicación de la parte alta de la quebrada Pedregal (-11.9221, -76.7023; falta comprobar que Telegram deja elegir el punto moviendo el pin). Debe llegar el aviso al celular de abajo y verse en la pestaña "Avisos" y en el mapa. Probar también que una foto reenviada y una de calle seca no avisan a nadie. Cada foto gasta cuota de Gemini.
 3. **Probar la clasificación de fotos** con fotos de inundación y las 20 fotos propias (calle mojada, de noche, borrosas): `uv run python scripts/probar_vision.py carpeta_con_fotos`.
 4. **Guion de la demo** con dos celulares (y ensayarlo en modo Repetición: `/repeticion 13` en LOS DOS celulares).
-5. **Fase 3** (lun 14 – jue 17, se puede adelantar): página "Cómo funciona la IA", web en celular, botón ES/EN, atribuciones, hosting, README final. Para el hosting hay que resolver cómo llega el pronóstico de lluvia al servidor (necesita Earth Engine).
+5. **Fase 3** (lun 14 – jue 17, se puede adelantar): página "Cómo funciona la IA", botón ES/EN, atribuciones, hosting, README final (la web en celular ya está hecha con el rediseño; falta verla en un celular de verdad). Para el hosting hay que resolver cómo llega el pronóstico de lluvia al servidor (necesita Earth Engine).
 
 **Esperan respuesta de Jessica:**
 - Cómo llamar en la leyenda del mapa a la capa "Probabilidad del modelo" (la regla del proyecto es no decirle probabilidad al índice). Sin tocar.
+- Si el rediseño de la web le gusta así o quiere cambios (puede mandar más imágenes de referencia). Lo que Claude eligió sin preguntar está en la sección 4, "Rediseño de la web".
 - Dos cosas que Claude hizo por su cuenta y Jessica puede revertir: (a) `data/pronostico.json` y `data/senamhi/aviso_hoy.json` salieron de git, porque ahora cada PC los baja sola; (b) en "la quebrada avisa", un solo reporte pasa a "alerta comunitaria" solo si el aviso del SENAMHI es Nivel 3 o más.
 
 **Para Eduardo, al bajar los cambios:** `uv sync` (hay una librería nueva para el bot). Si `git pull` se queja de los dos archivos de datos del día: `git checkout -- data/pronostico.json data/senamhi/aviso_hoy.json` y repetir el pull. Falta confirmar que usa el token de su propio bot de prueba.
@@ -96,7 +97,7 @@ app/vision.py            clasificar_foto(): huaico / inundación / nada, graveda
 app/db.py                Base SQLite (vigia.db): suscriptores, reportes, avisos enviados, modo Repetición de cada chat
 app/avisos.py            Reglas de "la quebrada avisa" y avisos cuando sube el nivel de alerta (decide; no envía)
 app/actualizar.py        Baja solo el aviso del SENAMHI y la lluvia cuando están viejos (lo llaman la web y el bot)
-web/index.html           Mapa MapLibre y panel con tres pestañas: Asistente (chat), Sectores y Avisos; capas, reportes de vecinos, quebradas, satélite, modo Repetición
+web/index.html           Mapa oscuro (MapLibre) con todo flotando encima: barra con aviso y lluvia, panel Sectores / Avisos / Capas, chat en un botón redondo; reportes de vecinos, quebradas, satélite, modo Repetición
 bot/bot.py               Bot de Telegram: preguntas al asistente, /suscribir, /riesgo, /baja, foto + ubicación, /repeticion, /hoy
 pruebas/                 Pruebas automáticas (pytest), sin internet; preguntas.csv = las 30 preguntas; datos/ = copias fijas del aviso y la lluvia
 scripts/
@@ -206,7 +207,7 @@ Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) es
 - Tarda unos 3 a 5 segundos (con el modelo "pensando" lo mínimo; con más razonamiento tardaba 27 s). Si Gemini no responde, lo dice y muestra los teléfonos de emergencia.
 - En el modo Repetición responde como en el día elegido y lo marca como SIMULACIÓN.
 
-**Chat en la web.** El panel izquierdo tiene las pestañas "Asistente" y "Sectores" (y desde la Fase 2, "Avisos"). Preguntas de ejemplo, fuentes con hora, botones de emergencia (115, 116, 105) siempre visibles. Lo que el asistente consulta se ve en el mapa: el sector, los espacios abiertos (verde = cumple, gris = "menos expuesto") y el recorrido de la quebrada.
+**Chat en la web.** (Desde el rediseño del 7 dic el chat se abre con el botón redondo de abajo a la derecha; antes era la pestaña "Asistente" del panel izquierdo.) Preguntas de ejemplo, fuentes con hora, botones de emergencia (115, 116, 105) siempre visibles. Lo que el asistente consulta se ve en el mapa: el sector, los espacios abiertos (verde = cumple, gris = "menos expuesto") y el recorrido de la quebrada.
 
 **Las 30 preguntas (`pruebas/preguntas.csv`, `scripts/probar_asistente.py`).**
 - Cada pregunta dice qué herramientas debe usar el asistente, qué debe decir y qué no puede decir. La revisión es automática y por palabras; por eso además hay que leer las respuestas.
@@ -258,11 +259,22 @@ Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) es
 - Probado: 180 pruebas automáticas (reglas, bot, API, privacidad y la regla del Nivel 3, con Telegram y Gemini simulados); el bot se conecta a Telegram de verdad sin errores; la pestaña y el mapa revisados en el navegador con reportes de ensayo.
 - **No probado:** el recorrido completo con dos celulares; la clasificación de fotos con Gemini dentro del bot (el 6 dic no quedaba cuota); fotos de inundación y las 20 fotos propias.
 
+### Rediseño de la web (lun 7 dic, madrugada)
+
+Jessica pidió una web moderna e interactiva, de estilo "centro de comando" oscuro (mandó una imagen de referencia; se usó solo como inspiración), con el chat en un circulito que se abre al hacer clic. Se rehízo `web/index.html` entero, sin cambiar lo que la app hace ni lo que dice.
+
+- **Cómo se ve ahora:** el mapa ocupa toda la pantalla, en oscuro y con el relieve de los cerros. Arriba, una barra con el nombre, dos lecturas que se abren al tocarlas (aviso del SENAMHI y lluvia de 48 horas, con una barrita donde la raya del medio es el umbral de 15 mm), el selector de día de la Repetición y los teléfonos 115, 116 y 105. A la izquierda, un panel con tres pestañas: **Sectores** (buscador y lista ordenada por riesgo), **Avisos** y **Capas**. Abajo a la derecha, el **botón redondo del chat**.
+- **En celular:** la barra va en dos filas, el panel sube desde abajo como una hoja y el chat se abre a pantalla completa (con los tres teléfonos también adentro).
+- **Colores:** un solo color para lo que se toca (celeste, "el agua"); los colores cálidos se reservan para los datos (riesgo, avisos, reportes, emergencia y el amarillo de la simulación).
+- **Lo que Claude eligió sin preguntar** (se puede cambiar): las quebradas se ven desde el inicio; colegios, salud y refugios ahora se prenden y apagan en "Capas"; verde, ámbar y rojo algo distintos para que se lean sobre fondo oscuro; la página usa tres servicios gratuitos nuevos, sin clave (letras de Google Fonts, mapa base de OpenFreeMap y relieve de Terrain Tiles); el mapa base anterior (CARTO) se descartó porque ahora pide clave y ponía una marca de agua.
+- **Probado** en un navegador manejado por programa (Edge), en pantalla grande, mediana, tableta y celular: todo carga, nada se pisa, la lista, los avisos, las capas, la Repetición y el chat responden, y si el mapa base nuevo no contesta sale uno de respaldo. Las 180 pruebas automáticas pasan.
+- **No probado:** las respuestas del chat en esa revisión eran de mentira (no quedaba cuota de Gemini); no se ha visto en un celular de verdad ni en iPhone.
+
 ### Lo que falta
 
 - **Fase 2, lo que queda:** probar con dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); probar `vision.py` con fotos de inundación y las 20 fotos propias; guion de la demo; volver a correr las 30 preguntas una vez (la corrida guardada es de 24/30 por la cuota).
-- **Fases 3 y 4 completas:** página "Cómo funciona la IA", celular y ES/EN, atribuciones, hosting, README final, video y Devpost.
-- **Pendientes sueltos:** la leyenda del mapa dice "Probabilidad del modelo" y la regla del proyecto es no llamarlo probabilidad; en celular la leyenda tapa el panel (Fase 3); el guion del video todavía cita AUC 0,889 y "radar de 2023"; para publicar la web en un servidor habrá que resolver cómo llega ahí el pronóstico (necesita Earth Engine).
+- **Fases 3 y 4:** página "Cómo funciona la IA", botón ES/EN, atribuciones, hosting, README final, video y Devpost (la adaptación a celular ya se hizo con el rediseño).
+- **Pendientes sueltos:** la leyenda del mapa dice "Probabilidad del modelo" y la regla del proyecto es no llamarlo probabilidad; ver la web nueva en un celular de verdad; el guion del video todavía cita AUC 0,889 y "radar de 2023"; para publicar la web en un servidor habrá que resolver cómo llega ahí el pronóstico (necesita Earth Engine).
 
 ## 5. Plan del 2 al 20 de diciembre (resumen)
 
