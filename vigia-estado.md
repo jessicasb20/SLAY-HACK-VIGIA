@@ -1,6 +1,32 @@
 # VIGÍA · SLAY HACKS: contexto del proyecto
 
-> Actualizado: domingo 6 de diciembre de 2026, medianoche (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás.
+> Actualizado: lunes 7 de diciembre de 2026, 00:20 (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás (en Claude Code basta con abrir la carpeta del proyecto: lee `CLAUDE.md` solo).
+
+## 0. Dónde estamos y por dónde seguir
+
+**Estado al lun 7 dic, 00:20.** Fase 1 terminada. De la Fase 2 ya está escrito y subido todo el código (bot, base de datos, "la quebrada avisa", pestaña "Avisos" y reportes en el mapa, datos del día automáticos, aviso del SENAMHI desde el Nivel 3). Pasan las 180 pruebas automáticas. Avance estimado: 55 a 60 % (estimación). Último commit en GitHub: `SENAMHI ravine notice raises the alert from level 3`. No hay cambios sin subir.
+
+**Cómo abrir las cosas (PowerShell, en la carpeta del proyecto):**
+
+```powershell
+uv run uvicorn app.main:app --reload     # la web: abrir http://127.0.0.1:8000 (dejar la ventana abierta; Ctrl + C para apagar)
+uv run python bot/bot.py                 # el bot de Telegram, en otra ventana (en UNA sola PC a la vez)
+uv run pytest                            # las pruebas automáticas (8 segundos, no gastan Gemini)
+```
+
+**Lo siguiente, en este orden:**
+
+1. **Correr las 30 preguntas una sola vez** (la cuota de Gemini se reinicia hacia las 03:00): `uv run python scripts/probar_asistente.py --pausa 12`. Gasta unos 70 de los 500 pedidos del día. Después hay que LEER las respuestas, no solo el puntaje: falta comprobar con Gemini de verdad que dice siempre el nivel de alerta y la pregunta 15 (reportes de vecinos). Lo guardado ahora es 24 de 30 por falta de cuota.
+2. **Probar "la quebrada avisa" con dos celulares** (nunca se ha hecho de verdad). Con el bot y la web prendidos: en el celular de "abajo", `/suscribir Pedregal`; en el de "arriba", mandar una foto tomada por uno mismo (no reenviada) y luego la ubicación de la parte alta de la quebrada Pedregal (-11.9221, -76.7023; falta comprobar que Telegram deja elegir el punto moviendo el pin). Debe llegar el aviso al celular de abajo y verse en la pestaña "Avisos" y en el mapa. Probar también que una foto reenviada y una de calle seca no avisan a nadie. Cada foto gasta cuota de Gemini.
+3. **Probar la clasificación de fotos** con fotos de inundación y las 20 fotos propias (calle mojada, de noche, borrosas): `uv run python scripts/probar_vision.py carpeta_con_fotos`.
+4. **Guion de la demo** con dos celulares (y ensayarlo en modo Repetición: `/repeticion 13` en LOS DOS celulares).
+5. **Fase 3** (lun 14 – jue 17, se puede adelantar): página "Cómo funciona la IA", web en celular, botón ES/EN, atribuciones, hosting, README final. Para el hosting hay que resolver cómo llega el pronóstico de lluvia al servidor (necesita Earth Engine).
+
+**Esperan respuesta de Jessica:**
+- Cómo llamar en la leyenda del mapa a la capa "Probabilidad del modelo" (la regla del proyecto es no decirle probabilidad al índice). Sin tocar.
+- Dos cosas que Claude hizo por su cuenta y Jessica puede revertir: (a) `data/pronostico.json` y `data/senamhi/aviso_hoy.json` salieron de git, porque ahora cada PC los baja sola; (b) en "la quebrada avisa", un solo reporte pasa a "alerta comunitaria" solo si el aviso del SENAMHI es Nivel 3 o más.
+
+**Para Eduardo, al bajar los cambios:** `uv sync` (hay una librería nueva para el bot). Si `git pull` se queja de los dos archivos de datos del día: `git checkout -- data/pronostico.json data/senamhi/aviso_hoy.json` y repetir el pull. Falta confirmar que usa el token de su propio bot de prueba.
 
 ## 1. Qué es
 
@@ -99,7 +125,7 @@ data/
 
 ## 4. Avance
 
-Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) están terminados y en GitHub. De la **Fase 2 ya está escrito el código** (bot, base de datos, "la quebrada avisa", reportes y avisos en la web; dom 6 dic, noche), probado con pruebas automáticas pero **todavía no con dos celulares de verdad**. Avance estimado de todo el proyecto: **alrededor de 60 %** (estimación, no una medida).
+Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) están terminados y en GitHub. De la **Fase 2 ya está escrito el código** (bot, base de datos, "la quebrada avisa", reportes y avisos en la web; dom 6 dic, noche), probado con pruebas automáticas pero **todavía no con dos celulares de verdad**. Avance estimado de todo el proyecto: **entre 55 y 60 %** (estimación, no una medida: Fase 1 completa, Fase 2 al 80 % más o menos, Fases 3 y 4 sin empezar). En tiempo han pasado 5 de los 16 días hasta congelar el código.
 
 ### Día 1 ✅
 - Repo con FastAPI, mapa MapLibre, bot y entorno uv idéntico en las dos PCs.
@@ -180,7 +206,7 @@ Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) es
 - Tarda unos 3 a 5 segundos (con el modelo "pensando" lo mínimo; con más razonamiento tardaba 27 s). Si Gemini no responde, lo dice y muestra los teléfonos de emergencia.
 - En el modo Repetición responde como en el día elegido y lo marca como SIMULACIÓN.
 
-**Chat en la web.** El panel izquierdo tiene dos pestañas: "Asistente" y "Sectores". Preguntas de ejemplo, fuentes con hora, botones de emergencia (115, 116, 105) siempre visibles. Lo que el asistente consulta se ve en el mapa: el sector, los espacios abiertos (verde = cumple, gris = "menos expuesto") y el recorrido de la quebrada.
+**Chat en la web.** El panel izquierdo tiene las pestañas "Asistente" y "Sectores" (y desde la Fase 2, "Avisos"). Preguntas de ejemplo, fuentes con hora, botones de emergencia (115, 116, 105) siempre visibles. Lo que el asistente consulta se ve en el mapa: el sector, los espacios abiertos (verde = cumple, gris = "menos expuesto") y el recorrido de la quebrada.
 
 **Las 30 preguntas (`pruebas/preguntas.csv`, `scripts/probar_asistente.py`).**
 - Cada pregunta dice qué herramientas debe usar el asistente, qué debe decir y qué no puede decir. La revisión es automática y por palabras; por eso además hay que leer las respuestas.
@@ -249,7 +275,7 @@ Detalle día por día y por persona en [VIGÍA · Plan del 2 al 20 de diciembre]
 | 3 · Transparencia, diseño y despliegue | lun 14 – jue 17 | Página "Cómo funciona la IA", web en celular y botón ES/EN, atribuciones de datos, hosting gratuito de web y bot, README en inglés; congelar jue 17 a las 20:00 | Enlace público funcionando, README instalable desde cero, demo 3 veces sin errores |
 | 4 · Video y entrega | vie 18 – dom 20 | Guion y grabación (OBS, dos celulares), edición con subtítulos en inglés, YouTube no listado, texto de Devpost en inglés con comparación frente a SILVIA, Geoquebradas, SISMATE y Yape | Enviado el dom 20 antes de las 12:00 |
 
-**Opcional, solo si sobra tiempo:** prueba con vecinos reales de Lima Este, dejarlo funcionando en temporada de lluvias, automatizar el aviso del SENAMHI, comparar con Geoquebradas. Próximos pasos para Devpost: WhatsApp y avisos en quechua (con validación de hablantes).
+**Opcional, solo si sobra tiempo:** prueba con vecinos reales de Lima Este, dejarlo funcionando en temporada de lluvias, comparar con Geoquebradas (automatizar el aviso del SENAMHI ya está hecho). Próximos pasos para Devpost: WhatsApp y avisos en quechua (con validación de hablantes).
 
 ## 6. Decisiones y avisos importantes
 

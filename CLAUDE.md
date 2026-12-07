@@ -66,7 +66,15 @@ Plan del 2 al 20 de diciembre (reemplaza al de 7 días). Reparto base: Jessica, 
 | 3 · Transparencia y despliegue | lun 14 – jue 17 | Página "Cómo funciona la IA", web en celular y ES/EN, atribuciones, hosting, README. Congelar jue 17 a las 20:00 |
 | 4 · Video y entrega | vie 18 – dom 20 | Video de 3 min con subtítulos en inglés, texto de Devpost, enviar el dom 20 antes de las 12:00 |
 
-## Estado (actualizado dom 6 dic, medianoche: Fase 1 terminada; código de la Fase 2 escrito y con pruebas simuladas, falta probarlo con celulares y con Gemini de verdad)
+## Estado (actualizado lun 7 dic, 00:20: Fase 1 terminada; código de la Fase 2 escrito y con pruebas simuladas, falta probarlo con celulares y con Gemini de verdad)
+
+- POR DÓNDE SEGUIR (lun 7 dic; el detalle en lenguaje llano está en `vigia-estado.md`, sección 0). Todo está subido (último commit: "SENAMHI ravine notice raises the alert from level 3"); `uv run pytest` = 180 pruebas.
+  1. Correr UNA vez `uv run python scripts/probar_asistente.py --pausa 12` (la cuota se reinicia hacia las 03:00) y leer las respuestas: falta ver con Gemini de verdad la regla "di siempre el nivel de alerta", la fila 15 y la frase nueva del prompt sobre el aviso de nivel bajo. Lo guardado es 24/30 por cuota.
+  2. Prueba real con dos celulares de "la quebrada avisa" (la hacen Jessica y Eduardo; nunca se ha hecho). Falta comprobar que Telegram deja mandar una ubicación elegida en el mapa.
+  3. `app/vision.py` con fotos de inundación y las 20 fotos propias (`scripts/probar_vision.py carpeta`).
+  4. Guion de la demo. Después, Fase 3 (página "Cómo funciona la IA", celular, ES/EN, atribuciones, hosting, README final).
+  - Esperan respuesta de Jessica: el nombre de la capa "Probabilidad del modelo" en la leyenda; y si mantiene dos elecciones de Claude (los dos archivos de datos del día fuera de git; el corte de Nivel 3 también en "la quebrada avisa").
+  - Jessica pregunta en lenguaje llano y no siempre conoce los comandos: darle los pasos completos en PowerShell (abrir la web: `uv run uvicorn app.main:app --reload` y luego http://127.0.0.1:8000).
 
 - Hecho (dom 6 dic, noche, Jessica; adelanta la Fase 2, las dos partes): base de datos, bot completo, "la quebrada avisa", reportes y avisos en la web, y actualización automática de los datos del día.
   - DECISIONES de Jessica (6 dic): (1) se sigue con el plan gratuito de Gemini, sin facturación; la demo y las pruebas las hace solo el equipo. (2) Los datos del día no se corren a mano: se bajan solos al usar la app. (3) Por ahora Jessica hace también la parte de Eduardo de la Fase 2. (4) El aviso de quebradas del SENAMHI sube la alerta desde el Nivel 3 (detalle más abajo, en el punto del aviso).
