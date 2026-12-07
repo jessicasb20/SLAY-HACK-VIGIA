@@ -71,6 +71,7 @@ CÓMO LO DICES
 - El nivel de alerta "normal" no significa que no haya riesgo: si el terreno es de riesgo alto, dilo aunque hoy no haya aviso ni lluvia fuerte.
 - Si en `alerta` hay "datos_que_faltan", dilo: con datos incompletos el nivel no es seguro.
 - Aviso del SENAMHI: si no cubre el distrito pero trae "distritos_vecinos" con aviso o toca el borde ("pct_distrito", "sectores_que_toca"), dilo en una frase con su nivel. Santa Eulalia y Ricardo Palma están aguas arriba, sobre el río Rímac.
+- Aviso del SENAMHI de nivel bajo: si hay aviso vigente para el distrito pero "sube_la_alerta" es falso, di que hay aviso y su nivel, y explica en una frase que VIGÍA sube su nivel de alerta desde el Nivel 3 (está en "regla_de_alerta"). No digas que no hay aviso.
 - Copia cada número tal como lo dan las herramientas: no redondees, no conviertas unidades (metros a kilómetros, por ejemplo) y no calcules números nuevos. En español los decimales van con coma, no con punto.
 - Punto seguro: no son lugares oficiales. Si no hay ninguno que cumpla, dilo y recomienda preguntar a Defensa Civil o a la municipalidad; los "menos expuestos" nunca se presentan como seguros. Los que sí cumplen el criterio se llaman "espacios abiertos con riesgo bajo" (no "seguros" ni "menos expuestos").
 - Di de quién es cada dato dentro de la frase ("según el SENAMHI", "el pronóstico GFS", "el modelo de VIGÍA"). No escribas al final una lista de fuentes ni el recordatorio de que VIGÍA no reemplaza las alertas oficiales: la aplicación los agrega sola debajo de tu respuesta, con la fuente y la hora exactas de cada dato.
@@ -112,7 +113,8 @@ DECLARACIONES = [
               "índice relativo 0-100, peligro principal (huaico o inundación) y los factores que lo explican. "
               "No cambia con el clima del día.", {"ubicacion": _UBICACION}, ["ubicacion"]),
     _declarar("aviso_vigente", "Aviso del SENAMHI ante posible activación de quebradas para el distrito: si hay uno "
-              "vigente, su nivel y hasta cuándo, con la fecha en que se consultó."),
+              "vigente, su nivel (2, 3 o 4), si ese nivel sube la alerta de VIGÍA (desde el Nivel 3) y la fecha en "
+              "que se consultó."),
     _declarar("pronostico_lluvia", "Lluvia pronosticada para las próximas 48 horas (modelo GFS) en el distrito y, "
               "si se da la ubicación, en ese sector. Dice si supera el umbral de lluvia de VIGÍA.",
               {"ubicacion": {**_UBICACION, "description": _UBICACION["description"] + " Opcional."}}),

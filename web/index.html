@@ -479,7 +479,9 @@ function pintarAviso() {
     if (a.vigente && a.cubre_lurigancho && !viejo) {
       el.className = "on";
       el.textContent = `⚠ Aviso de quebradas del SENAMHI, ${String(a.nivel).toLowerCase().startsWith("nivel") ? a.nivel : "nivel " + a.nivel}`
-        + `${a.fin ? ", vigente hasta " + a.fin : ""} (${cuando})`;
+        + `${a.fin ? ", vigente hasta " + a.fin : ""} (${cuando}).`
+        // Regla de VIGÍA (decisión del equipo): el aviso sube el nivel de alerta desde el Nivel 3
+        + (a.sube_la_alerta === false ? ` Con este nivel VIGÍA no sube su alerta: cuenta el aviso desde el Nivel ${a.nivel_minimo_para_alerta}.` : "");
     } else {
       el.className = "";
       el.textContent = viejo ? `Aviso de quebradas del SENAMHI sin actualizar (${cuando})`

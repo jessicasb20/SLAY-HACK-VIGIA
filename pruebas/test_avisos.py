@@ -29,7 +29,7 @@ def base(monkeypatch):
     """
     de_verdad = h.aviso_vigente
     monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="":
-                        de_verdad(ubicacion, fecha) if fecha else {"vigente_en_lurigancho": False})
+                        de_verdad(ubicacion, fecha) if fecha else {"vigente_en_lurigancho": False, "sube_la_alerta": False})
     db.suscribir(ABAJO_1, "S030", "Pedregal Alto")
     db.suscribir(ABAJO_2, "S018", "La Rivera")
     db.suscribir(OTRO, "S009", "Carapongo")
@@ -173,15 +173,25 @@ def test_pasados_30_minutos_el_segundo_reporte_ya_no_suma(base):
 
 
 def test_un_reporte_con_aviso_del_senamhi_es_alerta_comunitaria_y_no_dice_varios_vecinos(base, monkeypatch):
-    monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="": {"vigente_en_lurigancho": True})
+    monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="":
+                        {"vigente_en_lurigancho": True, "nivel": "Nivel 3", "sube_la_alerta": True})
     r = reportar(VECINA)
     texto = r["avisos"][0]["texto"]
     assert r["nivel"] == avisos.ALERTA_COMUNITARIA
     assert "Un vecino reportó" in texto and "SENAMHI tiene un aviso vigente" in texto and "vecinos reportaron" not in texto
 
 
+def test_con_aviso_del_senamhi_de_nivel_2_un_solo_reporte_sigue_siendo_aviso_de_vecino(base, monkeypatch):
+    monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="":
+                        {"vigente_en_lurigancho": True, "nivel": "Nivel 2", "sube_la_alerta": False})
+    r = reportar(VECINA)
+    assert r["nivel"] == avisos.AVISO_VECINO and len(r["avisos"]) == 2          # se avisa igual, con el nivel más bajo
+    assert "SENAMHI tiene un aviso vigente" not in r["avisos"][0]["texto"]
+
+
 def test_el_espacio_abierto_del_mensaje_sale_de_los_datos(base, monkeypatch):
-    monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="": {"vigente_en_lurigancho": True})
+    monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="":
+                        {"vigente_en_lurigancho": True, "sube_la_alerta": True})
     lugar = h.punto_seguro("Carapongo")["puntos"][0]
     texto = avisos.texto_aviso(avisos.ALERTA_COMUNITARIA, "inundación", "Río Rímac", "S009", "Carapongo", True, 1, True)
     assert f"a {round(lugar['distancia_m'])} m en línea recta" in texto and "no es un punto oficial" in texto

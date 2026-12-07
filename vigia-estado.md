@@ -18,7 +18,7 @@
 3. **La quebrada avisa (nueva):** el reporte se ubica en su quebrada y se avisa a los suscriptores de los sectores aguas abajo (`data/quebradas.geojson`, `data/aguas_abajo.json`). Reglas:
    - Sin aviso: Gemini dice "nada" o el punto está a más de 300 m de una quebrada (provisional).
    - Aviso de vecino (no confirmado): 1 reporte de huaico o inundación con gravedad media o alta.
-   - Alerta comunitaria: 2 reportes de personas distintas en la misma quebrada en 30 min, o 1 reporte con aviso del SENAMHI vigente.
+   - Alerta comunitaria: 2 reportes de personas distintas en la misma quebrada en 30 min, o 1 reporte con aviso del SENAMHI vigente de Nivel 3 o más.
    - Salvaguardas: nunca dice "evacúa"; rechaza fotos reenviadas o sin ubicación; máximo 3 reportes por persona por hora; la misma quebrada no repite nivel antes de 20 min; no promete tiempos de llegada; todo queda registrado en SQLite.
 4. **Mapa de riesgo con aprendizaje automático:** Random Forest en Google Earth Engine.
 5. **Qué vio el satélite (antes: "detección de cambios"):** imágenes Sentinel-2 de después de 2017 y de marzo 2023 y de las mismas fechas del año anterior, más una capa de "cerros que reverdecieron". **No hay capa de daños:** la detección automática de lodo y agua no supera al azar (ver sección 4).
@@ -52,7 +52,7 @@
   - Rutina: `git pull --rebase` → `uv sync` → trabajar → commit → push.
 - **Secretos:** solo en `.env` (no se sube). Variables: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.6-flash`, `TELEGRAM_BOT_TOKEN`, `EE_PROJECT=vigia-chosica`. Plantilla en `.env.example`. Opcional: `VIGIA_DB` para usar otra base de datos (por ejemplo, una aparte para ensayar la demo).
 - **Claude Code:** `CLAUDE.md` tiene las reglas del proyecto y `.claude/settings.json` bloquea que lea o edite `.env`, que haga `git push --force` y que use `pip install`. Claude Code puede hacer commit y push normal sin preguntar (muestra antes `git status`); `git reset --hard` y `git push --force` siguen prohibidos sin permiso.
-- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling (con su programador de tareas: tras bajar los cambios hay que hacer `uv sync`), shapely, SQLite (`vigia.db`: suscriptores, reportes y avisos enviados; cada PC tiene la suya y no se sube), `pytest` (`uv run pytest`, 163 pruebas).
+- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling (con su programador de tareas: tras bajar los cambios hay que hacer `uv sync`), shapely, SQLite (`vigia.db`: suscriptores, reportes y avisos enviados; cada PC tiene la suya y no se sube), `pytest` (`uv run pytest`, 180 pruebas).
 
 ### Cuentas
 - **Gemini:** clave de AI Studio. `gemini-3.8-flash` estuvo saturado (503), así que se usa `gemini-3.6-flash`. Siempre con timeout de 20 s, reintentos y modelos de respaldo (`gemini-3.6-flash` → `gemini-3.5-flash-lite`). google-genai lanza errores de **`httpx2`** (no `httpx`).
@@ -147,7 +147,7 @@ Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) es
 - `/api/riesgo`, `/api/pronostico`, `/api/punto_seguro`, `/api/que_hacer`, `/api/alerta`, `/api/aviso`.
 - Punto seguro: 468 espacios abiertos de OSM, 30 "aptos" (riesgo < 30, no inundables, a ≥ 100 m de una quebrada). En Chosica centro casi no hay aptos y la herramienta lo dice.
 - `que_hacer.json`: texto literal de gob.pe, sin consejos propios.
-- Alerta de 4 niveles: **normal / atención / alerta / alerta alta**. Hay detonante si hay aviso del SENAMHI vigente o si la lluvia pasa del umbral. VIGÍA nunca emite "alarma".
+- Alerta de 4 niveles: **normal / atención / alerta / alerta alta**. Hay detonante si hay aviso del SENAMHI vigente de Nivel 3 o más, o si la lluvia pasa del umbral. VIGÍA nunca emite "alarma".
 - `probar_api.py` no está en el repo; hoy las comprobaciones son `uv run pytest` y `scripts/probar_quebradas.py`.
 
 ### Fase 1 · parte de Eduardo ✅ (jue 3 dic)
@@ -194,7 +194,7 @@ Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) es
 - Baja el aviso de activación de quebradas del servidor de mapas del SENAMHI y lo guarda en `aviso_hoy.json`. Ya no hay que copiarlo a mano ni correrlo cada día: lo hace solo `app/actualizar.py` (ver la Fase 2, abajo).
 - Hallazgo: el aviso no es "por distrito entero", son polígonos. El 6 dic había aviso "Nivel 2" en Ricardo Palma y Santa Eulalia (aguas arriba) y solo unas tiras en el borde de Lurigancho (0,3 % del distrito).
 - Regla provisional: el aviso cuenta para el distrito si cubre al menos 1 %. Si no, se informa como aviso en el borde o en distritos vecinos, sin subir el nivel de alerta.
-- **Falta decidir en equipo:** desde qué nivel del aviso (2, 3 o 4) sube la alerta de VIGÍA. Hoy sube con cualquiera.
+- **Decidido (Jessica, 6 dic): la alerta de VIGÍA sube desde el Nivel 3.** El aviso tiene tres niveles (2, 3 y 4). Con Nivel 2 VIGÍA dice que hay aviso, pero no sube su nivel de alerta; antes, con cualquier nivel, los 25 sectores de riesgo alto pasaban a "alerta alta". No está calibrado con eventos pasados (el SENAMHI no guarda el histórico). Además, una tira de nivel alto en el borde del distrito ya no le sube el nivel al aviso de todo el distrito.
 
 ### Adelantado de la Fase 2 (Eduardo, jue 3 dic)
 
@@ -229,14 +229,14 @@ Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) es
 - `/api/reportes`, `/api/reportes/{id}/recorrido`, `/api/alertas`, `/api/datos`.
 
 **Qué está probado y qué no.**
-- Probado: 163 pruebas automáticas (reglas, bot, API y privacidad, con Telegram y Gemini simulados); el bot se conecta a Telegram de verdad sin errores; la pestaña y el mapa revisados en el navegador con reportes de ensayo.
+- Probado: 180 pruebas automáticas (reglas, bot, API, privacidad y la regla del Nivel 3, con Telegram y Gemini simulados); el bot se conecta a Telegram de verdad sin errores; la pestaña y el mapa revisados en el navegador con reportes de ensayo.
 - **No probado:** el recorrido completo con dos celulares; la clasificación de fotos con Gemini dentro del bot (el 6 dic no quedaba cuota); fotos de inundación y las 20 fotos propias.
 
 ### Lo que falta
 
 - **Fase 2, lo que queda:** probar con dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); probar `vision.py` con fotos de inundación y las 20 fotos propias; guion de la demo; volver a correr las 30 preguntas una vez (la corrida guardada es de 24/30 por la cuota).
 - **Fases 3 y 4 completas:** página "Cómo funciona la IA", celular y ES/EN, atribuciones, hosting, README final, video y Devpost.
-- **Pendientes sueltos:** decidir desde qué nivel del aviso de quebradas sube la alerta (propuesta: desde Nivel 3; hoy sube con cualquiera); la leyenda del mapa dice "Probabilidad del modelo" y la regla del proyecto es no llamarlo probabilidad; en celular la leyenda tapa el panel (Fase 3); el guion del video todavía cita AUC 0,889 y "radar de 2023"; para publicar la web en un servidor habrá que resolver cómo llega ahí el pronóstico (necesita Earth Engine).
+- **Pendientes sueltos:** la leyenda del mapa dice "Probabilidad del modelo" y la regla del proyecto es no llamarlo probabilidad; en celular la leyenda tapa el panel (Fase 3); el guion del video todavía cita AUC 0,889 y "radar de 2023"; para publicar la web en un servidor habrá que resolver cómo llega ahí el pronóstico (necesita Earth Engine).
 
 ## 5. Plan del 2 al 20 de diciembre (resumen)
 

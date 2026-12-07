@@ -168,7 +168,8 @@ def procesar_reporte(chat_id: int, lat: float, lon: float, clasificacion: dict, 
     # ¿Aviso de vecino o alerta comunitaria?
     otros = db.reportes_en_quebrada(quebrada_id, MINUTOS_SEGUNDO_REPORTE, fecha, ahora)
     personas = len({o["chat_id"] for o in otros} | {chat_id})
-    con_aviso = h.aviso_vigente(fecha=fecha).get("vigente_en_lurigancho") is True
+    # Cuenta el aviso del SENAMHI que sube la alerta de VIGÍA: Nivel 3 o más (en la Repetición, naranja o rojo)
+    con_aviso = h.aviso_vigente(fecha=fecha).get("sube_la_alerta") is True
     nivel = ALERTA_COMUNITARIA if personas >= 2 or con_aviso else AVISO_VECINO
 
     if db.ultima_alerta(quebrada_id, nivel, MINUTOS_SIN_REPETIR, fecha, ahora):

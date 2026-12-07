@@ -138,6 +138,25 @@ def test_un_aviso_para_otro_distrito_no_cuenta(datos):
     assert h.alerta("Pedregal")["nivel_alerta"] == "normal"
 
 
+@pytest.mark.parametrize("nivel, sube", [("Nivel 2", False), ("Nivel 3", True), ("Nivel 4", True), (2, False),
+                                         ("Aviso especial", True)])    # un nivel que no se entiende cuenta: mejor avisar de más
+def test_el_aviso_de_quebradas_sube_la_alerta_desde_el_nivel_3(datos, nivel, sube):
+    datos["senamhi/aviso_hoy.json"].update({"vigente": True, "cubre_lurigancho": True, "nivel": nivel})
+    aviso, a = h.aviso_vigente(), h.alerta("Pedregal")
+    assert aviso["vigente_en_lurigancho"] is True and aviso["nivel"] == nivel      # el aviso se informa siempre
+    assert aviso["sube_la_alerta"] is sube and f"Nivel {h.AVISO_NIVEL_MINIMO}" in aviso["regla_de_alerta"]
+    assert a["hay_detonante"] is sube and a["nivel_alerta"] == ("alerta alta" if sube else "normal")
+    assert a["datos_que_faltan"] == [] and a["aviso"]["nivel"] == nivel            # el asistente lo ve aunque no suba
+
+
+def test_un_aviso_viejo_no_dice_si_sube_la_alerta(datos):
+    datos["senamhi/aviso_hoy.json"].update({"vigente": True, "cubre_lurigancho": True, "nivel": "Nivel 4",
+                                            "fecha_consulta": "2026-01-01T13:00-05:00"})
+    aviso, a = h.aviso_vigente(), h.alerta("Pedregal")
+    assert aviso["desactualizado"] and aviso["vigente_en_lurigancho"] is None and aviso["sube_la_alerta"] is None
+    assert a["nivel_alerta"] == "normal" and "aviso del SENAMHI actualizado" in a["datos_que_faltan"]
+
+
 def test_con_el_pronostico_vencido_se_dice_que_falta_el_dato(datos):
     ayer = datetime.now(timezone.utc) - timedelta(days=1)
     datos["pronostico.json"]["hasta_utc"] = ayer.isoformat()

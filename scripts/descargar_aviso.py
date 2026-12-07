@@ -62,6 +62,73 @@ def numero(nivel: str) -> int:
     return int("".join(c for c in str(nivel) if c.isdigit()) or 0)
 
 
+def resumir(zonas: list, distrito, sectores: list, fecha_aviso, ahora) -> dict:
+    """Arma lo que se guarda en aviso_hoy.json a partir de los polígonos del SENAMHI (no usa internet).
+
+    zonas: polígonos del aviso (GeoJSON). distrito: geometría del límite. sectores: [(nombre, geometría)].
+    El nivel del aviso para el distrito es el más alto que, sumando las zonas de ese nivel o de uno mayor,
+    tapa al menos MIN_PCT_DISTRITO. Así una tira de "Nivel 3" en el borde no convierte en Nivel 3 un aviso
+    que en el resto del distrito es "Nivel 2".
+    """
+    dentro, vecinos = [], {}
+    for f in zonas:
+        p, g = f["properties"], shape(f["geometry"]).buffer(0)
+        parte = g.intersection(distrito)
+        if p["nombdist"] == "LURIGANCHO" and parte.area > 0:
+            dentro.append({"nivel": p["nivel"], "km2": round(parte.area * KM2_POR_GRADO2, 2), "geom": parte,
+                           "descripcion": p.get("descripcion"), "recomendacion": p.get("recomendacion")})
+        elif p["nombdist"] != "LURIGANCHO" and g.area * KM2_POR_GRADO2 >= MIN_KM2_VECINO:
+            clave = (p["nombdist"].title(), p["nombprov"].title())
+            vecinos[clave] = max(vecinos.get(clave, "Nivel 0"), p["nivel"], key=numero)
+
+    def pct_del_distrito(partes) -> float:
+        return round(100 * unary_union([z["geom"] for z in partes]).area / distrito.area, 1) if partes else 0.0
+
+    cubierto = unary_union([z["geom"] for z in dentro]) if dentro else None
+    pct = pct_del_distrito(dentro)
+    cubre = pct >= MIN_PCT_DISTRITO
+    niveles = sorted({numero(z["nivel"]) for z in dentro})
+    # % del distrito con zonas de cada nivel o de uno mayor: {2: 30.3, 3: 0.3}
+    pct_desde = {n: pct_del_distrito([z for z in dentro if numero(z["nivel"]) >= n]) for n in niveles}
+    cuenta = max((n for n in niveles if pct_desde[n] >= MIN_PCT_DISTRITO), default=None)   # nivel que vale para el distrito
+    mayor = max(dentro, key=lambda z: numero(z["nivel"]), default=None)                     # el más alto que aparece
+    del_nivel = next((z for z in sorted(dentro, key=lambda z: -z["km2"]) if numero(z["nivel"]) == cuenta), None)
+    en_el_borde = mayor["nivel"] if mayor and (cuenta is None or numero(mayor["nivel"]) > cuenta) else None
+    toca = sorted(nombre for nombre, g in sectores if dentro and g.intersects(cubierto))
+    lista_vecinos = [{"distrito": d, "provincia": pr, "nivel": n} for (d, pr), n in sorted(vecinos.items())]
+
+    if cubre:
+        nota = f"El aviso del {fecha_aviso} cubre el {pct} % de Lurigancho-Chosica (Nivel {cuenta})."
+        if en_el_borde:
+            nota += (f" Además hay una zona de {en_el_borde} que tapa solo el {pct_desde[numero(en_el_borde)]} % del "
+                     f"distrito: no llega al mínimo de {MIN_PCT_DISTRITO} % (valor provisional) y no cambia el nivel.")
+    elif dentro:
+        nota = (f"El aviso del {fecha_aviso} solo toca el borde de Lurigancho-Chosica ({pct} % del distrito, "
+                f"{mayor['nivel']}), junto a: {', '.join(toca) or 'ningún sector'}. No se cuenta como aviso para el "
+                f"distrito (mínimo {MIN_PCT_DISTRITO} %, valor provisional).")
+    else:
+        nota = f"El aviso del {fecha_aviso} no incluye ninguna zona de Lurigancho-Chosica."
+    if lista_vecinos:
+        nota += " Distritos vecinos con aviso: " + ", ".join(f"{v['distrito']} ({v['nivel']})" for v in lista_vecinos) + "."
+
+    detalle = del_nivel or mayor   # la descripción y la recomendación del nivel que vale; si no cubre, las del borde
+    return {
+        "vigente": cubre, "cubre_lurigancho": cubre,
+        "fecha_consulta": ahora.isoformat(timespec="minutes"), "fecha_aviso": fecha_aviso,
+        "nivel": f"Nivel {cuenta}" if cubre else None,
+        "inicio": fecha_aviso if cubre else None, "fin": None,   # el servidor solo da el día del aviso, no la hora de fin
+        "pct_distrito": pct, "minimo_pct_para_contar": MIN_PCT_DISTRITO,
+        "pct_por_nivel_o_mayor": {f"Nivel {n}": p for n, p in pct_desde.items()},
+        "nivel_en_el_borde": en_el_borde,
+        "sectores_que_toca": toca,
+        "distritos_vecinos": lista_vecinos,
+        "descripcion": detalle["descripcion"] if detalle else None,
+        "recomendacion": detalle["recomendacion"] if detalle else None,
+        "fuente": FUENTE, "url": PAGINA, "servicio": f"{SERVIDOR} (capa {CAPA})",
+        "archivo": None, "nota": nota,
+    }
+
+
 def main():
     limite = json.loads((DATA / "limite.geojson").read_text(encoding="utf-8"))
     distrito = unary_union([shape(f["geometry"]) for f in limite["features"]])
@@ -78,50 +145,8 @@ def main():
     muestra = zonas or pedir(cliente, {**base, "maxFeatures": 1})
     fecha_aviso = str(muestra[0]["properties"]["fecha"]).rstrip("Z") if muestra else None
 
-    dentro, vecinos = [], {}
-    for f in zonas:
-        p, g = f["properties"], shape(f["geometry"]).buffer(0)
-        parte = g.intersection(distrito)
-        if p["nombdist"] == "LURIGANCHO" and parte.area > 0:
-            dentro.append({"nivel": p["nivel"], "km2": round(parte.area * KM2_POR_GRADO2, 2), "geom": parte,
-                           "descripcion": p.get("descripcion"), "recomendacion": p.get("recomendacion")})
-        elif p["nombdist"] != "LURIGANCHO" and g.area * KM2_POR_GRADO2 >= MIN_KM2_VECINO:
-            clave = (p["nombdist"].title(), p["nombprov"].title())
-            vecinos[clave] = max(vecinos.get(clave, "Nivel 0"), p["nivel"], key=numero)
-
-    cubierto = unary_union([z["geom"] for z in dentro]) if dentro else None
-    pct = round(100 * cubierto.area / distrito.area, 1) if dentro else 0.0
-    cubre = pct >= MIN_PCT_DISTRITO
-    mayor = max(dentro, key=lambda z: numero(z["nivel"]), default=None)
-    toca = sorted(nombre for nombre, g in sectores if dentro and g.intersects(cubierto))
-    lista_vecinos = [{"distrito": d, "provincia": pr, "nivel": n} for (d, pr), n in sorted(vecinos.items())]
-
-    ahora = datetime.now(LIMA)
-    if cubre:
-        nota = (f"El aviso del {fecha_aviso} cubre el {pct} % de Lurigancho-Chosica ({mayor['nivel']} como máximo).")
-    elif dentro:
-        nota = (f"El aviso del {fecha_aviso} solo toca el borde de Lurigancho-Chosica ({pct} % del distrito, "
-                f"{mayor['nivel']}), junto a: {', '.join(toca) or 'ningún sector'}. No se cuenta como aviso para el "
-                f"distrito (mínimo {MIN_PCT_DISTRITO} %, valor provisional).")
-    else:
-        nota = f"El aviso del {fecha_aviso} no incluye ninguna zona de Lurigancho-Chosica."
-    if lista_vecinos:
-        nota += " Distritos vecinos con aviso: " + ", ".join(f"{v['distrito']} ({v['nivel']})" for v in lista_vecinos) + "."
-
-    aviso = {
-        "vigente": cubre, "cubre_lurigancho": cubre,
-        "fecha_consulta": ahora.isoformat(timespec="minutes"), "fecha_aviso": fecha_aviso,
-        "nivel": mayor["nivel"] if cubre else None,
-        "inicio": fecha_aviso if cubre else None, "fin": None,   # el servidor solo da el día del aviso, no la hora de fin
-        "pct_distrito": pct, "minimo_pct_para_contar": MIN_PCT_DISTRITO,
-        "nivel_en_el_borde": mayor["nivel"] if dentro and not cubre else None,
-        "sectores_que_toca": toca,
-        "distritos_vecinos": lista_vecinos,
-        "descripcion": mayor["descripcion"] if mayor else None,
-        "recomendacion": mayor["recomendacion"] if mayor else None,
-        "fuente": FUENTE, "url": PAGINA, "servicio": f"{SERVIDOR} (capa {CAPA})",
-        "archivo": None, "nota": nota,
-    }
+    aviso = resumir(zonas, distrito, sectores, fecha_aviso, datetime.now(LIMA))
+    nota = aviso["nota"]
     SALIDA.write_text(json.dumps(aviso, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(nota)
     print(f"✔ {SALIDA.relative_to(DATA.parent)} (consulta: {aviso['fecha_consulta']})")

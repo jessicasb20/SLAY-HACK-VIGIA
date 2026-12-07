@@ -71,11 +71,11 @@ A report is a photo followed by the sender's location. Gemini vision classifies 
 
 - **No notice:** nothing in the photo, low severity, or no confirmed ravine within 300 m. The report still appears on the map.
 - **Neighbour notice:** one report of a debris flow or flood with medium or high severity. Subscribers of the sectors downstream on the same ravine get a message that says it is not confirmed.
-- **Community alert:** two reports from different people on the same ravine within 30 minutes, or one report while a SENAMHI notice is in force for the district.
+- **Community alert:** two reports from different people on the same ravine within 30 minutes, or one report while a SENAMHI notice of level 3 or higher is in force for the district.
 
 Safeguards: forwarded photos and screenshots are rejected; a photo without a location within 10 minutes is dropped; at most 3 reports per person per hour; the same ravine does not repeat the same level within 20 minutes; nobody is notified if Gemini fails; messages never tell people to evacuate and never give arrival times; reports made in replay mode only reach subscribers who are in the same replay. Every report and every notice sent is stored in SQLite (`vigia.db`, local, not in git) and shown in the web app: the **Avisos** tab is a timeline of the notices sent, and reports are drawn on the map as "no verificado" (not verified) with their downstream route. These thresholds were chosen by the team and have not been calibrated against real events.
 
-The bot also checks every 30 minutes whether the alert level of a subscribed sector went up (new SENAMHI notice or forecast above the rain threshold) and messages its subscribers once.
+The bot also checks every 30 minutes whether the alert level of a subscribed sector went up and messages its subscribers once. The level goes up when SENAMHI's ravine-activation notice for the district is level 3 or higher (the notice has levels 2, 3 and 4; a level 2 notice is reported but does not raise the level), or when the forecast inside the district reaches 15 mm in 48 hours. Both thresholds are team decisions, not calibrated values.
 
 Privacy: the database stores the Telegram chat number (needed to send notices) and nothing else about the person: no names, phone numbers or photos. Only the image goes to Gemini, re-encoded without its metadata. The public API rounds report coordinates to about 100 m and never returns chat numbers.
 

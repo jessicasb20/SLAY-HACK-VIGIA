@@ -292,4 +292,7 @@ def aviso():
     ruta = DATA / "senamhi" / "aviso_hoy.json"
     if not ruta.exists():
         return {"vigente": False, "nota": "Sin aviso guardado"}
-    return json.loads(ruta.read_text(encoding="utf-8"))
+    # Además de lo que dice el SENAMHI, la regla de VIGÍA: el aviso sube la alerta desde el Nivel 3
+    return {**json.loads(ruta.read_text(encoding="utf-8")),
+            "sube_la_alerta": herramientas.aviso_vigente().get("sube_la_alerta"),
+            "nivel_minimo_para_alerta": herramientas.AVISO_NIVEL_MINIMO}

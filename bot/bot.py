@@ -133,6 +133,8 @@ def resumen_alerta(ubicacion: str, fecha: str = "") -> str:
             estado = "el aviso guardado está desactualizado: no se sabe si hoy hay aviso"
         elif aviso.get("vigente_en_lurigancho"):
             estado = f"vigente para el distrito ({aviso.get('nivel')})"
+            if aviso.get("sube_la_alerta") is False:
+                estado += f"; no sube el nivel de alerta de VIGÍA, que cuenta el aviso desde el Nivel {h.AVISO_NIVEL_MINIMO}"
         else:
             estado = "sin aviso vigente para el distrito"
         lineas.append(f"Aviso del SENAMHI: {estado}. Dato: {asistente.hora_legible(aviso.get('hora_dato'))}.")

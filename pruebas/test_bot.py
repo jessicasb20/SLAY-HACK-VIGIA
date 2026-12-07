@@ -75,7 +75,8 @@ def ia(monkeypatch):
     monkeypatch.setattr(bot, "clasificar_foto", lambda datos: recibidas.append(datos) or dict(vio))
     de_verdad = avisos.h.aviso_vigente       # en modo Repetición vale el aviso de verdad de marzo de 2023
     monkeypatch.setattr(avisos.h, "aviso_vigente", lambda ubicacion="", fecha="": de_verdad(ubicacion, fecha) if fecha
-                        else {**de_verdad(ubicacion), "vigente_en_lurigancho": False, "desactualizado": False})
+                        else {**de_verdad(ubicacion), "vigente_en_lurigancho": False, "sube_la_alerta": False,
+                              "desactualizado": False})
     db.suscribir(ABAJO_1, "S030", "Pedregal Alto")
     db.suscribir(ABAJO_2, "S018", "La Rivera")
     return SimpleNamespace(vio=vio, recibidas=recibidas)

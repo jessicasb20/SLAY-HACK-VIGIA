@@ -48,6 +48,11 @@ MIN_DIST_QUEBRADA_M = 100    # igual que en scripts/ee_espacios.py
 MAX_DIST_REPORTE_M = 300     # PROVISIONAL: un punto se asigna a una quebrada si está a menos de esto del cauce
 HORAS_REPORTES = 24          # los reportes de vecinos más viejos que esto ya no se muestran
 AVISO_HORAS_VALIDO = 24      # el aviso de quebradas del SENAMHI sale cada día: una consulta más vieja ya no cuenta
+# El aviso de quebradas del SENAMHI tiene "Nivel 2", "Nivel 3" y "Nivel 4". Sube el nivel de alerta de VIGÍA
+# desde este nivel (decisión de Jessica, 6 dic 2026). Con Nivel 2 ("estar atentos a la información oficial")
+# el aviso se informa igual, pero no es detonante: si lo fuera, los 25 sectores de riesgo alto pasarían a
+# "alerta alta" con el aviso más bajo que existe. No está calibrado: el SENAMHI no guarda el histórico.
+AVISO_NIVEL_MINIMO = 3
 NIVELES_ALERTA = ["normal", "atención", "alerta", "alerta alta"]
 # Modo Repetición: de marzo de 2023 solo queda el aviso METEOROLÓGICO de lluvia del SENAMHI (amarillo,
 # naranja, rojo), no el de activación de quebradas. Cuenta como detonante desde este nivel (3 = naranja).
@@ -323,10 +328,19 @@ def _aviso_desactualizado(fecha_consulta) -> bool:
     return (datetime.now(timezone.utc) - consulta).total_seconds() > AVISO_HORAS_VALIDO * 3600
 
 
+def _numero_de_nivel(nivel):
+    """'Nivel 3' -> 3; 3 -> 3; None o un texto sin número -> None."""
+    m = re.search(r"\d+", str(nivel if nivel is not None else ""))
+    return int(m.group()) if m else None
+
+
 def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
     """Aviso de activación de quebradas del SENAMHI (data/senamhi/aviso_hoy.json, lo baja scripts/descargar_aviso.py).
 
-    Con fecha (modo Repetición) devuelve el aviso meteorológico de lluvia de ese día de marzo de 2023.
+    "vigente_en_lurigancho" dice si hay aviso para el distrito, del nivel que sea; "sube_la_alerta" dice si
+    además cuenta como detonante para VIGÍA (desde AVISO_NIVEL_MINIMO).
+    Con fecha (modo Repetición) devuelve el aviso meteorológico de lluvia de ese día de marzo de 2023; ahí
+    "vigente_en_lurigancho" y "sube_la_alerta" valen lo mismo: aviso naranja o rojo.
     """
     if fecha:
         dia = _dia_repeticion(fecha)
@@ -335,6 +349,7 @@ def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
         a, mayor = dia["aviso"], max(dia["aviso"]["avisos"], key=lambda x: x["nivel"], default=None)
         return {
             "hay_dato": True, "vigente_en_lurigancho": a["nivel"] >= REPETICION_NIVEL_MINIMO,
+            "sube_la_alerta": a["nivel"] >= REPETICION_NIVEL_MINIMO,
             "nivel": a["color"] if a["nivel"] > 1 else None,
             "inicio": mayor["vigencia_del_aviso"][0] if mayor else None,
             "fin": mayor["vigencia_del_aviso"][1] if mayor else None,
@@ -351,10 +366,17 @@ def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
         return {"hay_dato": False, "mensaje": "No hay ningún aviso del SENAMHI guardado.", "aviso_legal": AVISO_LEGAL}
     viejo = _aviso_desactualizado(a.get("fecha_consulta"))
     vigente = bool(a.get("vigente") and a.get("cubre_lurigancho"))
+    numero = _numero_de_nivel(a.get("nivel"))
+    # Si hay aviso pero no se puede leer su nivel (el SENAMHI cambió el formato), cuenta: mejor avisar de más
+    sube = vigente and (numero is None or numero >= AVISO_NIVEL_MINIMO)
     r = {
         "hay_dato": True,
         # Si la consulta es vieja no se sabe si hoy hay aviso: None, no False
         "vigente_en_lurigancho": None if viejo else vigente, "nivel": a.get("nivel") if vigente and not viejo else None,
+        "sube_la_alerta": None if viejo else sube,
+        "regla_de_alerta": f"El aviso de quebradas del SENAMHI sube el nivel de alerta de VIGÍA desde el Nivel "
+                           f"{AVISO_NIVEL_MINIMO} (lo decidió el equipo; no está calibrado con eventos pasados). Un aviso "
+                           f"de nivel menor se informa, pero no cambia el nivel de alerta.",
         "desactualizado": viejo,
         "inicio": a.get("inicio"), "fin": a.get("fin"), "nota": a.get("nota"),
         "alcance": "VIGÍA usa el aviso a nivel de distrito: si cubre Lurigancho-Chosica, vale igual para todos sus sectores.",
@@ -366,7 +388,8 @@ def aviso_vigente(ubicacion: str = "", fecha: str = "") -> dict:
                         "aviso. VIGÍA lo vuelve a bajar solo al abrir la web o el bot; si sigue así, el servidor del "
                         "SENAMHI no está respondiendo: hay que mirar su página.")
     # Detalle que guarda scripts/descargar_aviso.py: qué parte del distrito cubre y qué pasa en los distritos vecinos
-    for campo in ("fecha_aviso", "pct_distrito", "sectores_que_toca", "distritos_vecinos", "descripcion", "recomendacion"):
+    for campo in ("fecha_aviso", "pct_distrito", "nivel_en_el_borde", "sectores_que_toca", "distritos_vecinos",
+                  "descripcion", "recomendacion"):
         if a.get(campo) not in (None, [], ""):
             r[campo] = a[campo]
     return r
@@ -669,8 +692,8 @@ def que_hacer(nivel: str = "normal", peligro: str = "huaico") -> dict:
 def alerta(ubicacion: str, fecha: str = "") -> dict:
     """Nivel de alerta de VIGÍA para un sector: junta el riesgo del terreno con lo que puede detonarlo.
 
-    Hay detonante si el SENAMHI tiene un aviso vigente para el distrito o si el pronóstico supera el
-    umbral de lluvia. Sin detonante el nivel es "normal". Con detonante depende del riesgo del sector:
+    Hay detonante si el SENAMHI tiene un aviso vigente para el distrito de Nivel 3 o más (AVISO_NIVEL_MINIMO)
+    o si el pronóstico supera el umbral de lluvia. Sin detonante el nivel es "normal". Con detonante depende del riesgo del sector:
     bajo → "atención", medio → "alerta", alto → "alerta alta".
     VIGÍA nunca emite una "alarma" (no sabe si un huaico ya está bajando): eso lo hacen las autoridades.
     Con fecha (modo Repetición) usa el aviso y el pronóstico de ese día de marzo de 2023.
@@ -686,7 +709,7 @@ def alerta(ubicacion: str, fecha: str = "") -> dict:
         faltan.append("aviso del SENAMHI")
     elif aviso.get("desactualizado"):
         faltan.append("aviso del SENAMHI actualizado")
-    elif aviso["vigente_en_lurigancho"]:
+    elif aviso["sube_la_alerta"]:
         razones.append(f"aviso del SENAMHI vigente ({str(aviso['nivel']).replace('Nivel', 'nivel')})"
                        if not aviso.get("fin") else
                        f"aviso del SENAMHI vigente (nivel {aviso['nivel']}) hasta {aviso['fin']}")
