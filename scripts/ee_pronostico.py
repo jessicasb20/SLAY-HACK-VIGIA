@@ -12,7 +12,6 @@ Correr desde la raíz del repo:
     uv run python scripts/ee_pronostico.py
 """
 import json
-import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -20,6 +19,8 @@ from pathlib import Path
 import ee
 from dotenv import load_dotenv
 from shapely.geometry import shape
+
+from ee_sesion import iniciar
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "data"
@@ -45,7 +46,7 @@ def ultima_corrida_completa(col):
 
 
 def main():
-    ee.Initialize(project=os.getenv("EE_PROJECT"))
+    iniciar()   # sesión local en las PCs; cuenta de servicio en el servidor (scripts/ee_sesion.py)
     limite = json.loads((DATA / "limite.geojson").read_text(encoding="utf-8"))
     sectores = json.loads((DATA / "sectores.geojson").read_text(encoding="utf-8"))
     aoi = ee.Geometry(limite["features"][0]["geometry"])

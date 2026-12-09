@@ -1,0 +1,35 @@
+# Lo que NO entra en la imagen del servidor (Dockerfile).
+# Lo importante: ningún secreto, ninguna base de datos y nada que el servidor no use.
+
+# Secretos: las claves se ponen en el panel del hosting, nunca dentro de la imagen
+.env
+.env.*
+
+# Entorno de la PC y git
+.venv/
+.git/
+.gitignore
+.gitattributes
+.claude/
+.vscode/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# Bases de datos locales (suscriptores y reportes de cada PC)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Pruebas y documentos: el servidor no los usa
+pruebas/
+docs/
+*.md
+Dockerfile
+.dockerignore
+
+# Datos que cada servidor baja solo al arrancar (app/actualizar.py) y descargas crudas
+data/raw/
+data/pronostico.json
+data/senamhi/aviso_hoy.json
