@@ -36,8 +36,14 @@ def base(monkeypatch):
     return db
 
 
-def reportar(chat, punto=ARRIBA, clasificacion=None, minutos=0, fecha=""):
-    return avisos.procesar_reporte(chat, *punto, clasificacion or foto(), fecha, T0 + timedelta(minutes=minutos))
+def reportar(chat, punto=ARRIBA, clasificacion=None, minutos=0, fecha="", ahora=None):
+    return avisos.procesar_reporte(chat, *punto, clasificacion or foto(), fecha, ahora or T0 + timedelta(minutes=minutos))
+
+
+def recien():
+    """La hora de verdad. La API (app/main.py) muestra los reportes de las últimas horas contando desde el reloj
+    real, así que sus pruebas reportan "ahora": con la hora fija T0 dejaban de pasar al día siguiente."""
+    return datetime.now(db.LIMA)
 
 
 # ------------------------------ base de datos ------------------------------
@@ -269,7 +275,7 @@ def test_se_avisa_solo_cuando_el_nivel_sube(base, monkeypatch):
 
 def test_la_api_publica_el_punto_aproximado_y_nunca_el_chat(base):
     from app import main
-    reportar(VECINA)
+    reportar(VECINA, ahora=recien())
     reportes = main.reportes()["reportes"]
     assert len(reportes) == 1 and reportes[0]["estado"] == "no verificado" and reportes[0]["aviso"] == avisos.AVISO_VECINO
     assert (reportes[0]["lat"], reportes[0]["lon"]) == (-11.922, -76.702)          # redondeado: unos 100 m
@@ -283,7 +289,7 @@ def test_la_api_publica_el_punto_aproximado_y_nunca_el_chat(base):
 
 def test_el_recorrido_de_un_reporte_sale_sin_el_punto_exacto(base):
     from app import main
-    reportar(VECINA)
+    reportar(VECINA, ahora=recien())
     numero = main.reportes()["reportes"][0]["id"]
     assert set(main.reportes()["reportes"][0]["sectores_aguas_abajo"]) >= {"S030", "S018"}
     r = main.recorrido_de_reporte(numero)

@@ -187,7 +187,13 @@ async def enviar_avisos(bot, mensajes: list) -> dict:
 # ------------------------------ comandos ------------------------------
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Bienvenida. Si llega desde el enlace o el QR de un sector de la web (t.me/<bot>?start=s_S012), además
+    suscribe a ese sector: la persona ya lo eligió en la web y solo tocó "Iniciar"."""
+    pedido = context.args[0] if context.args else ""
+    sector = h.buscar_sector(pedido[2:]) if pedido.startswith("s_") else {}
     await responder(update, BIENVENIDA, teclado=SIN_TECLADO)
+    if sector.get("como") == "id del sector":          # solo un id exacto: aquí no se adivina por nombre
+        await suscribir_a(update, context, sector["sector"]["id"])
 
 
 async def suscribir_a(update: Update, context: ContextTypes.DEFAULT_TYPE, ubicacion: str):

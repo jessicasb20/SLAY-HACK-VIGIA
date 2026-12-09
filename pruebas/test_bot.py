@@ -124,6 +124,18 @@ def test_suscribir_por_nombre_y_darse_de_baja():
     assert "Ya no recibirás avisos" in chat.comando(bot.baja) and db.suscripciones(VECINA) == []
 
 
+def test_el_enlace_o_el_qr_de_un_sector_de_la_web_suscribe_al_entrar():
+    chat = Chat(VECINA)
+    respuesta = chat.comando(bot.start, "s_S030")            # t.me/<bot>?start=s_S030
+    assert chat.respuestas[0] == bot.BIENVENIDA and "Listo" in respuesta and "Pedregal Alto" in respuesta
+    assert [s["sector_id"] for s in db.suscripciones(VECINA)] == ["S030"]
+    # Un /start normal, o con algo que no es un id de sector, solo saluda
+    otro = Chat(ABAJO_1)
+    assert otro.comando(bot.start) == bot.BIENVENIDA
+    assert otro.comando(bot.start, "s_Pedregal") == bot.BIENVENIDA and otro.comando(bot.start, "s_S999") == bot.BIENVENIDA
+    assert db.suscripciones(ABAJO_1) == []
+
+
 def test_suscribir_sin_nombre_pregunta_y_acepta_la_ubicacion_o_el_texto():
     chat = Chat(VECINA)
     assert "¿De qué zona" in chat.comando(bot.suscribir) and chat.teclados[-1] is bot.PEDIR_UBICACION
