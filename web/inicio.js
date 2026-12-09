@@ -448,6 +448,7 @@ document.addEventListener("vigia:dia", () => {
   pintarMiSector();
   if (fichaId && ultimoPanel === "panel-ficha") abrirFicha(fichaId, { volar: false });
 });
+document.addEventListener("vigia:avisos", pintarResumen);   // llegó un reporte o un aviso nuevo: cambia la cuenta de "Hoy"
 setInterval(() => { pintarResumen(); pintarMiSector(); }, 5 * 60 * 1000);
 // Un enlace con ?sector=Pedregal Alto abre de frente la ficha de ese sector (hay que esperar a que carguen)
 function abrirSectorDelEnlace() {

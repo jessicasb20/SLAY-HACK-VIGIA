@@ -1508,7 +1508,7 @@ fetch("/api/datos").then(r => r.json()).then(d => {
 // vio la IA en la foto y si se avisó a los suscriptores aguas abajo. Ninguno está verificado, y así se dice en cada uno.
 const HORAS_AVISOS = 48, SEGUNDOS_ENTRE_CARGAS = 30;
 const colorAviso = nivel => ({ "alerta comunitaria": PALETA.alertaComunitaria, "aviso de vecino": PALETA.avisoVecino }[nivel]);
-let reportes = [], avisosEnviados = [], avisosPintados = "";
+let reportes = [], avisosEnviados = [], avisosPintados = "", diaDeLosAvisos = null;
 // Etiqueta rellena; la de "subió el nivel de alerta" va solo con borde para distinguirla de las de reportes
 const etiqueta = (texto, color, hueca) => `<span class="etq${hueca ? " hueca" : ""}"${color ? ` style="--c:${color}"` : ""}>${esc(texto)}</span>`;
 // Las filas de las líneas de tiempo también se abren con el teclado
@@ -1616,11 +1616,14 @@ async function cargarAvisos() {
   }
   const nuevo = JSON.stringify([dia, r.reportes, a.alertas]);
   if (nuevo === avisosPintados) return;            // nada cambió: no se vuelve a pintar
+  const llegoAlgo = avisosPintados && diaDeLosAvisos === dia;   // ya había una lista de este mismo día y cambió
   avisosPintados = nuevo;
+  diaDeLosAvisos = dia;
   reportes = r.reportes;
   avisosEnviados = a.alertas;
   pintarReportesEnMapa();
   pintarAvisos(r.nota, a.reglas);
+  if (llegoAlgo) document.dispatchEvent(new Event("vigia:avisos"));   // web/inicio.js actualiza la cuenta de "Hoy"
 }
 cargarAvisos();
 setInterval(cargarAvisos, SEGUNDOS_ENTRE_CARGAS * 1000);
