@@ -1,33 +1,40 @@
 # VIGÍA · SLAY HACKS: contexto del proyecto
 
-> Actualizado: lunes 7 de diciembre de 2026, 00:20 (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás (en Claude Code basta con abrir la carpeta del proyecto: lee `CLAUDE.md` solo).
+> Actualizado: miércoles 9 de diciembre de 2026 (Lima). El detalle técnico al día está en `CLAUDE.md` del repo. Para continuar en otro chat: pega este archivo al inicio y di en qué paso estás (en Claude Code basta con abrir la carpeta del proyecto: lee `CLAUDE.md` solo).
 
 ## 0. Dónde estamos y por dónde seguir
 
-**Estado al lun 7 dic, 01:15.** La web tiene diseño nuevo (oscuro, con el chat en un botón redondo; detalle en la sección 4, "Rediseño de la web"). Fase 1 terminada. De la Fase 2 ya está escrito y subido todo el código (bot, base de datos, "la quebrada avisa", pestaña "Avisos" y reportes en el mapa, datos del día automáticos, aviso del SENAMHI desde el Nivel 3). Pasan las 180 pruebas automáticas. Avance estimado: 55 a 60 % (estimación). Último commit en GitHub: `Web redesign: dark map, floating panels and chat button`. No hay cambios sin subir.
+**Estado al mié 9 dic.** Todo el código de las Fases 1, 2 y 3 está escrito y subido a GitHub, y pasan las 241 pruebas automáticas. La web ya no es solo un mapa: tiene el panel "Hoy", la ficha de cada sector, el reporte con foto desde la web, la página "Cómo funciona la IA", español e inglés, y ajustes de accesibilidad (detalle en la sección 4, "Web app completa"). También están el README final en inglés, el texto para Devpost (`docs/devpost.md`), 13 capturas de pantalla en inglés (`docs/capturas/`) y la guía para publicar gratis (`docs/despliegue.md`). Avance estimado: **alrededor de 80 %** (estimación, no una medida). Lo que falta ya no es código: son pruebas con personas y celulares de verdad, publicar la web, el guion y el video.
 
 **Cómo abrir las cosas (PowerShell, en la carpeta del proyecto):**
 
 ```powershell
-uv run uvicorn app.main:app --reload     # la web: abrir http://127.0.0.1:8000 (dejar la ventana abierta; Ctrl + C para apagar)
+uv sync                                  # una vez después de bajar los cambios (hay librerías nuevas)
+uv run uvicorn app.main:app --reload     # la web: abrir http://localhost:8000 (dejar la ventana abierta; Ctrl + C para apagar)
 uv run python bot/bot.py                 # el bot de Telegram, en otra ventana (en UNA sola PC a la vez)
-uv run pytest                            # las pruebas automáticas (8 segundos, no gastan Gemini)
+uv run pytest                            # las pruebas automáticas (unos 15 segundos, no gastan Gemini)
 ```
 
-**Lo siguiente, en este orden:**
+Ojo: abrir la web con `localhost`, no con `127.0.0.1`. El botón "Iniciar sesión con Google" solo funciona en las direcciones registradas.
 
-1. **Correr las 30 preguntas una sola vez** (la cuota de Gemini se reinicia hacia las 03:00): `uv run python scripts/probar_asistente.py --pausa 12`. Gasta unos 70 de los 500 pedidos del día. Después hay que LEER las respuestas, no solo el puntaje: falta comprobar con Gemini de verdad que dice siempre el nivel de alerta y la pregunta 15 (reportes de vecinos). Lo guardado ahora es 24 de 30 por falta de cuota.
-2. **Probar "la quebrada avisa" con dos celulares** (nunca se ha hecho de verdad). Con el bot y la web prendidos: en el celular de "abajo", `/suscribir Pedregal`; en el de "arriba", mandar una foto tomada por uno mismo (no reenviada) y luego la ubicación de la parte alta de la quebrada Pedregal (-11.9221, -76.7023; falta comprobar que Telegram deja elegir el punto moviendo el pin). Debe llegar el aviso al celular de abajo y verse en la pestaña "Avisos" y en el mapa. Probar también que una foto reenviada y una de calle seca no avisan a nadie. Cada foto gasta cuota de Gemini.
+**Lo siguiente, en este orden (todo esto lo tienen que hacer Jessica o Eduardo: son sus cuentas y sus celulares):**
+
+1. **Activar el reporte con foto desde la web.** Crear el identificador gratuito de Google (pasos en `docs/despliegue.md`, sección del identificador de Google; no pide tarjeta) y ponerlo en el `.env` como `GOOGLE_CLIENT_ID`. Sin eso la web no deja reportar y manda a Telegram. Después, probar un reporte de verdad desde `http://localhost:8000`: nunca se ha probado con una cuenta de Google real.
+2. **Probar "la quebrada avisa" con dos celulares** (nunca se ha hecho de verdad). Con el bot y la web prendidos: en el celular de "abajo", `/suscribir Pedregal` (o escanear el QR de la ficha de Pedregal Alto en la web); en el de "arriba", mandar una foto tomada por uno mismo (no reenviada) y luego la ubicación de la parte alta de la quebrada Pedregal (-11.9221, -76.7023; falta comprobar que Telegram deja elegir el punto moviendo el pin). Debe llegar el aviso al celular de abajo y verse en la pestaña "Avisos" y en el mapa. Probar también que una foto reenviada y una de calle seca no avisan a nadie. Cada foto gasta cuota de Gemini.
 3. **Probar la clasificación de fotos** con fotos de inundación y las 20 fotos propias (calle mojada, de noche, borrosas): `uv run python scripts/probar_vision.py carpeta_con_fotos`.
-4. **Guion de la demo** con dos celulares (y ensayarlo en modo Repetición: `/repeticion 13` en LOS DOS celulares).
-5. **Fase 3** (lun 14 – jue 17, se puede adelantar): página "Cómo funciona la IA", botón ES/EN, atribuciones, hosting, README final (la web en celular ya está hecha con el rediseño; falta verla en un celular de verdad). Para el hosting hay que resolver cómo llega el pronóstico de lluvia al servidor (necesita Earth Engine).
+4. **Ver la web en un celular de verdad** (Android y, si se puede, iPhone). Solo se ha visto en la PC simulando un celular.
+5. **Publicar la web** siguiendo `docs/despliegue.md` (Railway, plan gratuito; unos 50 minutos). No se ha publicado ni se ha armado el servidor: es la parte con más riesgo de sorpresas.
+6. **Guion de la demo y video** (no están hechos).
+7. **Devpost:** copiar los textos de `docs/devpost.md`, subir las capturas y poner los enlaces del video y de la web. Antes de enviar, volver a mirar la comparación con SILVIA, Geoquebradas, SISMATE y Yape: sale de las notas del equipo de inicios de diciembre.
 
 **Esperan respuesta de Jessica:**
-- Cómo llamar en la leyenda del mapa a la capa "Probabilidad del modelo" (la regla del proyecto es no decirle probabilidad al índice). Sin tocar.
-- Si el rediseño de la web le gusta así o quiere cambios (puede mandar más imágenes de referencia). Lo que Claude eligió sin preguntar está en la sección 4, "Rediseño de la web".
-- Dos cosas que Claude hizo por su cuenta y Jessica puede revertir: (a) `data/pronostico.json` y `data/senamhi/aviso_hoy.json` salieron de git, porque ahora cada PC los baja sola; (b) en "la quebrada avisa", un solo reporte pasa a "alerta comunitaria" solo si el aviso del SENAMHI es Nivel 3 o más.
+- Cómo llamar en español a la capa "Probabilidad del modelo" de la pestaña Capas (la regla del proyecto es no decirle probabilidad al índice). En inglés ya dice "Model score (per pixel)". El español sigue sin tocar.
+- Si le gusta la web así: ahora el panel "Hoy" sale abierto al entrar. Lo que Claude eligió sin preguntar está en la sección 4.
+- Quechua y aymara: **no se agregaron.** El selector de idioma permite sumar un idioma con un solo archivo, pero un aviso mal traducido es peor que ninguno; hace falta que lo revise una persona que hable el idioma. Queda como "próximo paso" en Devpost.
+- Dos cosas que Claude hizo por su cuenta en la Fase 2 y Jessica puede revertir: (a) `data/pronostico.json` y `data/senamhi/aviso_hoy.json` salieron de git, porque ahora cada PC los baja sola; (b) en "la quebrada avisa", un solo reporte pasa a "alerta comunitaria" solo si el aviso del SENAMHI es Nivel 3 o más.
+- Dos elecciones del reporte web: máximo 12 fotos por hora desde una misma conexión, y se puede elegir una foto de la galería (en Telegram las reenviadas se rechazan; en la web no hay forma de saberlo).
 
-**Para Eduardo, al bajar los cambios:** `uv sync` (hay una librería nueva para el bot). Si `git pull` se queja de los dos archivos de datos del día: `git checkout -- data/pronostico.json data/senamhi/aviso_hoy.json` y repetir el pull. Falta confirmar que usa el token de su propio bot de prueba.
+**Para Eduardo, al bajar los cambios:** `git pull --rebase` y luego `uv sync` (hay tres librerías nuevas: para el código QR y para verificar la cuenta de Google). Si `git pull` se queja de los dos archivos de datos del día: `git checkout -- data/pronostico.json data/senamhi/aviso_hoy.json` y repetir el pull. Falta confirmar que usa el token de su propio bot de prueba.
 
 ## 1. Qué es
 
@@ -74,12 +81,12 @@ uv run pytest                            # las pruebas automáticas (8 segundos,
 - **Repo:** https://github.com/jessicasb20/SLAY-HACK-VIGIA (público). Eduardo es colaborador.
 - **Carpeta local:** Jessica en `C:\Users\USUARIO\Documents\vigia`; Eduardo en `C:\Users\eduar\Documents\SLAY-HACK-VIGIA`.
 - **Entorno:** `uv` con Python **3.12.16** fijado (`.python-version`, `uv.lock`). Las dos PCs tienen las mismas versiones.
-  - Correr: `uv run python ...` y `uv run uvicorn app.main:app --reload` (web en http://127.0.0.1:8000).
+  - Correr: `uv run python ...` y `uv run uvicorn app.main:app --reload` (web en http://localhost:8000).
   - Librerías nuevas: `uv add nombre`, nunca `pip install`.
   - Rutina: `git pull --rebase` → `uv sync` → trabajar → commit → push.
-- **Secretos:** solo en `.env` (no se sube). Variables: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.6-flash`, `TELEGRAM_BOT_TOKEN`, `EE_PROJECT=vigia-chosica`. Plantilla en `.env.example`. Opcional: `VIGIA_DB` para usar otra base de datos (por ejemplo, una aparte para ensayar la demo).
+- **Secretos:** solo en `.env` (no se sube). Variables: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.6-flash`, `TELEGRAM_BOT_TOKEN`, `EE_PROJECT=vigia-chosica`. Plantilla en `.env.example`. Opcionales: `GOOGLE_CLIENT_ID` (activa el reporte con foto desde la web), `TELEGRAM_BOT` (usuario del bot para el enlace y el QR), `VIGIA_DB` (otra base de datos, por ejemplo una aparte para ensayar la demo) y, solo en el servidor publicado, `EE_SERVICE_ACCOUNT_JSON` y `VIGIA_SIN_BOT`.
 - **Claude Code:** `CLAUDE.md` tiene las reglas del proyecto y `.claude/settings.json` bloquea que lea o edite `.env`, que haga `git push --force` y que use `pip install`. Claude Code puede hacer commit y push normal sin preguntar (muestra antes `git status`); `git reset --hard` y `git push --force` siguen prohibidos sin permiso.
-- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling (con su programador de tareas: tras bajar los cambios hay que hacer `uv sync`), shapely, SQLite (`vigia.db`: suscriptores, reportes y avisos enviados; cada PC tiene la suya y no se sube), `pytest` (`uv run pytest`, 180 pruebas).
+- **Herramientas:** FastAPI (backend), HTML + MapLibre GL JS 4.7.1 (web, sin frameworks), `earthengine-api`, `google-genai`, `python-telegram-bot` en modo polling (con su programador de tareas: tras bajar los cambios hay que hacer `uv sync`), shapely, SQLite (`vigia.db`: suscriptores, reportes y avisos enviados; cada PC tiene la suya y no se sube), `pytest` (`uv run pytest`, 241 pruebas), `segno` (código QR) y `google-auth` (verificar la cuenta de Google de quien reporta desde la web).
 
 ### Cuentas
 - **Gemini:** clave de AI Studio. `gemini-3.8-flash` estuvo saturado (503), así que se usa `gemini-3.6-flash`. Siempre con timeout de 20 s, reintentos y modelos de respaldo (`gemini-3.6-flash` → `gemini-3.5-flash-lite`). google-genai lanza errores de **`httpx2`** (no `httpx`).
@@ -89,7 +96,7 @@ uv run pytest                            # las pruebas automáticas (8 segundos,
 ## 3. Estructura
 
 ```
-app/main.py              FastAPI: sirve la web y los endpoints /api/...
+app/main.py              FastAPI: sirve la web, la página "Cómo funciona la IA" y los endpoints /api/...
 app/asistente.py         Asistente: Gemini pide herramientas, se ejecutan aquí y se juntan las fuentes
 app/herramientas.py      Herramientas del asistente; solo leen data/
 app/gemini.py            Llamada a Gemini con timeout, reintentos y modelos de respaldo (usarla siempre)
@@ -97,7 +104,16 @@ app/vision.py            clasificar_foto(): huaico / inundación / nada, graveda
 app/db.py                Base SQLite (vigia.db): suscriptores, reportes, avisos enviados, modo Repetición de cada chat
 app/avisos.py            Reglas de "la quebrada avisa" y avisos cuando sube el nivel de alerta (decide; no envía)
 app/actualizar.py        Baja solo el aviso del SENAMHI y la lluvia cuando están viejos (lo llaman la web y el bot)
+app/reportes_web.py      Reporte con foto desde la web: verifica la cuenta de Google y aplica las mismas reglas que Telegram
+app/telegram.py          Envía los avisos por Telegram; da el enlace y el código QR del bot
 web/index.html           Mapa oscuro (MapLibre) con todo flotando encima: barra con aviso y lluvia, panel Sectores / Avisos / Capas, chat en un botón redondo; reportes de vecinos, quebradas, satélite, modo Repetición
+web/inicio.js            Panel "Hoy", ficha del sector y ajustes (colores, letra, contraste, movimiento)
+web/reportar.js          Ventana "Reportar con foto" de la web
+web/comun.js             Lo que comparten las páginas: traducción, ajustes guardados, leer en voz alta
+web/textos-en.js         Todos los textos de la web en inglés
+web/como-funciona.html   Página "Cómo funciona la IA" (español e inglés)
+docs/                    despliegue.md (guía para publicar gratis), devpost.md (texto para Devpost) y capturas/ (13 imágenes en inglés)
+Dockerfile               Receta del servidor para publicar (web + bot); la usa el hosting
 bot/bot.py               Bot de Telegram: preguntas al asistente, /suscribir, /riesgo, /baja, foto + ubicación, /repeticion, /hoy
 pruebas/                 Pruebas automáticas (pytest), sin internet; preguntas.csv = las 30 preguntas; datos/ = copias fijas del aviso y la lluvia
 scripts/
@@ -111,6 +127,8 @@ scripts/
   descargar_aviso.py             aviso de quebradas del SENAMHI de HOY → data/senamhi/aviso_hoy.json (lo corre solo app/actualizar.py)
   probar_asistente.py            hace las 30 preguntas con Gemini de verdad → data/asistente_pruebas.json
   probar_gemini.py, probar_earthengine.py, probar_quebradas.py, probar_vision.py, verificar_entorno.py
+  arrancar_servidor.py           enciende la web y el bot juntos en el servidor publicado
+  ee_sesion.py                   deja que Earth Engine entre con una cuenta de servicio en el servidor
 data/
   limite, barrios, colegios, salud, refugios, sectores, espacios_abiertos, puntos_seguros (.geojson)
   ingemmet/ (inventario, procesos, zonas_criticas)
@@ -126,7 +144,7 @@ data/
 
 ## 4. Avance
 
-Los Días 1 a 3 y la **Fase 1 completa** (Eduardo el 3 dic, Jessica el 6 dic) están terminados y en GitHub. De la **Fase 2 ya está escrito el código** (bot, base de datos, "la quebrada avisa", reportes y avisos en la web; dom 6 dic, noche), probado con pruebas automáticas pero **todavía no con dos celulares de verdad**. Avance estimado de todo el proyecto: **entre 55 y 60 %** (estimación, no una medida: Fase 1 completa, Fase 2 al 80 % más o menos, Fases 3 y 4 sin empezar). En tiempo han pasado 5 de los 16 días hasta congelar el código.
+Las **Fases 1, 2 y 3 tienen todo su código escrito** y en GitHub (9 dic), con 241 pruebas automáticas. Avance estimado de todo el proyecto: **alrededor de 80 %** (estimación, no una medida). Lo que falta son pruebas con celulares y cuentas de verdad, publicar la web, el guion y el video. En tiempo han pasado 8 de los 16 días hasta congelar el código (jue 17).
 
 ### Día 1 ✅
 - Repo con FastAPI, mapa MapLibre, bot y entorno uv idéntico en las dos PCs.
@@ -270,11 +288,33 @@ Jessica pidió una web moderna e interactiva, de estilo "centro de comando" oscu
 - **Probado** en un navegador manejado por programa (Edge), en pantalla grande, mediana, tableta y celular: todo carga, nada se pisa, la lista, los avisos, las capas, la Repetición y el chat responden, y si el mapa base nuevo no contesta sale uno de respaldo. Las 180 pruebas automáticas pasan.
 - **No probado:** las respuestas del chat en esa revisión eran de mentira (no quedaba cuota de Gemini); no se ha visto en un celular de verdad ni en iPhone.
 
+### Web app completa, documentación y hosting (lun 7 – mié 9 dic)
+
+Jessica preguntó por qué la web era "solo un mapa" y pidió una web app más completa. Eligió: entrada guiada y ficha del sector, reportar con foto desde la web (con cuenta de Google, avisando aguas abajo con las mismas reglas que Telegram y sin guardar las fotos), resumen de hoy, que se vea cuánto acierta el modelo, que se sepa cómo suscribirse a Telegram, y ajustes de accesibilidad. Todo gratis.
+
+- **Las 30 preguntas del asistente:** corrida del 7 dic con Gemini de verdad, **29 de 30**.
+- **Panel "Hoy"** (es lo primero que se ve): "¿Dónde vives?" (nombre del barrio o ubicación del celular), cómo está hoy el distrito (si algo sube la alerta, cuántos sectores y personas hay en cada nivel), cuánto acierta el modelo, y cómo recibir avisos por Telegram (enlace y código QR).
+- **Ficha del sector:** nivel de alerta de hoy con sus razones, índice de riesgo del terreno y por qué, lluvia pronosticada en el sector, personas que viven ahí, qué hacer (texto oficial), espacios abiertos cercanos y reportes de vecinos. Se puede escuchar, guardar como "mi sector" y compartir por enlace o WhatsApp. El enlace y el QR de la ficha abren el bot y suscriben a ese sector con un toque.
+- **Reportar con foto desde la web:** la persona entra con su cuenta de Google, toma o elige la foto y da su ubicación (la del celular o marcando el punto en el mapa). Aplica las mismas reglas que Telegram y avisa a los suscriptores de aguas abajo. La foto no se guarda. De la persona solo queda un código que no permite saber quién es (ni nombre ni correo). Si no está puesto `GOOGLE_CLIENT_ID`, la web manda a reportar por Telegram.
+- **Página "Cómo funciona la IA"** (`/como-funciona`): qué es y qué no es VIGÍA, cuánto acierta el modelo explicado sin jerga, cómo se hizo, qué vio el satélite, cuándo sube la alerta, la prueba con marzo de 2023 día por día (incluido el 18 de marzo, que VIGÍA no habría anticipado), el asistente, "la quebrada avisa", privacidad, límites y créditos. Los números los lee de los archivos del proyecto.
+- **Español e inglés** en toda la web (botón ES / EN). El texto oficial de "qué hacer" se queda en español porque es una cita.
+- **Ajustes** (botón de arriba a la derecha): colores para daltonismo (azul, amarillo y rojo), letra normal, grande o enorme, contraste alto y menos movimiento. Se guardan solo en el navegador.
+- **Bot:** al entrar desde el enlace o el QR de un sector, suscribe a ese sector.
+- **Hosting preparado, sin publicar:** `Dockerfile`, `scripts/arrancar_servidor.py` (web y bot juntos), Earth Engine con cuenta de servicio y la guía `docs/despliegue.md` (Railway gratis como recomendado, Render como plan B).
+- **Documentación:** README final en inglés (incluye cómo se entrenó y probó el modelo), `docs/devpost.md` y 13 capturas en inglés.
+- **Lo que Claude eligió sin preguntar** (se puede cambiar): el panel "Hoy" sale abierto al entrar en todos los tamaños; en inglés los avisos del SENAMHI se llaman "warning" y los mensajes de VIGÍA a los vecinos "notice"; la capa "Probabilidad del modelo" en inglés dice "Model score (per pixel)".
+
+**Qué está probado y qué no.**
+- Probado: 241 pruebas automáticas (con Gemini, Telegram y Google simulados); la web en un navegador manejado por programa (Edge), en tamaños de PC, tableta y celular, en los dos idiomas y con cada ajuste de accesibilidad; dos preguntas de verdad al asistente desde el chat de la web; el reporte con foto de punta a punta en un servidor de ensayo, con la cuenta de Google, la revisión de la foto y el envío por Telegram simulados.
+- **No probado:** el inicio de sesión con una cuenta de Google de verdad; la revisión de una foto enviada desde la web con Gemini de verdad; dos celulares; un celular de verdad, iPhone o lector de pantalla; conexiones lentas; armar y publicar el servidor.
+- **Límites que conviene saber:** la misma persona reportando por Telegram y por la web cuenta como dos personas (podría llegar sola a "alerta comunitaria"); las capturas de reportes de `docs/capturas/` son de ensayo.
+
 ### Lo que falta
 
-- **Fase 2, lo que queda:** probar con dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); probar `vision.py` con fotos de inundación y las 20 fotos propias; guion de la demo; volver a correr las 30 preguntas una vez (la corrida guardada es de 24/30 por la cuota).
-- **Fases 3 y 4:** página "Cómo funciona la IA", botón ES/EN, atribuciones, hosting, README final, video y Devpost (la adaptación a celular ya se hizo con el rediseño).
-- **Pendientes sueltos:** la leyenda del mapa dice "Probabilidad del modelo" y la regla del proyecto es no llamarlo probabilidad; ver la web nueva en un celular de verdad; el guion del video todavía cita AUC 0,889 y "radar de 2023"; para publicar la web en un servidor habrá que resolver cómo llega ahí el pronóstico (necesita Earth Engine).
+- **Pruebas con personas:** identificador de Google y un reporte real desde la web; dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); `vision.py` con fotos de inundación y las 20 fotos propias; ver la web en un celular de verdad.
+- **Publicar la web** (`docs/despliegue.md`).
+- **Guion de la demo, video y envío a Devpost** (el texto ya está en `docs/devpost.md`).
+- **Pendientes sueltos:** el nombre en español de la capa "Probabilidad del modelo"; el guion del video todavía cita AUC 0,889 y "radar de 2023" (los números buenos están en el README y en la página "Cómo funciona la IA").
 
 ## 5. Plan del 2 al 20 de diciembre (resumen)
 
