@@ -18,7 +18,8 @@ uv run pytest                            # las pruebas automáticas (unos 15 seg
 Ojo: abrir la web con `localhost`, no con `127.0.0.1`. El botón "Iniciar sesión con Google" solo funciona en las direcciones registradas.
 
 **Cerrado el mié 9 dic por la tarde (Eduardo, en su PC):**
-- **El servidor para publicar se armó por primera vez** (la "imagen de Docker") y se probó en la PC: la web carga, baja sola el aviso del SENAMHI, guarda la base en su disco y el asistente respondió una pregunta de verdad; con el bot de pruebas encendido dentro, los dos arrancan sin errores y ocupan 184 MB de memoria (la guía calculaba unos 170). Falta lo que solo se ve al publicar: el hosting mismo y el pronóstico de lluvia con el "usuario robot" de Earth Engine (sin él, la lluvia sale "sin dato").
+- **El servidor para publicar se armó por primera vez** (la "imagen de Docker") y se probó en la PC: la web carga, baja sola el aviso del SENAMHI, guarda la base en su disco y el asistente respondió una pregunta de verdad; con el bot de pruebas encendido dentro, los dos arrancan sin errores y ocupan 184 MB de memoria (la guía calculaba unos 170). Falta lo que solo se ve al publicar: el hosting mismo.
+- **El "usuario robot" de Earth Engine ya existe y funciona** (paso 1 de `docs/despliegue.md`). Eduardo lo creó; con él, el servidor de prueba bajó solo el pronóstico de lluvia de los 44 sectores. El archivo de la clave está en la PC de Eduardo, fuera de la carpeta del proyecto, y no se sube a ningún lado: su contenido solo se pega en el panel de Railway. Si publica Jessica, Eduardo se lo pasa por un canal privado.
 - **Fotos de inundación probadas:** 8 fotos más de licencia libre con Gemini de verdad, 8 de 8 (4 inundaciones, una de noche y movida; 4 de charcos o pista mojada de noche, que no deben avisar). Con las 12 anteriores son 20, todas bien. Siguen faltando fotos nuestras tomadas en el distrito.
 - **Comparación para Devpost revisada** con fuentes públicas (sección 1). Se corrigieron dos frases de `docs/devpost.md`.
 - **Decidido:** la capa "Probabilidad del modelo" ahora se llama **"Índice del modelo (por píxel)"**. Lo demás que esperaba respuesta se queda como está (panel "Hoy" abierto, 12 fotos por hora por conexión, foto de la galería, sin quechua ni aymara por ahora); Jessica puede cambiarlo.
@@ -321,7 +322,7 @@ Jessica preguntó por qué la web era "solo un mapa" y pidió una web app más c
 ### Lo que falta
 
 - **Pruebas con personas:** identificador de Google y un reporte real desde la web; dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); `vision.py` con fotos propias del distrito; ver la web en un celular de verdad.
-- **Publicar la web** (`docs/despliegue.md`). El servidor ya se armó y corrió en una PC; falta el "usuario robot" de Earth Engine y la cuenta de Railway.
+- **Publicar la web** (`docs/despliegue.md`). El servidor ya se armó y corrió en una PC y el "usuario robot" de Earth Engine ya está creado y probado; falta la cuenta de Railway (pasos 2 a 4 de la guía).
 - **Guion de la demo, video y envío a Devpost** (el texto ya está en `docs/devpost.md`).
 - **Pendientes sueltos:** el guion del video todavía cita AUC 0,889 y "radar de 2023" (los números buenos están en el README y en la página "Cómo funciona la IA").
 

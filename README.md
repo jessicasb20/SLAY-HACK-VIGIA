@@ -220,14 +220,14 @@ Tested:
 - The web app in Microsoft Edge driven by Playwright, at desktop, tablet and phone sizes, in both languages and with every accessibility setting.
 - The assistant with real Gemini calls: the 30 test questions (29 passed) and questions typed in the web chat.
 - The photo classifier with 20 freely licensed photos from Wikimedia Commons: 5 of mud or debris flows, 4 of floods (one taken at night and blurred) and 11 of nothing (among them 4 of wet streets or puddles, 3 of those at night). All classified correctly. It is still a small test.
-- The Docker image, built and run on one of our PCs: the web app loads, the SENAMHI warning downloads from inside the container, the database is written to the mounted volume, the assistant answered a real question, and the web app and a test bot start together without errors.
+- The Docker image, built and run on one of our PCs: the web app loads, the SENAMHI warning downloads from inside the container, the database is written to the mounted volume, the assistant answered a real question, the web app and a test bot start together without errors, and the rain forecast downloads inside the container with an Earth Engine service account.
 
 Not tested yet:
 
 - The full report path with two real phones, and Google sign-in with a real account (the browser tests used a simulated sign-in).
 - The photo classifier with our own photos taken in the district, and with more hard cases (very dark or very blurred photos).
 - Real phones, iPhone / Safari, screen readers and slow connections.
-- A public deployment, and the rain forecast on a server (it needs the Earth Engine service account).
+- A public deployment on a real host.
 
 Known limits beyond the model's: the same person reporting from Telegram and from the web counts as two people; Gemini's free tier caps the number of questions and photos per day; "Rayos de Sol" and a few very small ravines cannot be traced with 90 m elevation data.
 

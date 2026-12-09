@@ -25,7 +25,7 @@ si algo no coincide con lo que ves en pantalla, mira primero la sección [Fuente
 
 | Te toca a ti (nadie más puede: son tus cuentas y tus claves) | Tiempo |
 |---|---|
-| 1. Crear la cuenta de servicio de Earth Engine y su clave | 10 min |
+| 1. Crear la cuenta de servicio de Earth Engine y su clave (**hecho y probado el 9 dic**; la clave la tiene Eduardo) | 10 min |
 | 2. Crear la cuenta en Railway, conectar el repo y poner las variables | 20 min |
 | 3. Crear el identificador de Google para "Iniciar sesión con Google" | 10 min |
 | 4. Comprobar que todo quedó bien | 10 min |
