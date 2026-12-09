@@ -5,8 +5,10 @@
   · Las imágenes están en docs/capturas/. El orden sugerido está al final.
   · Los números de este texto salen del proyecto (data/modelo_metricas.json, umbral_lluvia.json, las pruebas).
     Si cambian un número en el código, cámbienlo aquí.
-  · OJO: la comparación con SILVIA, Geoquebradas, SISMATE y Yape sale de las notas del equipo (vigia-estado.md,
-    hechas a inicios de diciembre). Vuelvan a mirar esas cuatro páginas antes de enviar, por si cambió algo.
+  · La comparación con SILVIA, Geoquebradas, SISMATE y Yape se volvió a comprobar el 9 dic 2026 con una búsqueda
+    en fuentes públicas (los enlaces están en vigia-estado.md, sección 1). Cambiaron dos frases: Geoquebradas
+    también está abierta a la ciudadanía (no es solo para autoridades) y SISMATE llega a los celulares de la
+    zona afectada (no a todos). "We found no service..." sale de una sola búsqueda: no cambiarlo por "none exists".
 -->
 
 # VIGÍA
@@ -51,9 +53,11 @@ The app also has a colour-blind palette, three text sizes, high contrast, reduce
 ### How it differs from what already exists
 
 - **SILVIA (SENAMHI)** issues ravine-activation warnings that people look up on SENAMHI's website. VIGÍA uses them as a source and brings them down to the sector where you live.
-- **Geoquebradas (Ministry of the Environment)** estimates exposure down to district level and is designed for authorities. VIGÍA goes down to 44 sectors and answers a neighbour's question.
-- **SISMATE** sends one-way messages from the State to every mobile phone.
+- **Geoquebradas (Ministry of the Environment)** is a public map that estimates exposure down to district level, mainly to support decisions by regional and local authorities. VIGÍA goes down to 44 sectors and answers a neighbour's question.
+- **SISMATE** broadcasts one-way alerts from the State to the mobile phones in an affected area.
 - **Yape's "Reporta tu emergencia"** collects citizen reports for the authorities. In VIGÍA the notice goes back to the neighbours downstream.
+
+We found no service in Peru that sends a neighbour's report back to the people downstream on the same ravine.
 
 ## How we built it
 
@@ -102,7 +106,7 @@ The app also has a colour-blind palette, three text sizes, high contrast, reduce
 - A field test of "La quebrada avisa" with real phones along one ravine. So far it has been tested with simulated services only.
 - A full rainy season of data to calibrate the thresholds, working with people who know the ravines.
 - Quechua and Aymara, reviewed by native speakers before release. A mistranslated warning is worse than none.
-- A public deployment. The container and the guide are ready; the app has not been published yet.
+- A public deployment. The container is built and tested locally, and the guide is ready; the app has not been published yet.
 - The same pipeline for other districts of the Rímac valley. The data sources cover all of Peru.
 
 ## Built with

@@ -17,24 +17,29 @@ uv run pytest                            # las pruebas automáticas (unos 15 seg
 
 Ojo: abrir la web con `localhost`, no con `127.0.0.1`. El botón "Iniciar sesión con Google" solo funciona en las direcciones registradas.
 
+**Cerrado el mié 9 dic por la tarde (Eduardo, en su PC):**
+- **El servidor para publicar se armó por primera vez** (la "imagen de Docker") y se probó en la PC, sin el bot: la web carga, baja sola el aviso del SENAMHI, guarda la base en su disco y el asistente respondió una pregunta de verdad. Falta lo que solo se ve al publicar: el hosting mismo, el pronóstico de lluvia con el "usuario robot" de Earth Engine y el bot corriendo junto a la web.
+- **Fotos de inundación probadas:** 8 fotos más de licencia libre con Gemini de verdad, 8 de 8 (4 inundaciones, una de noche y movida; 4 de charcos o pista mojada de noche, que no deben avisar). Con las 12 anteriores son 20, todas bien. Siguen faltando fotos nuestras tomadas en el distrito.
+- **Comparación para Devpost revisada** con fuentes públicas (sección 1). Se corrigieron dos frases de `docs/devpost.md`.
+- **Decidido:** la capa "Probabilidad del modelo" ahora se llama **"Índice del modelo (por píxel)"**. Lo demás que esperaba respuesta se queda como está (panel "Hoy" abierto, 12 fotos por hora por conexión, foto de la galería, sin quechua ni aymara por ahora); Jessica puede cambiarlo.
+
 **Lo siguiente, en este orden (todo esto lo tienen que hacer Jessica o Eduardo: son sus cuentas y sus celulares):**
 
 1. **Activar el reporte con foto desde la web.** Crear el identificador gratuito de Google (pasos en `docs/despliegue.md`, sección del identificador de Google; no pide tarjeta) y ponerlo en el `.env` como `GOOGLE_CLIENT_ID`. Sin eso la web no deja reportar y manda a Telegram. Después, probar un reporte de verdad desde `http://localhost:8000`: nunca se ha probado con una cuenta de Google real.
 2. **Probar "la quebrada avisa" con dos celulares** (nunca se ha hecho de verdad). Con el bot y la web prendidos: en el celular de "abajo", `/suscribir Pedregal` (o escanear el QR de la ficha de Pedregal Alto en la web); en el de "arriba", mandar una foto tomada por uno mismo (no reenviada) y luego la ubicación de la parte alta de la quebrada Pedregal (-11.9221, -76.7023; falta comprobar que Telegram deja elegir el punto moviendo el pin). Debe llegar el aviso al celular de abajo y verse en la pestaña "Avisos" y en el mapa. Probar también que una foto reenviada y una de calle seca no avisan a nadie. Cada foto gasta cuota de Gemini.
-3. **Probar la clasificación de fotos** con fotos de inundación y las 20 fotos propias (calle mojada, de noche, borrosas): `uv run python scripts/probar_vision.py carpeta_con_fotos`.
+3. **Probar la clasificación de fotos** con fotos propias tomadas en el distrito (calle mojada, de noche, borrosas): `uv run python scripts/probar_vision.py carpeta_con_fotos`. Con fotos de licencia libre ya va 20 de 20.
 4. **Ver la web en un celular de verdad** (Android y, si se puede, iPhone). Solo se ha visto en la PC simulando un celular.
-5. **Publicar la web** siguiendo `docs/despliegue.md` (Railway, plan gratuito; unos 50 minutos). No se ha publicado ni se ha armado el servidor: es la parte con más riesgo de sorpresas.
+5. **Publicar la web** siguiendo `docs/despliegue.md` (Railway, plan gratuito; unos 50 minutos). El servidor ya se armó y corrió en la PC de Eduardo (9 dic), pero no se ha publicado: sigue siendo la parte con más riesgo de sorpresas.
 6. **Guion de la demo y video** (no están hechos).
-7. **Devpost:** copiar los textos de `docs/devpost.md`, subir las capturas y poner los enlaces del video y de la web. Antes de enviar, volver a mirar la comparación con SILVIA, Geoquebradas, SISMATE y Yape: sale de las notas del equipo de inicios de diciembre.
+7. **Devpost:** copiar los textos de `docs/devpost.md`, subir las capturas y poner los enlaces del video y de la web. La comparación con SILVIA, Geoquebradas, SISMATE y Yape ya se volvió a comprobar el 9 dic.
 
-**Esperan respuesta de Jessica:**
-- Cómo llamar en español a la capa "Probabilidad del modelo" de la pestaña Capas (la regla del proyecto es no decirle probabilidad al índice). En inglés ya dice "Model score (per pixel)". El español sigue sin tocar.
+**Esperan respuesta de Jessica** (el 9 dic Eduardo le pidió a Claude decidir y se dejaron como están; Jessica puede cambiarlas):
 - Si le gusta la web así: ahora el panel "Hoy" sale abierto al entrar. Lo que Claude eligió sin preguntar está en la sección 4.
 - Quechua y aymara: **no se agregaron.** El selector de idioma permite sumar un idioma con un solo archivo, pero un aviso mal traducido es peor que ninguno; hace falta que lo revise una persona que hable el idioma. Queda como "próximo paso" en Devpost.
 - Dos cosas que Claude hizo por su cuenta en la Fase 2 y Jessica puede revertir: (a) `data/pronostico.json` y `data/senamhi/aviso_hoy.json` salieron de git, porque ahora cada PC los baja sola; (b) en "la quebrada avisa", un solo reporte pasa a "alerta comunitaria" solo si el aviso del SENAMHI es Nivel 3 o más.
 - Dos elecciones del reporte web: máximo 12 fotos por hora desde una misma conexión, y se puede elegir una foto de la galería (en Telegram las reenviadas se rechazan; en la web no hay forma de saberlo).
 
-**Para Eduardo, al bajar los cambios:** `git pull --rebase` y luego `uv sync` (hay tres librerías nuevas: para el código QR y para verificar la cuenta de Google). Si `git pull` se queja de los dos archivos de datos del día: `git checkout -- data/pronostico.json data/senamhi/aviso_hoy.json` y repetir el pull. Falta confirmar que usa el token de su propio bot de prueba.
+**Para Eduardo, al bajar los cambios:** `git pull --rebase` y luego `uv sync` (hay tres librerías nuevas: para el código QR y para verificar la cuenta de Google). Si `git pull` se queja de los dos archivos de datos del día: `git checkout -- data/pronostico.json data/senamhi/aviso_hoy.json` y repetir el pull. (Hecho el 9 dic: bajó todo sin choques, pasan las 241 pruebas en su PC y usa su propio bot de pruebas.)
 
 ## 1. Qué es
 
@@ -71,10 +76,14 @@ Ojo: abrir la web con `localhost`, no con `127.0.0.1`. El botón "Iniciar sesió
 4. Página "Cómo funciona la IA": imagen de satélite de 2023 junto al modelo, métricas, lo que VIGÍA no habría anticipado (18 mar 2023) y reglas contra falsas alarmas.
 
 ### En qué se diferencia de lo que ya existe (para Devpost)
-- **SILVIA (SENAMHI):** avisos de activación de quebradas a 24 h, consultados en la web del SENAMHI. VIGÍA los usa como fuente.
-- **Geoquebradas (MINAM, feb 2026):** estima exposición hasta nivel distrital, pensado para autoridades; sin chatbot. VIGÍA baja a 44 sectores y responde preguntas.
-- **SISMATE:** mensajes del Estado a todos los celulares, de una sola vía.
-- **Yape "Reporta tu emergencia" (nov 2026):** reportes ciudadanos que van al Comando FEN. En VIGÍA el aviso vuelve a los vecinos aguas abajo.
+
+Comprobado el 9 dic 2026 con una búsqueda en fuentes públicas (una sola pasada; los enlaces van al lado).
+
+- **SILVIA (SENAMHI):** "Sistema de Monitoreo de Movimientos en Masa Potenciales generados por Lluvias Intensas". Emite el aviso de posible activación de quebradas, vigente 24 h, que se consulta en la [web del SENAMHI](https://www.senamhi.gob.pe/?p=aviso-activacion-quebrada) ([Caretas, 4 nov 2026](https://caretas.pe/sociedad/senamhi-asi-funciona-silvia-el-sistema-que-permite-anticipar-la-activacion-de-quebradas-en-peru/)). VIGÍA lo usa como fuente. No encontramos app ni notificaciones, pero no lo buscamos a fondo: no afirmar que no existen.
+- **Geoquebradas (MINAM):** mapa público que estima el impacto a nivel nacional, regional, provincial y distrital a partir del aviso del SENAMHI; está a disposición de autoridades regionales y municipales y también de la ciudadanía ([El Peruano, 23 feb 2026](https://elperuano.pe/noticia/289779-geoquebradas-la-herramienta-digital-del-minam-para-ubicar-zonas-de-alto-riesgo-ante-huaicos)). Se presentó en junio de 2024 ([Andina](https://andina.pe/agencia/noticia-geoquebradas-para-sirve-plataforma-digital-del-minam-ante-activacion-quebradas-990767.aspx)); en febrero de 2026 solo se volvió a difundir (nuestras notas decían "feb 2026": estaba mal). Ninguna fuente menciona chatbot ni avisos a vecinos. VIGÍA baja a 44 sectores y responde preguntas.
+- **SISMATE:** alertas del Estado por difusión celular (y SMS) a los celulares de la zona que define el INDECI, de una sola vía ([RM 896-2021-MTC](https://busquedas.elperuano.pe/dispositivo/NL/1992554-1)). No es "a todos los celulares".
+- **Yape "Reporta tu emergencia" (10 nov 2026, dentro del botón "Siempre Listos"):** reportes ciudadanos que van a la comisión del Fenómeno El Niño del Midagri y, cuando corresponde, al INDECI ([El Peruano](https://elperuano.pe/noticia/308731-midagri-y-yape-se-unen-para-que-ciudadanos-reporten-emergencias-ante-fenomeno-el-nino)). Nada indica que los vecinos reciban algo de vuelta. En VIGÍA el aviso vuelve a los vecinos aguas abajo.
+- **Algo parecido a "la quebrada avisa":** no encontramos ningún servicio peruano que reenvíe el reporte de un vecino a los de aguas abajo. Lo más cercano es AylluDamos (PCM, 2019; Trujillo y Chiclayo), que recoge reportes para las autoridades. En Devpost va como "we found no service...", no como "no existe".
 
 ## 2. Repositorio y entorno
 
@@ -185,7 +194,7 @@ Las **Fases 1, 2 y 3 tienen todo su código escrito** y en GitHub (9 dic), con 2
 - **Cortes decididos:** bajo < 0,3; medio 0,3 a 0,6; alto ≥ 0,6. Reparto antes del componente de inundación: 11 sectores bajo (68 mil personas), 9 medio (97 mil), 24 alto (66 mil).
 - **Sectores con más riesgo:** La Rivera, Los Andenes Group, Emilio del Solar (87); Villa Chosicana, Brisas de California, Pedregal Alto (86); Nicolás de Piérola (85). Coinciden con las quebradas de las noticias.
 - **Componente de inundación** (para Huachipa, Cajamarquilla y Carapongo, que salían "bajo"): reglas transparentes (altura sobre el cauce < 5 m y a menos de 500 m del Rímac o el Huaycoloro); el riesgo del sector es **el mayor entre huaico (modelo) e inundación**.
-- `data/riesgo.png` (EPSG:3857, transparente por debajo de 0,3, opacidad 0,7) en la casilla "Probabilidad del modelo". El endpoint `/api/modelo` devuelve `modelo_metricas.json`, que incluye la sección `limites`.
+- `data/riesgo.png` (EPSG:3857, transparente por debajo de 0,3, opacidad 0,7) en la casilla "Índice del modelo (por píxel)" (hasta el 9 dic decía "Probabilidad del modelo"). El endpoint `/api/modelo` devuelve `modelo_metricas.json`, que incluye la sección `limites`.
 
 **Parte B · Herramientas del backend (`app/herramientas.py`).**
 - Cada respuesta trae `fuente`, `hora_dato` y `aviso_legal`. `ubicacion` es un nombre de sector o lugar, un id o "lat, lon" (la función que ubica se llama `buscar_sector`; si es ambiguo devuelve sugerencias).
@@ -311,10 +320,10 @@ Jessica preguntó por qué la web era "solo un mapa" y pidió una web app más c
 
 ### Lo que falta
 
-- **Pruebas con personas:** identificador de Google y un reporte real desde la web; dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); `vision.py` con fotos de inundación y las 20 fotos propias; ver la web en un celular de verdad.
-- **Publicar la web** (`docs/despliegue.md`).
+- **Pruebas con personas:** identificador de Google y un reporte real desde la web; dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); `vision.py` con fotos propias del distrito; ver la web en un celular de verdad.
+- **Publicar la web** (`docs/despliegue.md`). El servidor ya se armó y corrió en una PC; falta el "usuario robot" de Earth Engine y la cuenta de Railway.
 - **Guion de la demo, video y envío a Devpost** (el texto ya está en `docs/devpost.md`).
-- **Pendientes sueltos:** el nombre en español de la capa "Probabilidad del modelo"; el guion del video todavía cita AUC 0,889 y "radar de 2023" (los números buenos están en el README y en la página "Cómo funciona la IA").
+- **Pendientes sueltos:** el guion del video todavía cita AUC 0,889 y "radar de 2023" (los números buenos están en el README y en la página "Cómo funciona la IA").
 
 ## 5. Plan del 2 al 20 de diciembre (resumen)
 

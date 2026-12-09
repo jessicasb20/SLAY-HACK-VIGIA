@@ -241,7 +241,7 @@ VIGIA.traducciones("en", {
   "Quebradas (cauces secos) y ríos": "Ravines (dry channels) and rivers",
   "Reportes de vecinos (no verificados)": "Neighbour reports (unverified)",
   "Peligro mapeado y modelo": "Mapped hazard and model",
-  "Probabilidad del modelo": "Model score (per pixel)",
+  "Índice del modelo (por píxel)": "Model score (per pixel)",
   "Zonas de huaico INGEMMET": "INGEMMET debris-flow zones",
   "Huaicos registrados INGEMMET": "INGEMMET recorded debris flows",
   "Ejemplos del modelo": "Model training examples",

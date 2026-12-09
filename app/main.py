@@ -411,7 +411,7 @@ def modelo_resumen():
 
 @app.get("/api/riesgo.png")
 def riesgo_png():
-    """Mapa de probabilidad del modelo (sus límites están en /api/modelo → png.limites)."""
+    """Mapa del índice del modelo por píxel (sus límites están en /api/modelo → png.limites)."""
     ruta = DATA / "riesgo.png"
     if not ruta.exists():
         raise HTTPException(404, "Falta data/riesgo.png")

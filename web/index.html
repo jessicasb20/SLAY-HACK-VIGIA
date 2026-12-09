@@ -777,7 +777,7 @@
           <div><label><input type="checkbox" checked onchange="verCapa('quebradas', this.checked)"><span class="pt raya" style="--c:#5cc9ea"></span><span data-t>Quebradas (cauces secos) y ríos</span></label></div>
           <div><label><input type="checkbox" checked onchange="verCapa('reportes', this.checked); verCapa('reportes-signo', this.checked)"><span class="pt aro" style="--c:#ff9a3d"></span><span data-t>Reportes de vecinos (no verificados)</span></label></div>
           <h2 data-t>Peligro mapeado y modelo</h2>
-          <div><label><input type="checkbox" onchange="verCapa('modelo', this.checked)"><span class="pt rampa-modelo"></span><span data-t>Probabilidad del modelo</span></label></div>
+          <div><label><input type="checkbox" onchange="verCapa('modelo', this.checked)"><span class="pt rampa-modelo"></span><span data-t>Índice del modelo (por píxel)</span></label></div>
           <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)"><span class="pt cuadro" style="--c:#ff5a44"></span><span data-t>Zonas de huaico INGEMMET</span></label></div>
           <div><label><input type="checkbox" onchange="verCapa('ingemmet', this.checked)"><span class="pt" style="--c:#ff9a3d"></span><span data-t>Huaicos registrados INGEMMET</span></label></div>
           <div><label><input type="checkbox" onchange="verCapa('entrenamiento', this.checked)"><span class="pt" style="--c:#ff5a44"></span><span data-t>Ejemplos del modelo</span></label></div>
@@ -1091,7 +1091,7 @@ mapa.on("load", async () => {
     document.getElementById("satelite").hidden = false;
   }
 
-  // Mapa de probabilidad del modelo (PNG de Earth Engine), debajo de las líneas y los puntos
+  // Mapa del índice del modelo por píxel (PNG de Earth Engine), debajo de las líneas y los puntos
   const modelo = await fetch("/api/modelo").then(r => r.ok ? r.json() : null).catch(() => null);
   if (modelo?.png?.limites) {
     const [o, s, e, n] = modelo.png.limites;
