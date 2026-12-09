@@ -4,18 +4,22 @@ Correr desde la raíz del repo:
     uv run uvicorn app.main:app --reload
 y abrir http://127.0.0.1:8000
 """
+import io
 import json
+import os
 import time
 from collections import defaultdict, deque
 from pathlib import Path
 from typing import Literal
 
+import segno
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import actualizar, asistente, db, herramientas
+from app import actualizar, asistente, avisos, db, herramientas, reportes_web, telegram
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "data"
@@ -24,6 +28,10 @@ WEB = RAIZ / "web"
 load_dotenv(RAIZ / ".env")
 
 app = FastAPI(title="VIGÍA", version="0.1.0")
+# Los archivos de la web que no son la página principal (comun.js, reportar.js...) se piden como /static/nombre
+app.mount("/static", StaticFiles(directory=WEB), name="static")
+# Reportar con foto desde la web (POST /api/reportar, con sesión de Google): está en app/reportes_web.py
+app.include_router(reportes_web.router)
 
 # Solo estas capas se pueden pedir desde la web (evita leer archivos arbitrarios).
 CAPAS = {nombre: f"{nombre}.geojson" for nombre in
@@ -44,6 +52,43 @@ def leer_geojson(nombre: str) -> dict:
 def inicio():
     actualizar.en_segundo_plano()   # si el aviso o la lluvia están viejos, se bajan mientras carga la página
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/como-funciona")
+@app.get("/how-it-works")
+def como_funciona():
+    """Página "Cómo funciona la IA": qué hace cada parte, qué tan bien funciona, sus límites y los créditos."""
+    return FileResponse(WEB / "como-funciona.html")
+
+
+@app.get("/api/config")
+def config():
+    """Lo que la web necesita saber de la instalación. Nada de esto es secreto.
+
+    google_client_id: identificador público para "Iniciar sesión con Google" (None = sin configurar).
+    telegram_bot: usuario del bot, para el enlace y el código QR (None = no hay token o Telegram no respondió).
+    """
+    bot = telegram.nombre_del_bot()
+    cliente = (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
+    return {"google_client_id": cliente if cliente and not cliente.startswith("pega_") else None,
+            "telegram_bot": bot, "telegram_enlace": f"https://t.me/{bot}" if bot else None}
+
+
+@app.get("/api/telegram/qr.svg")
+def telegram_qr(sector: str = ""):
+    """Código QR que abre el bot de Telegram. Con ?sector=S012 abre el bot y suscribe a ese sector."""
+    bot = telegram.nombre_del_bot()
+    if not bot:
+        raise HTTPException(404, "No se sabe el nombre del bot de Telegram.")
+    enlace = f"https://t.me/{bot}"
+    if sector:
+        if not any(f["properties"].get("id") == sector for f in leer_geojson("sectores")["features"]):
+            raise HTTPException(404, "Sector desconocido")
+        enlace += f"?start=s_{sector}"
+    imagen = io.BytesIO()
+    segno.make(enlace, error="m").save(imagen, kind="svg", scale=8, border=2, dark="#06202b", light="#ffffff",
+                                       xmldecl=False, nl=False)
+    return Response(imagen.getvalue(), media_type="image/svg+xml", headers={"Cache-Control": "max-age=3600"})
 
 
 @app.get("/api/datos")
@@ -182,8 +227,8 @@ def reportes(horas: float = 24, modo: str = "", fecha: str = ""):
                       "quebrada": r["quebrada"], "sectores_aguas_abajo": r["sectores_abajo"],
                       "aviso": r["nivel"], "motivo": r["motivo"],
                       "estado": "no verificado", **_punto_publico(r)} for r in filas],
-        "nota": "Fotos enviadas por vecinos por Telegram y clasificadas automáticamente con IA (Gemini). Ninguna "
-                "está verificada. El punto se muestra aproximado (unos 100 m) para cuidar a quien reportó.",
+        "nota": "Fotos enviadas por vecinos por Telegram o desde la web y clasificadas automáticamente con IA (Gemini). "
+                "Ninguna está verificada. El punto se muestra aproximado (unos 100 m) para cuidar a quien reportó.",
         "repeticion": bool(fecha), "fecha_simulada": fecha or None, "aviso_legal": herramientas.AVISO_LEGAL,
     }
 
@@ -248,6 +293,79 @@ def sectores():
     return sorted(filas, key=lambda r: (r["nombre"] or ""))
 
 
+@app.get("/api/resumen")
+def resumen(modo: str = "", fecha: str = ""):
+    """Cómo está hoy todo el distrito: si hay detonante, cuántos sectores y personas hay en cada nivel de alerta.
+
+    El detonante (aviso del SENAMHI o lluvia pronosticada) es el mismo para todo el distrito; lo que cambia de un
+    sector a otro es el riesgo del terreno. Con fecha o modo responde como en ese día de marzo de 2023.
+    """
+    fecha = fecha_simulada(modo, fecha)
+    sectores_ = [f["properties"] for f in leer_geojson("sectores")["features"] if f["properties"].get("nivel")]
+    a = herramientas.alerta(sectores_[0]["id"], fecha) if sectores_ else {}
+    if not a.get("encontrado") or "nivel_alerta" not in a:
+        return {"hay_dato": False, "mensaje": a.get("mensaje") or "Faltan los datos de sectores.",
+                "aviso_legal": herramientas.AVISO_LEGAL}
+    por_nivel = {n: {"sectores": 0, "personas": 0} for n in herramientas.NIVELES_ALERTA}
+    por_riesgo = {n: {"sectores": 0, "personas": 0} for n in herramientas.NIVEL_ALERTA_POR_RIESGO}
+    for p in sectores_:
+        nivel = herramientas.NIVEL_ALERTA_POR_RIESGO[p["nivel"]] if a["hay_detonante"] else "normal"
+        for cuenta in (por_nivel[nivel], por_riesgo[p["nivel"]]):
+            cuenta["sectores"] += 1
+            cuenta["personas"] += p.get("poblacion") or 0
+    aviso_, lluvia = a["aviso"], a["lluvia"]
+    return {
+        "hay_dato": True, "hay_detonante": a["hay_detonante"], "razones": a["razones"],
+        "datos_que_faltan": a["datos_que_faltan"],
+        "sectores": len(sectores_), "personas": sum(p.get("poblacion") or 0 for p in sectores_),
+        "por_nivel_de_alerta": por_nivel, "por_riesgo_del_terreno": por_riesgo,
+        "aviso": {k: aviso_.get(k) for k in ("hay_dato", "vigente_en_lurigancho", "sube_la_alerta", "nivel",
+                                             "desactualizado", "hora_dato", "fuente", "url")},
+        "lluvia": {k: lluvia.get(k) for k in ("hay_dato", "mm_distrito_maximo", "umbral_mm", "supera_umbral",
+                                              "desactualizado", "horas", "hora_dato", "fuente")},
+        "hubo_huaicos_en_el_distrito": a.get("hubo_huaicos_en_el_distrito"),
+        "reportes_48_h": len(db.reportes_recientes(48, fecha)), "avisos_48_h": len(db.alertas_recientes(48, fecha)),
+        "nota": "\"Normal\" no significa sin riesgo: es el riesgo del terreno sin lluvia ni aviso que lo active.",
+        "repeticion": bool(fecha), "fecha_simulada": fecha or None, "aviso_legal": herramientas.AVISO_LEGAL,
+    }
+
+
+@app.get("/api/reglas")
+def reglas():
+    """Los números con los que VIGÍA decide, tal como están en el código (para mostrarlos sin copiarlos a mano).
+
+    Todos los eligió el equipo; ninguno está calibrado con eventos pasados.
+    """
+    umbrales = json.loads(ruta.read_text(encoding="utf-8")) if (ruta := DATA / "umbral_lluvia.json").exists() else {}
+    return {
+        "lluvia": {"umbral_mm": herramientas.UMBRAL_LLUVIA_MM, "horas": 48,
+                   "pct_dias_sobre_umbral": (umbrales.get("pct_dias_sobre_umbral") or {}).get(str(herramientas.UMBRAL_LLUVIA_MM)),
+                   "dias_medidos": umbrales.get("dias_en_total")},
+        "aviso_senamhi": {"nivel_minimo": herramientas.AVISO_NIVEL_MINIMO, "horas_valido": herramientas.AVISO_HORAS_VALIDO},
+        "repeticion": {"nivel_minimo": herramientas.REPETICION_NIVEL_MINIMO},
+        "niveles_de_alerta": herramientas.NIVELES_ALERTA, "nivel_de_alerta_por_riesgo": herramientas.NIVEL_ALERTA_POR_RIESGO,
+        "reportes": {"max_por_persona_por_hora": avisos.MAX_REPORTES_POR_HORA,
+                     "minutos_segundo_reporte": avisos.MINUTOS_SEGUNDO_REPORTE,
+                     "minutos_sin_repetir": avisos.MINUTOS_SIN_REPETIR,
+                     "gravedades_que_avisan": list(avisos.GRAVEDADES_QUE_AVISAN),
+                     "max_dist_a_cauce_m": herramientas.MAX_DIST_REPORTE_M,
+                     "horas_visibles": herramientas.HORAS_REPORTES, "niveles": avisos.NIVELES},
+        "asistente": {"max_rondas_de_herramientas": asistente.MAX_RONDAS, "mensajes_que_se_envian": asistente.MAX_MENSAJES,
+                      "preguntas_por_minuto": CHAT_MAX_POR_MINUTO, "herramientas": sorted(asistente.FUNCIONES)},
+        "punto_seguro": {"max_dist_m": herramientas.MAX_DIST_PUNTO_M, "min_dist_a_quebrada_m": herramientas.MIN_DIST_QUEBRADA_M},
+        "nota": "Valores elegidos por el equipo, sin calibrar con eventos pasados.",
+    }
+
+
+@app.get("/api/asistente_pruebas")
+def asistente_pruebas():
+    """Resultado de la última corrida de las 30 preguntas de prueba (scripts/probar_asistente.py, con Gemini de verdad)."""
+    ruta = DATA / "asistente_pruebas.json"
+    if not ruta.exists():
+        return {"hay_dato": False, "mensaje": "Todavía no se corrieron las preguntas de prueba."}
+    return {"hay_dato": True, **json.loads(ruta.read_text(encoding="utf-8"))}
+
+
 @app.get("/api/modelo")
 def modelo():
     """Métricas, importancia de variables y limitaciones del modelo (página "Cómo funciona la IA")."""
@@ -255,6 +373,40 @@ def modelo():
     if not ruta.exists():
         raise HTTPException(404, "Modelo aún no entrenado: corre scripts/ee_modelo_riesgo.py")
     return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+@app.get("/api/modelo/resumen")
+def modelo_resumen():
+    """Qué tan bien funciona el modelo de riesgo, en pocos números (el detalle completo está en /api/modelo).
+
+    Todos los números salen de la validación espacial por bloques de 2 km, que es la exigente: el modelo se prueba
+    en zonas del distrito que no vio al entrenar.
+    """
+    m, dificil = modelo(), modelo()["prueba_negativos_dificiles"]
+    solo, con_regla = m["validacion_espacial"], m["validacion_espacial_con_inundacion"]
+    return {
+        "fecha": m["fecha"], "algoritmo": m["modelo"]["algoritmo"], "arboles": m["modelo"]["arboles"],
+        "puntos_de_ejemplo": m["puntos"]["usados_en_modelo_final"], "bloque_km": solo["bloque_km"], "grupos": solo["grupos"],
+        # Lo que se ve en el mapa es el modelo más la regla de inundación
+        "en_el_mapa": {"auc": con_regla["promedio"]["auc"], "auc_desviacion": con_regla["desviacion"]["auc"],
+                       "exhaustividad": con_regla["promedio"]["exhaustividad"], "precision": con_regla["promedio"]["precision"]},
+        "modelo_solo": {"auc": solo["promedio"]["auc"], "auc_desviacion": solo["desviacion"]["auc"],
+                        "exhaustividad": solo["promedio"]["exhaustividad"], "precision": solo["promedio"]["precision"]},
+        "al_azar": {"auc": m["validacion_al_azar"]["promedio"]["auc"]},
+        # La prueba difícil: lugares donde vive gente y el INGEMMET no mapeó peligro
+        "donde_vive_gente": {"auc": dificil["auc"], "auc_desviacion": dificil["auc_desviacion"],
+                             "modelo_solo_auc": dificil["modelo_solo"]["auc"],
+                             "modelo_solo_auc_desviacion": dificil["modelo_solo"]["auc_desviacion"],
+                             "pct_huaicos_ingemmet_marcados": dificil["pct_huaicos_ingemmet_marcados"],
+                             "pct_inundaciones_ingemmet_marcadas": dificil["pct_inundaciones_ingemmet_marcadas"],
+                             "pct_lugares_sin_peligro_mapeado_marcados": dificil["pct_dificiles_marcados_riesgo"],
+                             "lugares_probados": dificil["n_negativos_dificiles"]},
+        "importancia_variables": m["importancia_variables"], "niveles": m["niveles"]["por_nivel"],
+        "cortes": m["niveles"]["cortes"],
+        "que_mide": "Qué tan propenso es el terreno (dónde), no cuándo ocurrirá un huaico. El índice es relativo: "
+                    "no es una probabilidad.",
+        "limites": m["limites"],
+    }
 
 
 @app.get("/api/riesgo.png")

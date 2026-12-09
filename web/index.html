@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<!-- Idioma y ajustes de accesibilidad: van antes de pintar, para que la página salga de frente como la persona la eligió -->
+<script src="/static/comun.js"></script>
+<script src="/static/textos-en.js"></script>
 <style>
   /* ── Diseño "el valle de noche" (dic 2026) ────────────────────────────────────────────────
      El mapa es el escenario: ocupa toda la pantalla y lo demás flota encima. Reglas:
@@ -20,7 +23,9 @@
      · Dos voces de letra: Archivo (texto; angosta y en mayúsculas en los rótulos, como en un plano)
        y Martian Mono (solo medidas: horas, milímetros, índices).
      · Todos los grises llevan el mismo tinte azul (--tinta-*). Nada de negro ni blanco puros.
-     · El asistente vive en el botón redondo de abajo a la derecha (#chat-boton). */
+     · El asistente vive en el botón redondo de abajo a la derecha (#chat-boton).
+     · Quien entra empieza por la pestaña "Hoy" (¿dónde vives?) y llega a la ficha de su sector.
+     · Los textos están en español: el inglés sale de web/textos-en.js (ver web/comun.js). */
   :root {
     color-scheme: dark;
     --tinta-0:#070c11; --tinta-1:#0d141b; --tinta-2:#141d26; --tinta-3:#1d2935;
@@ -36,7 +41,20 @@
     --z-controles:2; --z-lateral:10; --z-barra:20; --z-chat:30; --z-boton:31;
     --izq:0px;                      /* lo que tapa el panel de la izquierda (lo usan la clave y el cartel) */
     --mono:"Martian Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    /* Los cuatro niveles de alerta de VIGÍA: normal, atención, alerta y alerta alta */
+    --n0:#8496a5; --n1:var(--medio); --n2:var(--aviso); --n3:var(--alto);
+    --escala:1;                     /* tamaño de letra elegido en Ajustes */
   }
+  /* ── Ajustes de accesibilidad: web/comun.js los pone en <html data-…> y se eligen en el diálogo de Ajustes ──
+     Daltonismo: el verde pasa a azul y el ámbar se aclara, así los tres niveles se distinguen también por
+     lo claros u oscuros que son. El nivel va siempre escrito, nunca solo en color. */
+  html[data-colores="daltonismo"] { --bajo:#4f8fe6; --medio:#f6e58d; --alto:#e8452c; }
+  html[data-letra="grande"] { --escala:1.12; }
+  html[data-letra="enorme"] { --escala:1.25; }
+  html[data-contraste="alto"] { --tinta-1:#04080c; --tinta-2:#0b1219; --tinta-3:#1b2936; --linea:#5b7387; --linea-2:#9ab2c6;
+    --texto:#fff; --suave:#e3ecf2; --tenue:#c3d1dc; --agua:#8fe0ff; --agua-fuerte:#c6f0ff; --agua-fondo:rgba(143,224,255,.2); }
+  html[data-contraste="alto"] :focus-visible { outline-width:3px; }
+  html[data-contraste="alto"] #clave { background:var(--tinta-1); }
   * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--linea-2) transparent; }
   [hidden] { display:none !important; }
   ::selection { background:rgba(92,201,234,.32); color:#fff; }
@@ -45,7 +63,9 @@
          font:400 14px/1.45 "Archivo", "Segoe UI", system-ui, sans-serif; font-stretch:100%;
          display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr); height:100vh; height:100dvh;
          -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
-  body.panel-abierto { --izq:384px; }
+  body.panel-abierto { --izq:calc(400px * var(--escala)); }
+  /* Tamaño de letra: todo lo que flota sobre el mapa crece junto (el mapa no, para no perder vista) */
+  #barra, #lateral, #clave, #cartel, .chat, #chat-boton, .chat-aviso, #reportar-boton, .dialogo, .maplibregl-popup-content { zoom:var(--escala); }
   button, input, select, textarea { font:inherit; color:inherit; }
   button, select, label { cursor:pointer; }
   :focus-visible { outline:2px solid var(--agua); outline-offset:2px; }
@@ -53,7 +73,7 @@
   /* Medidas (horas, mm, índices): letra de ancho fijo para que las cifras no bailen */
   .dato, .hora, .idx { font-family:var(--mono); font-stretch:80%; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
   /* Rótulos: mayúsculas angostas, como los de la leyenda de un plano */
-  .rotulo, .lec-nombre, #avisos-caja h2, .leyenda h2, #lista .grupo, #detalle h2, #clave b {
+  .rotulo, .lec-nombre, #avisos-caja h2, .leyenda h2, #lista .grupo, #detalle h2, #clave b, .opcion legend {
     font-size:11px; font-weight:600; font-stretch:80%; letter-spacing:.09em; text-transform:uppercase; color:var(--tenue); }
 
   /* ── Barra de arriba: marca, las dos lecturas que pueden subir la alerta y los teléfonos ── */
@@ -68,10 +88,14 @@
   .sub { display:block; margin-top:4px; font-size:11.5px; color:var(--tenue); white-space:nowrap; }
 
   #lecturas { display:flex; align-items:center; align-self:stretch; min-width:0; }
-  .lectura { display:grid; align-content:center; gap:3px; align-self:stretch; padding:0 16px; min-width:0;
+  .lectura { display:grid; align-content:center; gap:3px; align-self:stretch; padding:0 16px; min-width:0; overflow:hidden;
              border:0; border-left:1px solid var(--linea); background:none; text-align:left; transition:background .15s; }
   .lectura:hover, .lectura[aria-expanded="true"] { background:var(--tinta-2); }
-  .lec-valor { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; white-space:nowrap; }
+  .lec-nombre { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  /* Si la barra no alcanza, lo primero que se recorta es el dato secundario (.lec-extra): nada se pisa */
+  .lec-valor { display:flex; align-items:center; gap:8px; min-width:0; font-size:14px; font-weight:600; white-space:nowrap; }
+  .lec-valor > * { flex:none; }
+  .lec-valor > .lec-extra { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .lec-extra { font-size:12px; font-weight:400; color:var(--tenue); }
   .lec-extra:empty { display:none; }
   .lec-valor > svg { width:12px; height:12px; color:var(--tenue); transition:transform .2s var(--salida); }
@@ -109,6 +133,20 @@
   .emergencia a:hover b { color:#fff; }
   .emergencia a:active { transform:translateY(1px); }
 
+  /* Idioma y ajustes: a la derecha de los teléfonos */
+  .utiles { display:flex; align-items:center; gap:6px; flex:none; }
+  .idiomas { display:flex; height:36px; padding:3px; border-radius:9px; background:var(--tinta-2); box-shadow:inset 0 0 0 1px var(--linea); }
+  .idiomas button { min-width:34px; padding:0 8px; border:0; border-radius:6px; background:none; color:var(--tenue);
+                    font-family:var(--mono); font-stretch:80%; font-size:12px; font-weight:600; transition:background .15s, color .15s; }
+  .idiomas button:hover { color:var(--texto); }
+  .idiomas button[aria-pressed="true"] { background:var(--agua-fondo); color:var(--agua-fuerte); }
+  .icono { display:grid; place-items:center; flex:none; width:36px; height:36px; padding:0; border:0; border-radius:9px; background:none; color:var(--suave);
+           transition:background .15s, color .15s, transform .1s; }
+  .icono:hover { background:var(--tinta-3); color:var(--texto); }
+  .icono:active { transform:scale(.94); }
+  .icono svg { width:20px; height:20px; }
+  .icono[aria-pressed="true"] { background:var(--agua-fondo); color:var(--agua-fuerte); }
+
   /* Lo que dicen completo el aviso y el pronóstico: se abre al tocar una lectura */
   #detalle { position:absolute; top:calc(100% + 8px); left:14px; width:min(540px, calc(100vw - 28px)); padding:16px 18px;
              background:var(--tinta-1); border-radius:14px; box-shadow:var(--aro), var(--sombra);
@@ -125,7 +163,7 @@
   #mapa { position:absolute; inset:0; background:var(--tinta-0); font:inherit; }
   .maplibregl-ctrl-top-right { transition:right .3s var(--salida); }
   /* Créditos del mapa: se ven al abrir y se pliegan en el botón "i" al mover el mapa. No pasan sobre la clave de colores */
-  .maplibregl-ctrl-bottom-right { right:84px; max-width:calc(100% - var(--izq) - 336px); }
+  .maplibregl-ctrl-bottom-right { right:calc(236px * var(--escala)); max-width:calc(100% - var(--izq) - 490px * var(--escala)); }
   .maplibregl-ctrl-group, .maplibregl-ctrl-group:not(:empty) { background:var(--tinta-1); border-radius:10px; box-shadow:var(--aro), var(--sombra); overflow:hidden; }
   .maplibregl-ctrl-group button { width:34px; height:34px; }
   .maplibregl-ctrl-group button + button { border-top:1px solid var(--linea); }
@@ -153,28 +191,30 @@
 
   /* Cartel del modo Repetición: siempre visible sobre el mapa mientras se mira un día de 2023.
      El borde rayado es la cinta de "esto no es real". */
-  #cartel { position:absolute; z-index:var(--z-controles); top:12px; left:calc(var(--izq) + 12px); right:60px; margin:0 auto;
+  #cartel { position:absolute; z-index:var(--z-controles); top:12px; left:calc(var(--izq) / var(--escala) + 12px); right:60px; margin:0 auto;
             width:fit-content; max-width:620px; padding:8px 16px 11px; border-radius:8px; text-align:center; text-wrap:balance;
             font-size:13px; font-weight:600; color:var(--sobre-simulacion); box-shadow:var(--sombra); transition:left .3s var(--salida);
             background:repeating-linear-gradient(-45deg, var(--sobre-simulacion) 0 6px, transparent 6px 12px) bottom / 100% 3px no-repeat, var(--simulacion); }
 
   /* Clave del color de los sectores */
-  #clave { position:absolute; z-index:var(--z-controles); left:calc(var(--izq) + 12px); bottom:14px; width:214px; padding:9px 12px 8px;
+  #clave { position:absolute; z-index:var(--z-controles); left:calc(var(--izq) / var(--escala) + 12px); bottom:14px; width:214px; padding:9px 12px 8px;
            background:rgba(13,20,27,.9); border-radius:10px; box-shadow:var(--aro); transition:left .3s var(--salida); pointer-events:none; }
   #clave b { display:block; }
   .rampa { position:relative; display:block; height:6px; margin:7px 0 5px; border-radius:3px;
            background:linear-gradient(90deg, var(--bajo), var(--medio) 50%, var(--alto)); }
   .rampa::before, .rampa::after { content:""; position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--tinta-1); }
   .rampa::before { left:30%; } .rampa::after { left:60%; }
+  .rampa .marca { position:absolute; left:var(--v); top:-5px; bottom:-5px; width:3px; margin-left:-1.5px; border-radius:2px;
+                  background:var(--texto); box-shadow:0 0 0 2px var(--tinta-1); }
   .tramos { display:grid; grid-template-columns:30fr 30fr 40fr; font-size:11.5px; color:var(--suave); }
 
-  /* ── Panel de la izquierda (en celular, hoja de abajo): Sectores, Avisos y Capas ── */
-  #lateral { position:absolute; z-index:var(--z-lateral); top:12px; left:12px; bottom:12px; width:372px;
+  /* ── Panel de la izquierda (en celular, hoja de abajo): Hoy, Sectores (y la ficha de un sector), Avisos y Capas ── */
+  #lateral { position:absolute; z-index:var(--z-lateral); top:12px; left:12px; bottom:12px; width:388px;
              display:flex; flex-direction:column; gap:8px; pointer-events:none; }
   #lateral > * { pointer-events:auto; }
   #tabs { display:flex; gap:2px; padding:4px; background:var(--tinta-1); border-radius:13px; box-shadow:var(--aro), var(--sombra); }
-  #tabs button { position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:7px; height:38px; border:0; border-radius:9px;
-                 background:none; color:var(--suave); font-size:13.5px; font-weight:600; transition:background .15s, color .15s, transform .1s; }
+  #tabs button { position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:6px; height:38px; padding:0; border:0; border-radius:9px;
+                 background:none; color:var(--suave); font-size:13px; font-weight:600; transition:background .15s, color .15s, transform .1s; }
   #tabs button:hover { background:var(--tinta-3); color:var(--texto); }
   #tabs button.on { background:var(--agua-fondo); color:var(--agua-fuerte); }
   #tabs button:active { transform:scale(.97); }
@@ -194,12 +234,12 @@
   /* Sectores: lista ordenada por índice de riesgo; la barrita usa la misma escala que el mapa */
   .buscar { position:relative; margin:12px 12px 4px; }
   .buscar svg { position:absolute; left:12px; top:50%; translate:0 -50%; width:16px; height:16px; color:var(--tenue); pointer-events:none; }
-  #buscar { width:100%; height:40px; padding:0 12px 0 37px; border:1px solid var(--linea); border-radius:10px; background:var(--tinta-2);
-            caret-color:var(--agua); transition:border-color .15s, box-shadow .15s; }
-  #buscar::placeholder, #pregunta::placeholder { color:var(--tenue); opacity:1; }
-  #buscar:hover { border-color:var(--linea-2); }
-  #buscar:focus { outline:none; border-color:var(--agua); box-shadow:0 0 0 3px var(--agua-fondo); }
-  #buscar::-webkit-search-cancel-button { filter:invert(.7); }
+  .buscar input { width:100%; height:40px; padding:0 12px 0 37px; border:1px solid var(--linea); border-radius:10px; background:var(--tinta-2);
+                  caret-color:var(--agua); transition:border-color .15s, box-shadow .15s; }
+  .buscar input::placeholder, #pregunta::placeholder { color:var(--tenue); opacity:1; }
+  .buscar input:hover { border-color:var(--linea-2); }
+  .buscar input:focus { outline:none; border-color:var(--agua); box-shadow:0 0 0 3px var(--agua-fondo); }
+  .buscar input::-webkit-search-cancel-button { filter:invert(.7); }
   #lista { list-style:none; margin:0; padding:0 6px 12px; overflow-y:auto; flex:1; }
   #lista .grupo { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; padding:14px 10px 6px; background:var(--tinta-1); }
   #lista .grupo span { font-family:var(--mono); letter-spacing:0; }
@@ -222,7 +262,7 @@
   /* Avisos: lo que VIGÍA envió por Telegram y los reportes de vecinos (nunca verificados), como línea de tiempo */
   #avisos-caja { flex:1; min-height:0; overflow-y:auto; padding:14px 16px 18px; font-size:13px; }
   #avisos-caja h2 { margin:22px 0 10px; color:var(--suave); }
-  #avisos-caja .nota, .leyenda .nota { margin:0 0 6px; font-size:12.5px; color:var(--tenue); line-height:1.5; text-wrap:pretty; }
+  .nota { margin:0 0 6px; font-size:12.5px; color:var(--tenue); line-height:1.5; text-wrap:pretty; }
   .linea { list-style:none; margin:0 -8px; padding:0; }
   .linea li { position:relative; padding:5px 8px 12px 30px; border-radius:9px; line-height:1.45; cursor:pointer; transition:background .15s; }
   .linea li::before { content:""; position:absolute; left:10px; top:10px; width:9px; height:9px; border-radius:50%; background:var(--c, var(--tenue)); }
@@ -259,6 +299,155 @@
   #sat-imagen { width:calc(100% - 16px); margin:2px 8px 6px; }
   #sat-nota { margin:8px 8px 0; }
 
+  /* ── Botones y cajas comunes (también los usan los diálogos de web/reportar.js) ── */
+  .boton { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 16px; border:0; border-radius:10px;
+           background:var(--agua); color:var(--sobre-agua); font-size:13.5px; font-weight:700; text-decoration:none; white-space:nowrap;
+           transition:background .15s, transform .1s, opacity .15s; }
+  .boton:hover { background:var(--agua-fuerte); }
+  .boton:active { transform:scale(.97); }
+  .boton:disabled { opacity:.45; cursor:default; }
+  .boton.secundario { background:var(--tinta-2); color:var(--texto); box-shadow:inset 0 0 0 1px var(--linea-2); }
+  .boton.secundario:hover { background:var(--tinta-3); }
+  .boton svg { width:18px; height:18px; flex:none; }
+  .boton.secundario svg { color:var(--agua); }
+  .nota a, .tarjeta a:not(.boton), .ficha a:not(.boton), .dialogo a:not(.boton), .maplibregl-popup-content a { color:var(--agua-fuerte); text-underline-offset:2px; }
+  button.enlace { padding:0; border:0; background:none; color:var(--agua-fuerte); font-weight:600; text-align:left; text-decoration:underline; text-underline-offset:2px; }
+  .maplibregl-popup-content button.enlace { display:block; margin-top:8px; min-height:28px; }
+  .aviso-caja { margin:10px 0; padding:9px 11px; border-radius:9px; font-size:12.5px; line-height:1.5; color:#ffdc94;
+                background:rgba(242,178,51,.1); box-shadow:inset 0 0 0 1px rgba(242,178,51,.45); }
+
+  /* ── Hoy: por dónde empieza quien entra. ¿Dónde vives?, cómo está hoy el distrito, cuánto acierta el modelo y Telegram ── */
+  .hoy, .ficha { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:14px 14px 18px; font-size:13px; }
+  .hoy > *, .ficha > * { flex:none; }
+  .titulo { margin:0 0 4px; font-size:20px; font-weight:800; font-stretch:112%; line-height:1.2; text-wrap:balance; }
+  .donde { padding:2px 2px 0; }
+  .donde .buscar { display:flex; gap:8px; margin:10px 0 0; }
+  .donde .buscar input { flex:1; min-width:0; }
+  .opciones { list-style:none; margin:6px 0 0; padding:4px; border-radius:10px; background:var(--tinta-2); box-shadow:inset 0 0 0 1px var(--linea); }
+  .opciones button { display:flex; justify-content:space-between; align-items:baseline; gap:10px; width:100%; min-height:38px; padding:6px 10px; border:0; border-radius:7px;
+                     background:none; text-align:left; font-size:13.5px; font-weight:600; }
+  .opciones button:hover, .opciones button:focus-visible { background:var(--tinta-3); }
+  .opciones small { flex:none; font-size:12px; font-weight:400; color:var(--c); }
+  #donde-gps { display:inline-flex; align-items:center; gap:7px; min-height:38px; margin-top:6px; padding:0 2px; border:0; background:none;
+               color:var(--agua-fuerte); font-size:13px; font-weight:600; }
+  #donde-gps svg { width:17px; height:17px; }
+  #donde-gps:hover span { text-decoration:underline; text-underline-offset:2px; }
+  #donde-nota:empty { display:none; }
+  .tarjeta { padding:13px 14px 14px; border-radius:12px; background:var(--tinta-2); box-shadow:inset 0 0 0 1px var(--linea); }
+  .tarjeta > .rotulo { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .tarjeta > .rotulo .dato { letter-spacing:0; text-transform:none; }
+  .tarjeta h3 { margin:0 0 6px; font-size:15px; font-weight:700; line-height:1.3; text-wrap:balance; }
+  .tarjeta p, .bloque p { margin:0 0 8px; color:var(--suave); line-height:1.5; text-wrap:pretty; }
+  .tarjeta ul, .bloque ul { margin:0 0 8px; padding-left:17px; color:var(--suave); line-height:1.5; }
+  .tarjeta li::marker, .bloque li::marker { color:var(--tenue); }
+  .tarjeta > :last-child, .bloque > :last-child { margin-bottom:0; }
+  .tarjeta .hueso { height:74px; margin:0; }
+  /* El punto de color dice el nivel; al lado va siempre escrito */
+  .estado { display:flex; align-items:center; gap:9px; margin:0 0 6px; font-size:16px; font-weight:700; line-height:1.25; color:var(--texto); }
+  .estado::before { content:""; flex:none; width:10px; height:10px; border-radius:50%; background:var(--c, var(--n0)); }
+  /* Sectores por nivel de alerta: una barra repartida y, debajo, cada nivel con su cuenta */
+  .reparto { display:flex; gap:2px; height:8px; margin:10px 0 8px; border-radius:4px; overflow:hidden; background:var(--tinta-3); }
+  .reparto i { flex:var(--n) 0 0; min-width:0; background:var(--c); }
+  .niveles { list-style:none; display:grid; gap:3px; margin:0 0 8px; padding:0 !important; }
+  .niveles li { display:grid; grid-template-columns:8px minmax(0, 1fr) auto; align-items:baseline; gap:8px; }
+  .niveles li::before { content:""; width:8px; height:8px; border-radius:2px; background:var(--c); }
+  .niveles li.cero { color:var(--tenue); }
+  .niveles .dato { font-size:12px; }
+  .pares { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 8px; }
+  .par { min-width:0; padding:8px 10px; border-radius:9px; background:var(--tinta-1); box-shadow:inset 0 0 0 1px var(--linea); }
+  .tarjeta .par { background:var(--tinta-1); } .bloque .par { background:var(--tinta-2); }
+  .par small { display:block; font-size:11.5px; color:var(--tenue); line-height:1.35; }
+  .par b { display:block; margin:2px 0; font-size:14px; font-weight:600; color:var(--texto); }
+  .par[data-estado="on"] b { color:var(--aviso); }
+  .cifras { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 10px; }
+  .cifra { padding:9px 10px; border-radius:9px; background:var(--tinta-1); box-shadow:inset 0 0 0 1px var(--linea); }
+  .cifra b { display:block; font-family:var(--mono); font-stretch:80%; font-size:22px; font-weight:700; line-height:1.1; color:var(--texto); }
+  .cifra b small { font-size:12px; font-weight:400; color:var(--tenue); }
+  .cifra span { display:block; margin-top:5px; font-size:12px; line-height:1.4; color:var(--suave); }
+  .telegram { display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:start; margin-bottom:10px; }
+  .qr { display:block; width:108px; height:108px; border-radius:8px; background:#fff; }
+  .fila-botones { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .mi-sector { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 10px; align-items:center; }
+  .mi-sector .estado { margin:0; }
+  .mi-sector .rotulo { grid-column:1 / -1; margin:0; }
+  .mi-sector h3 { margin:0 0 2px; }
+  .mi-sector .estado { font-size:13.5px; font-weight:600; }
+  /* Punto celeste donde está la persona (solo si pidió "Usar mi ubicación") y aviso corto que se quita solo */
+  .aqui { width:16px; height:16px; border-radius:50%; background:var(--agua); box-shadow:0 0 0 3px #fff, 0 0 0 10px rgba(92,201,234,.28); }
+  .breve { position:fixed; z-index:60; left:50%; bottom:96px; translate:-50% 0; max-width:calc(100% - 32px); padding:10px 15px; border-radius:10px;
+           background:var(--tinta-3); color:var(--texto); font-size:13.5px; text-align:center; box-shadow:var(--aro), var(--sombra); animation:entrar .25s var(--salida); }
+  .ficha > .oir { align-self:flex-start; margin:0; }
+
+  /* ── Ficha del sector: todo lo que VIGÍA sabe de un sector, en una columna ── */
+  .ficha-cabeza { display:flex; align-items:center; gap:4px; padding:8px 8px 8px 6px; border-bottom:1px solid var(--linea); }
+  .ficha-cabeza > div { flex:1; min-width:0; padding-left:4px; }
+  .ficha-cabeza h2 { margin:1px 0 0; font-size:16.5px; font-weight:700; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bloque { padding-bottom:13px; border-bottom:1px solid var(--linea); }
+  .bloque:last-child { padding-bottom:0; border-bottom:0; }
+  .bloque > .rotulo { display:block; margin-bottom:7px; }
+  .nivel-nombre { font-size:25px; font-weight:800; font-stretch:112%; letter-spacing:.02em; line-height:1.1; text-transform:uppercase; color:var(--c); }
+  /* Los cuatro niveles de alerta como peldaños: se encienden hasta el nivel del sector */
+  .peldanos, .peldanos-nombres { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; }
+  .peldanos { margin:9px 0 4px; }
+  .peldanos i { height:6px; border-radius:3px; background:var(--tinta-3); }
+  .peldanos i.on { background:var(--c); }
+  .peldanos-nombres { margin-bottom:9px; font-size:11px; line-height:1.25; color:var(--tenue); }
+  .peldanos-nombres .on { color:var(--texto); font-weight:600; }
+  .indice { display:flex; align-items:baseline; gap:10px; }
+  .indice b { font-family:var(--mono); font-stretch:80%; font-size:30px; font-weight:700; line-height:1; color:var(--c); }
+  .indice b small { font-size:13px; font-weight:400; color:var(--tenue); }
+  .indice span { font-size:14px; font-weight:600; }
+  .ficha .rampa { margin:11px 0 10px; }
+  .ficha details { margin-bottom:6px; border-radius:9px; background:var(--tinta-2); box-shadow:inset 0 0 0 1px var(--linea); }
+  .ficha summary { padding:9px 11px; font-weight:600; line-height:1.35; cursor:pointer; }
+  .ficha summary::marker { color:var(--agua); }
+  .ficha details ul { margin:0; padding:0 12px 10px 28px; }
+  .ficha details li { margin-bottom:4px; }
+  .lugares { list-style:none; padding:0 !important; }
+  .lugares li { display:grid; grid-template-columns:9px minmax(0, 1fr) auto; gap:10px; align-items:baseline; padding:5px 2px; }
+  .lugares li::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--c); }
+  .lugares small { display:block; font-size:12px; color:var(--tenue); }
+  .acciones { display:grid; gap:8px; }
+  .acciones .boton { justify-content:flex-start; width:100%; padding:9px 14px; text-align:left; white-space:normal; }
+  #ficha-telegram { margin-top:2px; }
+
+  /* ── Diálogos: Ajustes y, en web/reportar.js, Reportar. Son <dialog class="dialogo"> ── */
+  .dialogo { width:min(460px, 100% - 24px); max-width:none; max-height:calc(100% - 24px); padding:0; border:0; border-radius:16px; overflow:hidden;
+             background:var(--tinta-1); color:var(--texto); box-shadow:var(--aro), 0 28px 70px -18px rgba(1,6,10,.92); }
+  .dialogo[open] { display:flex; flex-direction:column; animation:entrar .25s var(--salida); }
+  .dialogo::backdrop { background:rgba(4,8,12,.62); }
+  .dialogo-cabeza { display:flex; align-items:center; gap:10px; padding:10px 10px 10px 18px; border-bottom:1px solid var(--linea); }
+  .dialogo-cabeza h2 { flex:1; margin:0; font-size:16px; font-weight:700; line-height:1.25; }
+  .dialogo-cerrar { display:grid; place-items:center; flex:none; width:40px; height:40px; padding:0; border:0; border-radius:10px; background:none; color:var(--suave);
+                    font-size:22px; line-height:1; transition:background .15s, color .15s; }
+  .dialogo-cerrar:hover { background:var(--tinta-3); color:var(--texto); }
+  .dialogo-cerrar svg { width:20px; height:20px; }
+  .dialogo-cuerpo { flex:1; min-height:0; overflow-y:auto; padding:16px 18px; font-size:13.5px; line-height:1.5; }
+  .dialogo-cuerpo p { margin:0 0 10px; text-wrap:pretty; }
+  .dialogo-pie { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:10px; padding:12px 18px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--linea); }
+  .dialogo-pie > a:first-child { margin-right:auto; font-size:13px; }
+  .opcion { min-width:0; margin:0 0 16px; padding:0; border:0; }
+  .opcion legend { padding:0; margin-bottom:7px; color:var(--suave); }
+  .opcion .nota { margin:7px 0 0; }
+  .segmentos { display:flex; gap:4px; padding:4px; border-radius:11px; background:var(--tinta-2); box-shadow:inset 0 0 0 1px var(--linea); }
+  .segmentos button { flex:1; min-height:42px; padding:4px 10px; border:0; border-radius:8px; background:none; color:var(--suave);
+                      font-size:13.5px; font-weight:600; line-height:1.25; transition:background .15s, color .15s; }
+  .segmentos button:hover { background:var(--tinta-3); color:var(--texto); }
+  .segmentos button[aria-pressed="true"] { background:var(--agua-fondo); color:var(--agua-fuerte); box-shadow:inset 0 0 0 1px rgba(92,201,234,.45); }
+  .muestra { display:block; height:6px; margin-top:8px; border-radius:3px; background:linear-gradient(90deg, var(--bajo), var(--medio) 50%, var(--alto)); }
+  .fila-ajuste { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .fila-ajuste > div { flex:1; min-width:0; }
+  .fila-ajuste b { display:block; font-weight:600; }
+  .fila-ajuste .nota { display:block; margin:0; }
+
+  /* ── Reportar con foto: botón alargado a la izquierda del asistente (lo que hace está en web/reportar.js) ── */
+  #reportar-boton { position:absolute; z-index:var(--z-boton); right:88px; bottom:22px; display:flex; align-items:center; gap:9px; height:48px; padding:0 18px 0 14px;
+                    border:0; border-radius:24px; background:var(--tinta-1); color:var(--texto); font-size:13.5px; font-weight:700; white-space:nowrap;
+                    box-shadow:var(--aro), var(--sombra); transition:transform .2s var(--salida), background .15s; }
+  #reportar-boton svg { width:21px; height:21px; color:var(--agua); }
+  #reportar-boton:hover { transform:translateY(-2px); background:var(--tinta-3); }
+  #reportar-boton:active { transform:scale(.96); }
+
   /* ── Asistente: botón redondo que se abre como ventana de chat ── */
   #chat-boton { position:absolute; z-index:var(--z-boton); right:16px; bottom:16px; width:60px; height:60px; border:0; border-radius:50%;
                 display:grid; place-items:center; background:var(--agua); color:var(--sobre-agua);
@@ -288,7 +477,7 @@
           transition:opacity .15s ease, transform .2s ease, visibility 0s .2s; }
   .chat.abierto { opacity:1; transform:none; visibility:visible; pointer-events:auto;
                   transition:opacity .2s ease, transform .34s var(--salida), visibility 0s; }
-  body.chat-abierto .maplibregl-ctrl-top-right { right:436px; }
+  body.chat-abierto .maplibregl-ctrl-top-right { right:calc(436px * var(--escala)); }
   .chat-cabeza { display:flex; align-items:center; gap:11px; padding:12px 10px 12px 16px; border-bottom:1px solid var(--linea); }
   .chat-cabeza strong { display:block; font-size:14.5px; font-weight:700; line-height:1.25; }
   .chat-cabeza span { font-size:12px; color:var(--tenue); }
@@ -315,6 +504,11 @@
   .msg details a { color:var(--agua-fuerte); text-underline-offset:2px; }
   .msg .legal { margin-top:8px; font-size:11.5px; color:var(--tenue); }
   .msg .revisar { margin-top:10px; padding:7px 9px; font-size:12px; border-radius:8px; background:rgba(242,178,51,.12); color:#ffdc94; box-shadow:inset 0 0 0 1px rgba(242,178,51,.5); }
+  /* Leer en voz alta (lo hace el navegador): en cada respuesta del asistente y en la ficha del sector */
+  .oir { display:inline-flex; align-items:center; gap:6px; min-height:32px; margin:8px 8px 0 0; padding:0 11px; border:0; border-radius:8px;
+         background:var(--tinta-3); color:var(--suave); font-size:12.5px; font-weight:600; transition:background .15s, color .15s; }
+  .oir:hover, .oir[aria-pressed="true"] { background:var(--agua-fondo); color:var(--agua-fuerte); }
+  .oir svg { width:15px; height:15px; }
   .ver-mapa { display:none; margin-top:10px; height:38px; padding:0 14px; border:0; border-radius:10px; background:var(--agua-fondo); color:var(--agua-fuerte); font-size:13px; font-weight:600; }
   .pensando { color:var(--suave); }
   .puntos { display:inline-flex; gap:3px; margin-left:6px; }
@@ -337,22 +531,66 @@
   #chat-form button:disabled { opacity:.45; cursor:default; }
   #chat-form button svg { width:19px; height:19px; stroke-width:2; }
   .chat-nota { margin:0; padding:0 16px 11px; font-size:11.5px; color:var(--tenue); line-height:1.4; }
+  .chat-nota a { color:var(--suave); text-underline-offset:2px; }
   .emergencia-chat { display:none; }
 
   /* ── Pantallas medianas: se acorta la barra ── */
-  @media (max-width:1180px) { .sub { display:none; } .emergencia a span { display:none; } }
-  @media (max-width:900px) { .lec-extra { display:none; } #barra { gap:12px; } }
+  @media (max-width:1260px) { .sub { display:none; } }
+  @media (max-width:1180px) { .emergencia a span { display:none; } }
+  @media (max-width:1000px) { .idiomas { display:none; } }                /* el idioma también está en Ajustes */
+  @media (max-width:900px) { .lec-extra { display:none; } #barra { gap:10px; } .lectura { padding:0 12px; } }
+  /* En la simulación el selector de día es más ancho: la barra se acorta antes */
+  @media (max-width:1560px) { body.simulacion .sub { display:none; } }
+  @media (max-width:1340px) { body.simulacion .emergencia a span { display:none; } }
+  @media (max-width:1100px) { body.simulacion .idiomas { display:none; } body.simulacion #rep-dia { max-width:170px; } }
+  /* Con la letra más grande (Ajustes) pasa lo mismo: los anchos de arriba × 1,25 */
+  html:not([data-letra="normal"]) body.simulacion .sub { display:none; }
+  @media (max-width:1675px) { html:not([data-letra="normal"]) body.simulacion .emergencia a span { display:none; } }
+  @media (max-width:1575px) { html:not([data-letra="normal"]) .sub { display:none; } }
+  @media (max-width:1475px) { html:not([data-letra="normal"]) .emergencia a span { display:none; } }
+  @media (max-width:1375px) { html:not([data-letra="normal"]) body.simulacion .idiomas { display:none; }
+                              html:not([data-letra="normal"]) body.simulacion #rep-dia { max-width:170px; } }
+  @media (max-width:1250px) { html:not([data-letra="normal"]) .idiomas, html:not([data-letra="normal"]) .lec-extra { display:none; } }
+  /* Cuando ni así alcanza, la barra pasa a dos filas, como en celular: tableta en simulación o con letra grande */
+  @media (min-width:761px) and (max-width:980px) {
+    body.simulacion #barra { flex-wrap:wrap; row-gap:0; }
+    body.simulacion #lecturas { order:3; flex-basis:100%; height:44px; border-top:1px solid var(--linea); }
+    body.simulacion .lectura:first-child { border-left:0; }
+  }
+  @media (min-width:761px) and (max-width:1225px) {
+    html:not([data-letra="normal"]) #barra { flex-wrap:wrap; row-gap:0; }
+    html:not([data-letra="normal"]) #lecturas { order:3; flex-basis:100%; height:44px; border-top:1px solid var(--linea); }
+    html:not([data-letra="normal"]) .lectura:first-child { border-left:0; }
+    html:not([data-letra="normal"]) body.panel-abierto #clave, html:not([data-letra="normal"]) body.panel-abierto .chat-aviso { display:none; }
+  }
+  /* Pantalla mediana con el panel abierto: al mapa le queda poco ancho. Los créditos suben junto a los botones de
+     acercar (abajo se amontonaban entre la clave y "Reportar"); hasta 1000 px "Reportar" queda solo con su icono y
+     la invitación del chat no sale. Con el chat abierto se quitan los botones de acercar (caerían sobre el panel) */
+  @media (min-width:761px) and (max-width:1280px) {
+    body.panel-abierto .maplibregl-ctrl-bottom-right { top:0; right:46px; bottom:auto; max-width:calc(100% - var(--izq) - 58px); }
+    body.chat-abierto .maplibregl-ctrl-top-right { display:none; }
+    body.panel-abierto #cartel { right:calc(94px / var(--escala)); }     /* a su derecha: el botón "i" de los créditos y los de acercar */
+  }
+  @media (min-width:1281px) { body.chat-abierto #cartel { right:486px; } }
+  @media (min-width:761px) and (max-width:1000px) {
+    body.panel-abierto #reportar-boton { padding:0 14px; }
+    body.panel-abierto #reportar-boton span { display:none; }
+    body.panel-abierto #clave { width:190px; }
+    body.panel-abierto .chat-aviso { display:none; }
+  }
 
   /* ── Celular: barra en dos filas, hoja de abajo con su barra de pestañas y chat a pantalla completa ── */
   @media (max-width:760px) {
     body.panel-abierto { --izq:0px; }
     #barra { flex-wrap:wrap; gap:0; padding:0; padding-top:env(safe-area-inset-top); }
     .marca { height:52px; padding:0 12px; }
-    .emergencia { gap:5px; padding-right:8px; }
+    .emergencia { gap:5px; }
+    .utiles { padding:0 6px 0 4px; }
+    #ajustes-boton { width:44px; height:40px; }
     .emergencia a { justify-content:center; min-width:48px; height:40px; padding:0 8px; }
     .emergencia a b { font-size:14px; }
     #lecturas { order:3; flex-basis:100%; height:48px; border-top:1px solid var(--linea); overflow-x:auto; scrollbar-width:none; }
-    .lectura { padding:0 12px; }
+    .lectura { flex:none; padding:0 12px; }        /* si no caben (letra grande), la fila se desliza de lado */
     .lectura:first-child { border-left:0; }
     #rep-dia { flex:0 1 auto; min-width:76px; margin:0 10px 0 auto; max-width:128px; height:40px; }
     body.simulacion #lluvia-medidor { display:none; }
@@ -361,23 +599,37 @@
     .maplibregl-ctrl-top-right { display:none; }
     .maplibregl-ctrl-bottom-right { top:0; right:0; bottom:auto; max-width:none; }   /* abajo están la clave y el botón del chat */
     #clave { left:10px; bottom:calc(70px + env(safe-area-inset-bottom)); width:172px; padding:7px 10px 6px; }
-    #clave b span { display:none; }
+    #clave b .largo { display:none; }
     #lateral { top:auto; left:0; right:0; bottom:0; width:auto; flex-direction:column-reverse; gap:0; }
     #tabs { gap:4px; padding:5px 8px calc(5px + env(safe-area-inset-bottom)); border-radius:0; box-shadow:0 -1px 0 var(--linea); }
     #tabs button { flex-direction:column; gap:2px; height:48px; font-size:11.5px; }
     #tabs button .cuenta { position:absolute; translate:16px -12px; }
     #tabs #panel-plegar { display:none; }
-    #panel { flex:none; height:min(50dvh, 460px); border-radius:18px 18px 0 0; box-shadow:0 -1px 0 var(--linea-2), 0 -24px 50px -20px rgba(1,6,10,.9); }
+    #panel { flex:none; height:calc(min(50dvh, 460px) / var(--escala)); border-radius:18px 18px 0 0; box-shadow:0 -1px 0 var(--linea-2), 0 -24px 50px -20px rgba(1,6,10,.9); }
     #lateral[data-abierto="no"] #panel { transform:translateY(28px); }
     #panel-cerrar { display:grid; place-items:center; flex:none; width:100%; height:26px; border:0; background:none; }
     #panel-cerrar::before { content:""; width:38px; height:4px; border-radius:2px; background:var(--linea-2); }
-    #lista, #avisos-caja, .leyenda { padding-bottom:84px; }       /* el botón del chat flota encima */
+    #lista, #avisos-caja, .leyenda, .hoy, .ficha { padding-bottom:22px; }
+    .buscar input { font-size:16px; }
+    .segmentos button, .acciones .boton { min-height:46px; }
+    .icono { width:42px; height:42px; }
+    #reportar-boton { right:78px; bottom:calc(74px + env(safe-area-inset-bottom)); padding:0 15px 0 12px; }
+    body.chat-abierto #reportar-boton { visibility:hidden; }
+    /* Con la hoja abierta, los dos botones suben al borde del mapa para no tapar lo que se lee en la hoja */
+    body.panel-abierto #reportar-boton { bottom:calc(min(50dvh, 460px) / var(--escala) + 72px + env(safe-area-inset-bottom)); }
+    body.panel-abierto #chat-boton { bottom:calc(min(50dvh, 460px) / var(--escala) + 68px + env(safe-area-inset-bottom)); }
+    /* Letra grande en celular: la marca queda en su icono y "Reportar" también, para que todo siga cabiendo */
+    html:not([data-letra="normal"]) h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    html:not([data-letra="normal"]) #reportar-boton { padding:0 14px; }
+    html:not([data-letra="normal"]) #reportar-boton span, html:not([data-letra="normal"]) #lluvia-medidor,
+    html:not([data-letra="normal"]) .lec-valor > svg { display:none; }
+    .dialogo { width:100%; max-height:calc(100% - 12px); margin-bottom:0; border-radius:18px 18px 0 0; }
     .leyenda label { min-height:46px; }
     .fila { padding:11px 10px 12px; }
     #buscar, #pregunta { font-size:16px; }                         /* con menos de 16 px el iPhone acerca la pantalla al escribir */
     #chat-boton { right:12px; bottom:calc(70px + env(safe-area-inset-bottom)); width:56px; height:56px; }
     body.chat-abierto #chat-boton { visibility:hidden; }
-    .chat-aviso { right:12px; bottom:calc(136px + env(safe-area-inset-bottom)); }
+    .chat-aviso { right:12px; bottom:calc(146px + env(safe-area-inset-bottom)); }
     body.panel-abierto .chat-aviso { display:none; }
     .chat { position:fixed; z-index:40; inset:0; width:auto; height:auto; border-radius:0; box-shadow:none; transform-origin:bottom right;
             padding-top:env(safe-area-inset-top); }
@@ -392,6 +644,9 @@
   @media (prefers-reduced-motion:reduce) {
     *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   }
+  /* Lo mismo cuando se pide "menos movimiento" en Ajustes */
+  html[data-movimiento="poco"] *, html[data-movimiento="poco"] *::before, html[data-movimiento="poco"] *::after {
+    animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 </style>
 </head>
 <body>
@@ -400,32 +655,40 @@
     <svg class="isotipo" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 16 26l10-14"/><circle cx="16" cy="6.5" r="2.9"/></svg>
     <div>
       <h1>VIG<span>Í</span>A</h1>
-      <span class="sub">Riesgo de huaico e inundación · Lurigancho-Chosica</span>
+      <span class="sub" data-t>Riesgo de huaico e inundación · Lurigancho-Chosica</span>
     </div>
   </div>
   <!-- Lo único que sube la alerta de VIGÍA: el aviso del SENAMHI y la lluvia pronosticada. Al tocarlas se abre #detalle -->
   <div id="lecturas">
     <button type="button" class="lectura" id="lec-aviso" aria-expanded="false" aria-controls="detalle">
-      <span class="lec-nombre">Aviso SENAMHI</span>
-      <span class="lec-valor"><i class="punto"></i><span class="lec-texto">Consultando…</span><span class="lec-extra"></span>
+      <span class="lec-nombre" data-t>Aviso SENAMHI</span>
+      <span class="lec-valor"><i class="punto"></i><span class="lec-texto" data-t>Consultando…</span><span class="lec-extra"></span>
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
     </button>
     <button type="button" class="lectura" id="lec-lluvia" aria-expanded="false" aria-controls="detalle">
-      <span class="lec-nombre">Lluvia en 48 h</span>
+      <span class="lec-nombre" data-t>Lluvia en 48 h</span>
       <span class="lec-valor"><i class="punto"></i><span class="lec-texto dato">…</span><span class="medidor" id="lluvia-medidor" hidden><i></i></span><span class="lec-extra"></span>
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
     </button>
-    <select id="rep-dia" hidden aria-label="Día que se muestra" title="Modo Repetición: ver lo que VIGÍA habría respondido cada día de marzo de 2023"></select>
+    <select id="rep-dia" hidden aria-label="Día que se muestra" title="Modo Repetición: ver lo que VIGÍA habría respondido cada día de marzo de 2023" data-t-attr="aria-label title"></select>
   </div>
-  <nav class="emergencia" aria-label="Teléfonos de emergencia">
-    <a href="tel:115" title="Defensa Civil"><b>115</b><span>Defensa Civil</span></a>
-    <a href="tel:116" title="Bomberos"><b>116</b><span>Bomberos</span></a>
-    <a href="tel:105" title="Policía"><b>105</b><span>Policía</span></a>
+  <nav class="emergencia" aria-label="Teléfonos de emergencia" data-t-attr="aria-label">
+    <a href="tel:115" title="Defensa Civil" data-t-attr="title"><b>115</b><span data-t>Defensa Civil</span></a>
+    <a href="tel:116" title="Bomberos" data-t-attr="title"><b>116</b><span data-t>Bomberos</span></a>
+    <a href="tel:105" title="Policía" data-t-attr="title"><b>105</b><span data-t>Policía</span></a>
   </nav>
+  <div class="utiles">
+    <div class="idiomas" role="group" aria-label="Idioma" data-t-attr="aria-label">
+      <button type="button" data-idioma="es" lang="es" title="Español">ES</button>
+      <button type="button" data-idioma="en" lang="en" title="English">EN</button>
+    </div>
+    <button type="button" class="icono" id="ajustes-boton" aria-haspopup="dialog" aria-label="Ajustes: idioma, colores, tamaño de letra" title="Ajustes" data-t-attr="aria-label title">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+  </div>
   <div id="detalle" hidden>
-    <h2 id="detalle-titulo">Aviso de quebradas del SENAMHI</h2>
-    <p id="aviso">Consultando aviso del SENAMHI…</p>
-    <h2>Pronóstico de lluvia</h2>
+    <h2 id="detalle-titulo" data-t>Aviso de quebradas del SENAMHI</h2>
+    <p id="aviso" data-t>Consultando aviso del SENAMHI…</p>
+    <h2 data-t>Pronóstico de lluvia</h2>
     <p id="lluvia-detalle"></p>
   </div>
 </header>
@@ -435,55 +698,94 @@
   <div id="cartel" role="status" hidden></div>
 
   <div id="lateral" data-abierto="si">
-    <nav id="tabs" aria-label="Paneles">
-      <button type="button" data-panel="panel-sectores" class="on">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20z"/><path d="M9.5 4v13.5M14.5 6.5V20"/></svg>Sectores</button>
+    <nav id="tabs" aria-label="Paneles" data-t-attr="aria-label">
+      <button type="button" data-panel="panel-hoy" class="on">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg><span data-t>Hoy</span></button>
+      <button type="button" data-panel="panel-sectores">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20z"/><path d="M9.5 4v13.5M14.5 6.5V20"/></svg><span data-t>Sectores</span></button>
       <button type="button" data-panel="panel-avisos" id="tab-avisos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>Avisos<span class="cuenta" hidden></span></button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span data-t>Avisos</span><span class="cuenta" hidden></span></button>
       <button type="button" data-panel="panel-capas">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 4-8 4-8-4z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/></svg>Capas</button>
-      <button type="button" id="panel-plegar" aria-label="Ocultar o mostrar el panel" title="Ocultar o mostrar el panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 4-8 4-8-4z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/></svg><span data-t>Capas</span></button>
+      <button type="button" id="panel-plegar" aria-label="Ocultar o mostrar el panel" title="Ocultar o mostrar el panel" data-t-attr="aria-label title">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button>
     </nav>
     <aside id="panel">
-      <button type="button" id="panel-cerrar" aria-label="Cerrar el panel"></button>
-      <section id="panel-sectores" class="panel">
+      <button type="button" id="panel-cerrar" aria-label="Cerrar el panel" data-t-attr="aria-label"></button>
+      <!-- Hoy: la entrada guiada. Las tarjetas las llena web/inicio.js -->
+      <section id="panel-hoy" class="panel">
+        <div class="hoy">
+          <div class="donde">
+            <h2 class="titulo" data-t>¿Dónde vives?</h2>
+            <p class="nota" data-t>Escribe tu barrio o sector para ver su riesgo, la alerta de hoy y qué hacer.</p>
+            <form id="donde-form" class="buscar" role="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.6-4.6"/></svg>
+              <input id="donde" type="search" placeholder="Pedregal, Quirio, Carapongo…" autocomplete="off" aria-label="Tu barrio o sector" aria-controls="donde-opciones" data-t-attr="aria-label">
+              <button type="submit" class="boton" data-t>Ver</button>
+            </form>
+            <ul id="donde-opciones" class="opciones" hidden></ul>
+            <button type="button" id="donde-gps"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span data-t>Usar mi ubicación</span></button>
+            <p class="nota" id="donde-nota" role="status"></p>
+          </div>
+          <section class="tarjeta" id="mi-sector" hidden></section>
+          <section class="tarjeta" id="hoy-resumen" aria-live="polite"><div class="hueso"></div></section>
+          <section class="tarjeta" id="hoy-modelo"><div class="hueso"></div></section>
+          <section class="tarjeta" id="hoy-telegram" hidden></section>
+          <p class="nota"><span data-t>VIGÍA no reemplaza las alertas oficiales del SENAMHI, INDECI ni de la municipalidad.</span>
+            <a href="/como-funciona" data-t>Cómo funciona la IA y cuáles son sus límites</a></p>
+        </div>
+      </section>
+      <section id="panel-sectores" class="panel" hidden>
         <div class="buscar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.6-4.6"/></svg>
-          <input id="buscar" type="search" placeholder="Buscar sector…" autocomplete="off" aria-label="Buscar sector">
+          <input id="buscar" type="search" placeholder="Buscar sector…" autocomplete="off" aria-label="Buscar sector" data-t-attr="placeholder aria-label">
         </div>
         <ul id="lista"><li class="hueso"></li><li class="hueso"></li><li class="hueso"></li><li class="hueso"></li><li class="hueso"></li><li class="hueso"></li></ul>
+      </section>
+      <!-- Ficha de un sector: la llena web/inicio.js (abrirFicha). En las pestañas cuenta como "Sectores" -->
+      <section id="panel-ficha" class="panel" hidden>
+        <header class="ficha-cabeza">
+          <button type="button" class="icono" id="ficha-volver" aria-label="Volver a la lista de sectores" title="Volver a la lista de sectores" data-t-attr="aria-label title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div><span class="rotulo" data-t>Sector</span><h2 id="ficha-nombre"></h2></div>
+          <button type="button" class="icono" id="ficha-fijar" aria-pressed="false" aria-label="Recordar como mi sector" title="Recordar como mi sector" data-t-attr="aria-label title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.6L12 17l-5.1 2.6 1-5.6-4.1-4 5.7-.8z"/></svg></button>
+          <button type="button" class="icono" id="ficha-compartir" aria-label="Compartir este sector" title="Compartir este sector" data-t-attr="aria-label title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"/><circle cx="17.5" cy="18" r="2.3"/><path d="m8 11 7.5-4M8 13l7.5 4"/></svg></button>
+        </header>
+        <div id="ficha-cuerpo" class="ficha"></div>
       </section>
       <!-- "La quebrada avisa": se llena con /api/alertas y /api/reportes -->
       <section id="panel-avisos" class="panel" hidden>
         <div id="avisos-caja">
           <p class="nota" id="avisos-intro"></p>
-          <h2>Avisos enviados por Telegram</h2>
+          <h2 data-t>Avisos enviados por Telegram</h2>
           <ul class="linea" id="linea-avisos"><li class="hueso"></li></ul>
-          <h2>Reportes de vecinos · no verificados</h2>
+          <h2 data-t>Reportes de vecinos · no verificados</h2>
           <ul class="linea" id="linea-reportes"><li class="hueso"></li></ul>
           <p class="nota" id="avisos-reglas"></p>
         </div>
       </section>
       <section id="panel-capas" class="panel" hidden>
         <div class="leyenda">
-          <h2>Lugares</h2>
-          <div><label><input type="checkbox" checked onchange="verCapa('colegios', this.checked)"><span class="pt" style="--c:#6aa6ff"></span>Colegios</label></div>
-          <div><label><input type="checkbox" checked onchange="verCapa('salud', this.checked)"><span class="pt" style="--c:#3ddc97"></span>Establecimientos de salud</label></div>
-          <div><label><input type="checkbox" checked onchange="verCapa('refugios', this.checked)"><span class="pt" style="--c:#b79bff"></span>Refugios y puntos de reunión</label></div>
-          <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)"><span class="pt" style="--c:#b4e04a"></span>Espacios abiertos</label></div>
-          <h2>Cauces y reportes</h2>
-          <div><label><input type="checkbox" checked onchange="verCapa('quebradas', this.checked)"><span class="pt raya" style="--c:#5cc9ea"></span>Quebradas (cauces secos) y ríos</label></div>
-          <div><label><input type="checkbox" checked onchange="verCapa('reportes', this.checked); verCapa('reportes-signo', this.checked)"><span class="pt aro" style="--c:#ff9a3d"></span>Reportes de vecinos (no verificados)</label></div>
-          <h2>Peligro mapeado y modelo</h2>
-          <div><label><input type="checkbox" onchange="verCapa('modelo', this.checked)"><span class="pt rampa-modelo"></span>Probabilidad del modelo</label></div>
-          <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)"><span class="pt cuadro" style="--c:#ff5a44"></span>Zonas de huaico INGEMMET</label></div>
-          <div><label><input type="checkbox" onchange="verCapa('ingemmet', this.checked)"><span class="pt" style="--c:#ff9a3d"></span>Huaicos registrados INGEMMET</label></div>
-          <div><label><input type="checkbox" onchange="verCapa('entrenamiento', this.checked)"><span class="pt" style="--c:#ff5a44"></span>Ejemplos del modelo</label></div>
+          <h2 data-t>Lugares</h2>
+          <div><label><input type="checkbox" checked onchange="verCapa('colegios', this.checked)"><span class="pt" style="--c:#6aa6ff"></span><span data-t>Colegios</span></label></div>
+          <div><label><input type="checkbox" checked onchange="verCapa('salud', this.checked)"><span class="pt" style="--c:#3ddc97"></span><span data-t>Establecimientos de salud</span></label></div>
+          <div><label><input type="checkbox" checked onchange="verCapa('refugios', this.checked)"><span class="pt" style="--c:#b79bff"></span><span data-t>Refugios y puntos de reunión</span></label></div>
+          <div><label><input type="checkbox" onchange="verCapa('espacios', this.checked)"><span class="pt" style="--c:#b4e04a"></span><span data-t>Espacios abiertos</span></label></div>
+          <h2 data-t>Cauces y reportes</h2>
+          <div><label><input type="checkbox" checked onchange="verCapa('quebradas', this.checked)"><span class="pt raya" style="--c:#5cc9ea"></span><span data-t>Quebradas (cauces secos) y ríos</span></label></div>
+          <div><label><input type="checkbox" checked onchange="verCapa('reportes', this.checked); verCapa('reportes-signo', this.checked)"><span class="pt aro" style="--c:#ff9a3d"></span><span data-t>Reportes de vecinos (no verificados)</span></label></div>
+          <h2 data-t>Peligro mapeado y modelo</h2>
+          <div><label><input type="checkbox" onchange="verCapa('modelo', this.checked)"><span class="pt rampa-modelo"></span><span data-t>Probabilidad del modelo</span></label></div>
+          <div><label><input type="checkbox" onchange="verCapa('zonas', this.checked)"><span class="pt cuadro" style="--c:#ff5a44"></span><span data-t>Zonas de huaico INGEMMET</span></label></div>
+          <div><label><input type="checkbox" onchange="verCapa('ingemmet', this.checked)"><span class="pt" style="--c:#ff9a3d"></span><span data-t>Huaicos registrados INGEMMET</span></label></div>
+          <div><label><input type="checkbox" onchange="verCapa('entrenamiento', this.checked)"><span class="pt" style="--c:#ff5a44"></span><span data-t>Ejemplos del modelo</span></label></div>
+          <p class="nota" style="margin:8px 8px 0"><a href="/como-funciona" data-t>Cómo se hizo el modelo y cuánto acierta</a></p>
           <!-- Imágenes de satélite (scripts/ee_cambios.py): se llena al cargar /api/cambios -->
           <div id="satelite" hidden>
-            <h2>Satélite (Sentinel-2)</h2>
-            <select id="sat-imagen" aria-label="Imagen de satélite"></select>
+            <h2 data-t>Satélite (Sentinel-2)</h2>
+            <select id="sat-imagen" aria-label="Imagen de satélite" data-t-attr="aria-label"></select>
             <div id="sat-verdor"></div>
             <p class="nota" id="sat-nota"></p>
           </div>
@@ -493,57 +795,116 @@
   </div>
 
   <div id="clave">
-    <b>Índice de riesgo<span> del sector</span></b>
+    <b><span data-t>Índice de riesgo</span> <span class="largo" data-t>del sector</span></b>
     <i class="rampa"></i>
-    <span class="tramos"><span>bajo</span><span>medio</span><span>alto</span></span>
+    <span class="tramos"><span data-t>bajo</span><span data-t>medio</span><span data-t>alto</span></span>
   </div>
 
-  <section id="panel-chat" class="chat" aria-label="Asistente VIGÍA" inert>
+  <section id="panel-chat" class="chat" aria-label="Asistente VIGÍA" data-t-attr="aria-label" inert>
     <header class="chat-cabeza">
       <svg class="isotipo" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 16 26l10-14"/><circle cx="16" cy="6.5" r="2.9"/></svg>
-      <div><strong>Asistente VIGÍA</strong><span>Responde con datos y te muestra la fuente</span></div>
-      <button type="button" id="chat-cerrar" aria-label="Cerrar el asistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div><strong data-t>Asistente VIGÍA</strong><span data-t>Responde con datos y te muestra la fuente</span></div>
+      <button type="button" id="chat-cerrar" aria-label="Cerrar el asistente" data-t-attr="aria-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
     <div id="mensajes" aria-live="polite"></div>
     <div id="sugerencias"></div>
     <form id="chat-form">
-      <textarea id="pregunta" rows="2" maxlength="500" placeholder="Escribe tu barrio y tu pregunta…" aria-label="Tu pregunta"></textarea>
-      <button type="submit" aria-label="Enviar" title="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <textarea id="pregunta" rows="2" maxlength="500" placeholder="Escribe tu barrio y tu pregunta…" aria-label="Tu pregunta" data-t-attr="placeholder aria-label"></textarea>
+      <button type="submit" aria-label="Enviar" title="Enviar" data-t-attr="aria-label title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
-    <p class="chat-nota">No escribas tu nombre, teléfono ni dirección exacta. VIGÍA no reemplaza las alertas oficiales.</p>
-    <nav class="emergencia emergencia-chat" aria-label="Teléfonos de emergencia">
-      <a href="tel:115"><b>115</b><span>Defensa Civil</span></a>
-      <a href="tel:116"><b>116</b><span>Bomberos</span></a>
-      <a href="tel:105"><b>105</b><span>Policía</span></a>
+    <p class="chat-nota"><span data-t>No escribas tu nombre, teléfono ni dirección exacta. VIGÍA no reemplaza las alertas oficiales.</span>
+      <a href="/como-funciona" data-t>Cómo funciona la IA</a></p>
+    <nav class="emergencia emergencia-chat" aria-label="Teléfonos de emergencia" data-t-attr="aria-label">
+      <a href="tel:115"><b>115</b><span data-t>Defensa Civil</span></a>
+      <a href="tel:116"><b>116</b><span data-t>Bomberos</span></a>
+      <a href="tel:105"><b>105</b><span data-t>Policía</span></a>
     </nav>
   </section>
-  <button type="button" id="chat-aviso" class="chat-aviso">¿En qué sector vives? Pregúntale a VIGÍA</button>
-  <button type="button" id="chat-boton" class="nuevo" aria-expanded="false" aria-controls="panel-chat" aria-label="Abrir el asistente VIGÍA" title="Asistente VIGÍA">
+  <!-- Reportar con foto desde la web: lo que pasa al tocarlo está en web/reportar.js -->
+  <button type="button" id="reportar-boton" aria-haspopup="dialog" aria-label="Reportar un huaico o una inundación con una foto" data-t-attr="aria-label">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.3" r="3.2"/></svg><span data-t>Reportar</span></button>
+  <button type="button" id="chat-aviso" class="chat-aviso" data-t>¿En qué sector vives? Pregúntale a VIGÍA</button>
+  <button type="button" id="chat-boton" class="nuevo" aria-expanded="false" aria-controls="panel-chat" aria-label="Abrir el asistente VIGÍA" title="Asistente VIGÍA" data-t-attr="aria-label title">
     <svg class="ic-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-3.5L8 20v-4a3 3 0 0 1-3-3z"/><path d="M9 8.5h6M9 11.5h3.5"/></svg>
     <svg class="ic-cerrar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
   </button>
 </main>
 
+<!-- Ajustes: idioma y accesibilidad. Se guardan solo en este navegador (web/comun.js); los botones los enciende web/inicio.js -->
+<dialog id="ajustes" class="dialogo" aria-labelledby="ajustes-titulo">
+  <header class="dialogo-cabeza">
+    <h2 id="ajustes-titulo" data-t>Ajustes</h2>
+    <button type="button" class="dialogo-cerrar" data-cerrar aria-label="Cerrar" data-t-attr="aria-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="dialogo-cuerpo">
+    <fieldset class="opcion" data-ajuste="idioma">
+      <legend data-t>Idioma</legend>
+      <div class="segmentos"><button type="button" data-valor="es" lang="es">Español</button><button type="button" data-valor="en" lang="en">English</button></div>
+    </fieldset>
+    <fieldset class="opcion" data-ajuste="colores">
+      <legend data-t>Colores del riesgo</legend>
+      <div class="segmentos"><button type="button" data-valor="normal" data-t>Verde, ámbar y rojo</button><button type="button" data-valor="daltonismo" data-t>Para daltonismo: azul, amarillo y rojo</button></div>
+      <i class="muestra" aria-hidden="true"></i>
+      <p class="nota" data-t>De riesgo bajo a riesgo alto. El nivel va siempre escrito, además del color.</p>
+    </fieldset>
+    <fieldset class="opcion" data-ajuste="letra">
+      <legend data-t>Tamaño de letra</legend>
+      <div class="segmentos"><button type="button" data-valor="normal" data-t>Normal</button><button type="button" data-valor="grande" data-t>Grande</button><button type="button" data-valor="enorme" data-t>Muy grande</button></div>
+    </fieldset>
+    <fieldset class="opcion" data-ajuste="contraste">
+      <legend data-t>Contraste</legend>
+      <div class="segmentos"><button type="button" data-valor="normal" data-t>Normal</button><button type="button" data-valor="alto" data-t>Alto</button></div>
+    </fieldset>
+    <fieldset class="opcion" data-ajuste="movimiento">
+      <legend data-t>Animaciones</legend>
+      <div class="segmentos"><button type="button" data-valor="auto" data-t>Como en mi equipo</button><button type="button" data-valor="poco" data-t>Menos movimiento</button></div>
+    </fieldset>
+    <div class="fila-ajuste">
+      <div><b data-t>Mi sector</b><span class="nota" id="ajustes-sector"></span></div>
+      <button type="button" class="boton secundario" id="ajustes-olvidar" data-t>Olvidar</button>
+    </div>
+    <p class="nota" id="ajustes-voz" data-t>Leer en voz alta: las respuestas del asistente y la ficha de cada sector tienen un botón «Escuchar».</p>
+    <p class="nota" data-t>Estos ajustes se guardan solo en este navegador.</p>
+  </div>
+  <footer class="dialogo-pie">
+    <a href="/como-funciona" data-t>Cómo funciona la IA</a>
+    <button type="button" class="boton" data-cerrar data-t>Listo</button>
+  </footer>
+</dialog>
+
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const esCelular = () => matchMedia("(max-width: 760px)").matches;
-const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sinMovimiento = () => VIGIA.pocoMovimiento();   // lo pidió la persona en su equipo o en Ajustes
+// Los movimientos del mapa (volar a un sector, encuadrar) se hacen de golpe si se pidió menos movimiento
+const alVolar = opciones => sinMovimiento() ? { ...opciones, duration: 0 } : opciones;
+// Textos: t("…") devuelve el texto en el idioma elegido (web/comun.js). ds() es para las frases que el servidor
+// arma en español (niveles, motivos, factores del modelo): en inglés se traducen si se reconocen.
+const ds = VIGIA.deServidor;
 
-// Colores del riesgo: los mismos en el mapa, en la lista y en la clave (verde → ámbar → rojo).
-// El riesgo es un índice relativo de 0 a 1 (se muestra de 0 a 100), no una probabilidad.
-const RIESGO_BAJO = "#2fb47c", RIESGO_MEDIO = "#f2b233", RIESGO_ALTO = "#ff5a44", RIESGO_SIN_DATO = "#5d6d7b";
+// Colores de los datos: los mismos en el mapa, en la lista y en la clave. La paleta normal va de verde a ámbar
+// a rojo; la de daltonismo (se elige en Ajustes), de azul a amarillo a rojo. Al cambiarla se repinta todo
+// (repintarColores). El riesgo es un índice relativo de 0 a 1 (se muestra de 0 a 100), no una probabilidad.
+let PALETA = VIGIA.paleta();
 const COLOR_RECORRIDO = "#ff6b9a";
-const COLOR_RIESGO = ["case",
-  ["==", ["get", "riesgo"], null], RIESGO_SIN_DATO,
-  ["interpolate", ["linear"], ["get", "riesgo"], 0, RIESGO_BAJO, 0.5, RIESGO_MEDIO, 1, RIESGO_ALTO]];
+const ESTA_ELEGIDO = ["boolean", ["feature-state", "sel"], false], ESTA_AGUAS_ABAJO = ["boolean", ["feature-state", "abajo"], false];
+const colorDeRiesgo = () => ["case",
+  ["==", ["get", "riesgo"], null], PALETA.sinDato,
+  ["interpolate", ["linear"], ["get", "riesgo"], 0, PALETA.bajo, 0.5, PALETA.medio, 1, PALETA.alto]];
+const colorDeBorde = () => ["case", ESTA_AGUAS_ABAJO, COLOR_RECORRIDO, ESTA_ELEGIDO, "#ffffff", colorDeRiesgo()];
+const colorDeReporte = () => ["match", ["get", "aviso"], "alerta comunitaria", PALETA.alertaComunitaria, "aviso de vecino", PALETA.avisoVecino, PALETA.sinAviso];
+const colorDePunto = () => ["case", ["get", "apto"], PALETA.apto, PALETA.menosExpuesto];
 // El mismo cálculo que hace el mapa, para pintar la lista
 function colorRiesgo(v) {
-  if (v == null) return RIESGO_SIN_DATO;
+  if (v == null) return PALETA.sinDato;
   v = Math.max(0, Math.min(1, v));
-  const [a, b, t] = v < 0.5 ? [RIESGO_BAJO, RIESGO_MEDIO, v / 0.5] : [RIESGO_MEDIO, RIESGO_ALTO, (v - 0.5) / 0.5];
-  const canal = i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t);
+  const [a, b, parte] = v < 0.5 ? [PALETA.bajo, PALETA.medio, v / 0.5] : [PALETA.medio, PALETA.alto, (v - 0.5) / 0.5];
+  const canal = i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - parte) + parseInt(b.slice(i, i + 2), 16) * parte);
   return `rgb(${canal(1)}, ${canal(3)}, ${canal(5)})`;
 }
+// Los cuatro niveles de alerta de VIGÍA, del más bajo al más alto. Su color está en el CSS (--n0 a --n3)
+const NIVELES_DE_ALERTA = ["normal", "atención", "alerta", "alerta alta"];
+const colorNivel = nivel => `var(--n${Math.max(0, NIVELES_DE_ALERTA.indexOf(nivel))})`;
 
 const mapa = new maplibregl.Map({
   container: "mapa",
@@ -608,17 +969,18 @@ async function ponerMapaBase() {
     }
   } catch (e) {
     mapa.addSource("osm", { type: "raster", tileSize: 256, tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>' });
+      attribution: `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t("colaboradores de OpenStreetMap")}</a>` });
     // Brillo al revés (lo claro pasa a oscuro) y medio giro de color para que el agua siga siendo azul
     mapa.addLayer({ id: "osm", type: "raster", source: "osm",
       paint: { "raster-brightness-min": 0.9, "raster-brightness-max": 0.07, "raster-hue-rotate": 180, "raster-saturation": -0.55 } }, "marca-base");
   }
 }
 
-// ----- Panel de la izquierda (en celular, hoja de abajo): Sectores, Avisos y Capas -----
+// ----- Panel de la izquierda (en celular, hoja de abajo): Hoy, Sectores, Avisos y Capas -----
 // Tocar una pestaña abre su panel; tocar la que ya está abierta lo cierra y deja el mapa libre.
+// La ficha de un sector ("panel-ficha") no tiene pestaña propia: cuenta como "Sectores".
 const lateral = document.getElementById("lateral");
-let ultimoPanel = "panel-sectores";
+let ultimoPanel = "panel-hoy";
 function abrirPanel(id) {            // id = null cierra el panel
   const abierto = !!id;
   if (abierto) ultimoPanel = id;
@@ -626,18 +988,19 @@ function abrirPanel(id) {            // id = null cierra el panel
   document.body.classList.toggle("panel-abierto", abierto);
   document.getElementById("panel").inert = !abierto;
   document.querySelectorAll("#tabs button[data-panel]").forEach(b => {
-    const activo = abierto && b.dataset.panel === id;
+    const activo = abierto && b.dataset.panel === (id === "panel-ficha" ? "panel-sectores" : id);
     b.classList.toggle("on", activo);
     b.setAttribute("aria-pressed", activo);
   });
   if (abierto) document.querySelectorAll("#panel .panel").forEach(p => p.hidden = p.id !== id);
   if (abierto && esCelular()) document.querySelectorAll(".maplibregl-popup").forEach(g => g.remove());   // la hoja los taparía a medias
 }
+// (con la ficha abierta, tocar "Sectores" vuelve a la lista en vez de cerrar)
 document.querySelectorAll("#tabs button[data-panel]").forEach(boton => boton.onclick = () =>
-  abrirPanel(boton.classList.contains("on") ? null : boton.dataset.panel));
+  abrirPanel(boton.classList.contains("on") && ultimoPanel === boton.dataset.panel ? null : boton.dataset.panel));
 document.getElementById("panel-plegar").onclick = () => abrirPanel(lateral.dataset.abierto === "si" ? null : ultimoPanel);
 document.getElementById("panel-cerrar").onclick = () => abrirPanel(null);
-abrirPanel(innerWidth > 1000 ? "panel-sectores" : null);
+abrirPanel("panel-hoy");             // quien entra empieza por "¿Dónde vives?"
 
 // Lo que tapan el panel (o la hoja de abajo) y el chat: el mapa encuadra en la parte que queda libre
 function margen(base = 60) {
@@ -667,7 +1030,8 @@ mapa.on("load", async () => {
   // Relieve sombreado: los cerros y las quebradas por donde bajan los huaicos. De cerca se atenúa.
   mapa.addSource("relieve", { type: "raster-dem", tileSize: 256, maxzoom: 14, encoding: "terrarium",
     tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-    attribution: 'Relieve: SRTM (USGS), vía <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>' });
+    attribution: t("Relieve: SRTM (USGS), vía {enlace}", { enlace: '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>' })
+      + ` · <a href="/como-funciona#creditos">${t("Créditos")}</a>` });
   mapa.addLayer({ id: "relieve", type: "hillshade", source: "relieve",
     paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 0.28, 16, 0.14],
              "hillshade-shadow-color": "#00040a", "hillshade-highlight-color": "#7fa6bd", "hillshade-accent-color": "#02070c",
@@ -679,19 +1043,19 @@ mapa.on("load", async () => {
       await Promise.all(["limite", "sectores", "colegios", "salud", "refugios"].map(capa));
   } catch (e) {
     document.getElementById("lista").innerHTML =
-      `<li class="sin-filas">No se pudieron cargar los sectores. Revisa la conexión y vuelve a cargar la página.</li>`;
+      `<li class="sin-filas">${t("No se pudieron cargar los sectores. Revisa la conexión y vuelve a cargar la página.")}</li>`;
     return;
   }
 
-  const sel = ["boolean", ["feature-state", "sel"], false], abajo = ["boolean", ["feature-state", "abajo"], false];
+  const sel = ESTA_ELEGIDO, abajo = ESTA_AGUAS_ABAJO;
   mapa.addSource("sectores", { type: "geojson", data: sectores, promoteId: "id" });
   // De lejos el color manda; de cerca se aclara para que se lean las calles
   mapa.addLayer({ id: "sectores-fill", type: "fill", source: "sectores",
-    paint: { "fill-color": COLOR_RIESGO,
+    paint: { "fill-color": colorDeRiesgo(),
              "fill-opacity": ["interpolate", ["linear"], ["zoom"], 11, ["case", sel, 0.66, 0.46], 15, ["case", sel, 0.42, 0.22]] } }, "marca-areas");
   // Borde grueso = sector por donde sigue el cauce aguas abajo del punto o del reporte que se está mirando
   mapa.addLayer({ id: "sectores-line", type: "line", source: "sectores",
-    paint: { "line-color": ["case", abajo, COLOR_RECORRIDO, sel, "#ffffff", COLOR_RIESGO],
+    paint: { "line-color": colorDeBorde(),
              "line-width": ["case", abajo, 3, sel, 2.4, 1],
              "line-opacity": ["case", abajo, 1, sel, 1, 0.75] } }, "marca-areas");
   mapa.addLayer({ id: "sectores-label", type: "symbol", source: "sectores", minzoom: 12.5,
@@ -705,25 +1069,25 @@ mapa.on("load", async () => {
     const [o, s, e, n] = cambios.limites_imagen;
     const lista = Object.entries(cambios.capas);
     const elegir = document.getElementById("sat-imagen");
-    elegir.add(new Option("Sin imagen de satélite", ""));
+    elegir.add(new Option(t("Sin imagen de satélite"), ""));
     for (const [nombre, c] of lista) {
       mapa.addSource("sat-" + nombre, { type: "image", url: "/api/cambios/" + c.archivo.split("/").pop(),
         coordinates: [[o, n], [e, n], [e, s], [o, s]] });
       mapa.addLayer({ id: "sat-" + nombre, type: "raster", source: "sat-" + nombre, layout: { visibility: "none" },
         paint: { "raster-opacity": c.tipo === "verdor" ? 0.55 : 1, "raster-fade-duration": 0 } }, "sectores-line");
-      if (c.tipo === "imagen") elegir.add(new Option(c.titulo, nombre));
+      if (c.tipo === "imagen") elegir.add(new Option(ds(c.titulo), nombre));
     }
     // El reverdecimiento se dibuja encima de las imágenes
     for (const [nombre, c] of lista.filter(([, c]) => c.tipo === "verdor")) {
       mapa.moveLayer("sat-" + nombre, "sectores-line");
       document.getElementById("sat-verdor").insertAdjacentHTML("beforeend",
         `<div><label><input type="checkbox" onchange="verCapa('sat-${nombre}', this.checked)">
-         <span class="pt cuadro" style="--c:${c.color}"></span>${c.titulo}</label></div>`);
+         <span class="pt cuadro" style="--c:${c.color}"></span><span>${esc(ds(c.titulo))}</span></label></div>`);
     }
     elegir.onchange = () => lista.filter(([, c]) => c.tipo === "imagen")
       .forEach(([nombre]) => verCapa("sat-" + nombre, nombre === elegir.value));
     document.getElementById("sat-nota").textContent =
-      "No muestra daños: a 10 m el lodo no se distingue. El verde indica dónde llovió. " + cambios.atribucion + ".";
+      t("No muestra daños: a 10 m el lodo no se distingue. El verde indica dónde llovió.") + " " + ds(cambios.atribucion) + ".";
     document.getElementById("satelite").hidden = false;
   }
 
@@ -752,8 +1116,8 @@ mapa.on("load", async () => {
   mapa.addLayer({ id: "zonas", type: "fill", source: "zonas", layout: { visibility: "none" },
     paint: { "fill-color": ["match", ["get", "grado"], "Muy alto", "#ff5a44", "Alto", "#ff9a3d", "#f2b233"],
              "fill-opacity": 0.45, "fill-outline-color": "rgba(255, 228, 205, 0.55)" } }, "marca-areas");
-  mapa.on("click", "zonas", e => popup(e, f => `<b>INGEMMET: ${f.properties.tipo}</b><br>
-    peligro ${f.properties.grado || "?"} · ${f.properties.estado || ""}<br>${f.properties.mapa || ""}`));
+  mapa.on("click", "zonas", e => popup(e, f => `<b>INGEMMET: ${esc(ds(f.properties.tipo))}</b><br>
+    ${t("peligro {grado}", { grado: esc(ds(f.properties.grado) || "?") })} · ${esc(ds(f.properties.estado) || "")}<br>${esc(ds(f.properties.mapa) || "")}`));
 
   // Quebradas y ríos (scripts/ee_quebradas.py): las que tienen nombre se ven más gruesas.
   // Solo se dibujan las confirmadas por OpenStreetMap o el INGEMMET: las que salen solo del modelo
@@ -774,24 +1138,24 @@ mapa.on("load", async () => {
 
   // Los puntos se achican al alejar el mapa para no tapar el color de los sectores
   const radio = grande => ["interpolate", ["linear"], ["zoom"], 11, grande * 0.55, 14, grande];
-  const NOMBRE_LUGAR = { colegios: "Colegio", salud: "Establecimiento de salud", refugios: "Refugio o punto de reunión" };
+  const NOMBRE_LUGAR = { colegios: t("Colegio"), salud: t("Establecimiento de salud"), refugios: t("Refugio o punto de reunión") };
   for (const [id, data, color] of [["colegios", colegios, "#6aa6ff"], ["salud", salud, "#3ddc97"],
                                    ["refugios", refugios, "#b79bff"]]) {
     mapa.addSource(id, { type: "geojson", data });
     mapa.addLayer({ id, type: "circle", source: id,
       paint: { "circle-radius": radio(4.8), "circle-color": color, "circle-stroke-color": "#070c11", "circle-stroke-width": radio(1.5) } });
-    mapa.on("click", id, e => popup(e, f => `<b>${esc(f.properties.nombre || "(sin nombre)")}</b><br>${NOMBRE_LUGAR[id]}`));
+    mapa.on("click", id, e => popup(e, f => `<b>${esc(f.properties.nombre || t("(sin nombre)"))}</b><br>${NOMBRE_LUGAR[id]}`));
     mapa.on("mouseenter", id, () => mapa.getCanvas().style.cursor = "pointer");
     mapa.on("mouseleave", id, () => mapa.getCanvas().style.cursor = "");
   }
   const capasTrabajo = [
-    ["espacios", espacios, "#b4e04a", f => `<b>${f.properties.nombre || "Espacio abierto"}</b><br>${f.properties.leisure || f.properties.place || ""}`],
-    ["ingemmet", ingemmet, "#ff9a3d", f => `<b>INGEMMET: ${f.properties.tipo}</b><br>
-      ${f.properties.nombre || ""}${f.properties.fecha_registro ? "<br>registrado " + f.properties.fecha_registro : ""}`],
+    ["espacios", espacios, "#b4e04a", f => `<b>${esc(f.properties.nombre || t("Espacio abierto"))}</b><br>${esc(f.properties.leisure || f.properties.place || "")}`],
+    ["ingemmet", ingemmet, "#ff9a3d", f => `<b>INGEMMET: ${esc(ds(f.properties.tipo))}</b><br>
+      ${esc(f.properties.nombre || "")}${f.properties.fecha_registro ? "<br>" + t("registrado {fecha}", { fecha: esc(f.properties.fecha_registro) }) : ""}`],
     ["entrenamiento", entrenamiento,
       ["match", ["get", "clase"], 1, "#ff5a44", "#8496a5"],
-      f => `<b>${f.properties.clase == 1 ? "Positivo" : "Negativo"}</b> · ${f.properties.fuente} · ${f.properties.evento}<br>
-            pendiente ${(+f.properties.pendiente).toFixed(1)}° · a ${Math.round(f.properties.dist_quebrada)} m de quebrada`],
+      f => `<b>${f.properties.clase == 1 ? t("Ejemplo con huaico o inundación") : t("Ejemplo sin peligro mapeado")}</b> · ${esc(ds(f.properties.fuente))} · ${esc(ds(f.properties.evento))}<br>
+            ${t("pendiente {grados}° · a {m} m de una quebrada", { grados: mm((+f.properties.pendiente).toFixed(1)), m: Math.round(f.properties.dist_quebrada) })}`],
   ];
   for (const [id, data, color, html] of capasTrabajo) {
     mapa.addSource(id, { type: "geojson", data });
@@ -807,7 +1171,7 @@ mapa.on("load", async () => {
   mapa.addSource("reportes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   mapa.addLayer({ id: "reportes", type: "circle", source: "reportes",
     paint: { "circle-radius": 10, "circle-stroke-color": "#fff", "circle-stroke-width": 2.5,
-             "circle-color": ["match", ["get", "aviso"], "alerta comunitaria", "#ff5a44", "aviso de vecino", "#ff9a3d", "#8496a5"] } });
+             "circle-color": colorDeReporte() } });
   mapa.addLayer({ id: "reportes-signo", type: "symbol", source: "reportes",
     layout: { "text-field": "!", "text-size": 14, "text-font": ["Noto Sans Regular"], "text-allow-overlap": true },
     paint: { "text-color": "#070c11", "text-halo-color": "#070c11", "text-halo-width": 0.4 } });
@@ -821,12 +1185,12 @@ mapa.on("load", async () => {
   // riesgo bajo, grises los "menos expuestos". Ninguno es un punto de evacuación oficial.
   mapa.addSource("chat-puntos", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   mapa.addLayer({ id: "chat-puntos", type: "circle", source: "chat-puntos",
-    paint: { "circle-radius": 8, "circle-color": ["case", ["get", "apto"], "#4ade80", "#9aa9b5"],
+    paint: { "circle-radius": 8, "circle-color": colorDePunto(),
              "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 } });
-  mapa.on("click", "chat-puntos", e => popup(e, f => `<b>${esc(f.properties.nombre)}</b><br>
-    ${f.properties.apto ? "Espacio abierto de riesgo bajo según el modelo" : "No cumple el criterio de riesgo bajo: solo es de los menos expuestos de la zona"}<br>
-    índice de riesgo alrededor: ${f.properties.indice_riesgo_alrededor}/100 · a ${Math.round(f.properties.distancia_m)} m en línea recta
-    <span class="pie">No es un punto de evacuación oficial. Nunca cruces un cauce para llegar.</span>`));
+  mapa.on("click", "chat-puntos", e => popup(e, f => `<b>${esc(ds(f.properties.nombre))}</b><br>
+    ${f.properties.apto ? t("Espacio abierto de riesgo bajo según el modelo") : t("No cumple el criterio de riesgo bajo: solo es de los menos expuestos de la zona")}<br>
+    ${t("índice de riesgo alrededor: {indice}/100 · a {m} m en línea recta", { indice: f.properties.indice_riesgo_alrededor, m: Math.round(f.properties.distancia_m) })}
+    <span class="pie">${t("No es un punto de evacuación oficial. Nunca cruces un cauce para llegar.")}</span>`));
   mapa.on("mouseenter", "chat-puntos", () => mapa.getCanvas().style.cursor = "pointer");
   mapa.on("mouseleave", "chat-puntos", () => mapa.getCanvas().style.cursor = "");
 
@@ -834,12 +1198,12 @@ mapa.on("load", async () => {
     const p = f.properties, esRio = p.tipo === "río";
     // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
     const respaldo = typeof p.respaldo === "string" ? JSON.parse(p.respaldo) : (p.respaldo || []);
-    return `<b>${p.nombre || "Quebrada sin nombre"}</b><br>
-      ${esRio ? "" : "Cauce seco casi todo el año: lleva agua y lodo cuando llueve fuerte en los cerros.<br>"}
-      <span class="dato">${p.largo_km} km</span> · cuenca de <span class="dato">${p.cuenca_km2} km²</span><br>
-      ${p.desemboca_en_nombre ? "desemboca en: " + p.desemboca_en_nombre + "<br>" : ""}
-      ${respaldo.length ? "confirmada por: " + respaldo.join(", ") : "trazo: " + p.trazo}
-      <div class="recorrido-pop">Buscando los sectores aguas abajo…</div>`;
+    return `<b>${esc(p.nombre || t("Quebrada sin nombre"))}</b><br>
+      ${esRio ? "" : t("Cauce seco casi todo el año: lleva agua y lodo cuando llueve fuerte en los cerros.") + "<br>"}
+      ${t("{km} km · cuenca de {area} km²", { km: `<span class="dato">${mm(p.largo_km)}</span>`, area: `<span class="dato">${mm(p.cuenca_km2)}</span>` })}<br>
+      ${p.desemboca_en_nombre ? t("desemboca en: {nombre}", { nombre: esc(ds(p.desemboca_en_nombre)) }) + "<br>" : ""}
+      ${respaldo.length ? t("confirmada por: {lista}", { lista: esc(respaldo.map(ds).join(", ")) }) : t("trazo: {trazo}", { trazo: esc(ds(p.trazo)) })}
+      <div class="recorrido-pop">${t("Buscando los sectores aguas abajo…")}</div>`;
   }));
   mapa.on("mouseenter", "quebradas", () => mapa.getCanvas().style.cursor = "pointer");
   mapa.on("mouseleave", "quebradas", () => mapa.getCanvas().style.cursor = "");
@@ -848,6 +1212,9 @@ mapa.on("load", async () => {
     if (mapa.queryRenderedFeatures(e.point, { layers: ["colegios", "salud", "refugios", "espacios", "ingemmet", "entrenamiento", "zonas", "quebradas", "chat-puntos", "reportes"] }).length) return;
     seleccionar(e.features[0].properties.id, false);
     globoSector(e.features[0].properties, e.lngLat);
+    // En pantalla grande, si el panel está en Hoy, Sectores o en otra ficha, la ficha de este sector se abre al lado
+    if (!esCelular() && lateral.dataset.abierto === "si" && ["panel-hoy", "panel-sectores", "panel-ficha"].includes(ultimoPanel))
+      abrirFicha(e.features[0].properties.id, { volar: false });
   });
   mapa.on("mouseenter", "sectores-fill", () => mapa.getCanvas().style.cursor = "pointer");
   mapa.on("mouseleave", "sectores-fill", () => mapa.getCanvas().style.cursor = "");
@@ -855,26 +1222,28 @@ mapa.on("load", async () => {
   // Encuadrar el distrito
   const b = new maplibregl.LngLatBounds();
   limite.features.forEach(f => b.extend(cajaDe(f.geometry)));
-  if (!b.isEmpty()) mapa.fitBounds(b, { padding: margen(30) });
+  if (!b.isEmpty()) mapa.fitBounds(b, alVolar({ padding: margen(30) }));
 
   pintarLista(sectores.features);
   pintarReportesEnMapa();   // por si los reportes llegaron antes de que el mapa terminara de cargar
+  document.dispatchEvent(new Event("vigia:sectores"));   // web/inicio.js espera esto para abrir el sector del enlace
 });
 
 // Globo de un sector: su riesgo, por qué, y su nivel de alerta (el de hoy o, en modo Repetición, el del día elegido)
 function globoSector(p, lngLat) {
   // MapLibre entrega las listas del GeoJSON como texto: hay que convertirlas
   const fac = typeof p.factores === "string" ? JSON.parse(p.factores) : (p.factores || []);
-  new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(lngLat).setHTML(`<b>${esc(p.nombre)}</b><br>${textoRiesgo(p)}<br>
-    ${fac.length ? `<ul>${fac.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
-    ${personas(p)}${p.colegios} colegios · ${p.salud} salud
-    <div class="alerta-pop">Consultando el nivel de alerta…</div>`).addTo(mapa);
+  new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(lngLat).setHTML(`<b>${esc(p.nombre)}</b><br>${esc(textoRiesgo(p))}<br>
+    ${fac.length ? `<ul>${fac.map(x => `<li>${esc(ds(x))}</li>`).join("")}</ul>` : ""}
+    ${lugaresDe(p)}
+    <div class="alerta-pop">${t("Consultando el nivel de alerta…")}</div>
+    <button type="button" class="enlace" onclick="abrirFicha('${esc(p.id)}', { volar: false })">${t("Ver la ficha completa")}</button>`).addTo(mapa);
   const caja = [...document.querySelectorAll(".alerta-pop")].pop();
   fetch(`/api/alerta?ubicacion=${p.id}${fechaSim ? "&fecha=" + fechaSim : ""}`)
     .then(r => r.json()).then(a => {
       if (!a.encontrado) { caja.textContent = ""; return; }
-      const faltan = a.datos_que_faltan.length ? ` (falta: ${a.datos_que_faltan.join(", ")})` : "";
-      caja.innerHTML = `Alerta ${fechaSim ? "el " + fechaCorta(fechaSim) : "hoy"}: <b>${a.nivel_alerta}</b>${faltan}`;
+      const faltan = a.datos_que_faltan.length ? " " + t("(falta: {datos})", { datos: esc(a.datos_que_faltan.map(ds).join(", ")) }) : "";
+      caja.innerHTML = (fechaSim ? t("Alerta el {fecha}:", { fecha: fechaCorta(fechaSim) }) : t("Alerta hoy:")) + ` <b>${esc(ds(a.nivel_alerta))}</b>${faltan}`;
     }).catch(() => { caja.textContent = ""; });
 }
 
@@ -897,7 +1266,7 @@ function ponerRecorrido(geometria) {
   fuente.setData({ type: "FeatureCollection",
     features: geometria ? [{ type: "Feature", properties: {}, geometry: geometria }] : [] });
   cancelAnimationFrame(fluyendo);
-  fluyendo = geometria && !sinMovimiento ? requestAnimationFrame(fluir) : 0;
+  fluyendo = geometria && !sinMovimiento() ? requestAnimationFrame(fluir) : 0;
 }
 
 // Dibuja por dónde sigue el cauce aguas abajo (r = respuesta de /api/aguas_abajo o del recorrido de un
@@ -911,11 +1280,11 @@ function pintarRecorrido(r) {
   sectoresAbajo.forEach(id => mapa.setFeatureState({ source: "sectores", id }, { abajo: true }));
   const caja = [...document.querySelectorAll(".recorrido-pop")].pop();
   if (!caja) return r;
-  if (!ok) { caja.textContent = r ? r.mensaje : ""; return r; }
-  const sectores = r.sectores_aguas_abajo.map(s => s.nombre).join(" → ") || "ningún sector";
-  caja.innerHTML = `<b>Aguas abajo de este punto</b> (${String(r.largo_del_recorrido_km).replace(".", ",")} km de cauce):<br>
-    ${sectores}${r.desemboca_en ? "<br>desemboca en: " + r.desemboca_en.nombre : ""}
-    <span class="pie">Distancia por el cauce, no tiempo de llegada.</span>`;
+  if (!ok) { caja.textContent = r ? ds(r.mensaje) : ""; return r; }
+  const sectores = esc(r.sectores_aguas_abajo.map(s => s.nombre).join(" → ")) || t("ningún sector");
+  caja.innerHTML = `<b>${t("Aguas abajo de este punto")}</b> ${t("({km} km de cauce):", { km: mm(r.largo_del_recorrido_km) })}<br>
+    ${sectores}${r.desemboca_en ? "<br>" + t("desemboca en: {nombre}", { nombre: esc(ds(r.desemboca_en.nombre)) }) : ""}
+    <span class="pie">${t("Distancia por el cauce, no tiempo de llegada.")}</span>`;
   return r;
 }
 // Desde un punto del mapa (clic en una quebrada) o desde un reporte (el servidor usa su punto exacto, sin mostrarlo)
@@ -924,12 +1293,15 @@ window.verRecorrido = (lat, lon) => fetch(`/api/aguas_abajo?ubicacion=${lat.toFi
 window.verReporte = id => fetch(`/api/reportes/${id}/recorrido`)
   .then(r => r.ok ? r.json() : null).catch(() => null).then(pintarRecorrido);
 window.verCapa = (id, on) => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-const personas = p => p.poblacion ? `${Number(p.poblacion).toLocaleString("es-PE")} pers. · ` : "";
+const personas = p => p.poblacion ? t("{n} pers.", { n: VIGIA.entero(p.poblacion) }) + " · " : "";
+// "726 pers. · 1 colegio · 1 salud" (globo del sector); en la lista va más corto
+const lugaresDe = p => personas(p) + (p.colegios === 1 ? t("1 colegio") : t("{n} colegios", { n: p.colegios })) + " · " + t("{n} salud", { n: p.salud });
 // El riesgo es un índice relativo (0-100), no una probabilidad: nunca mostrarlo como "%"
 // Si el nivel no es bajo, se dice qué peligro pesa más en el sector (huaico o inundación)
 const peligro = p => p.peligro_principal && p.nivel !== "bajo" ? p.peligro_principal : "";
-const textoRiesgo = p => p.riesgo == null ? "riesgo pendiente"
-  : `riesgo ${p.nivel || ""}${peligro(p) ? " de " + peligro(p) : ""} · índice ${Math.round(p.riesgo * 100)}/100`;
+const textoRiesgo = p => p.riesgo == null ? t("riesgo pendiente")
+  : (peligro(p) ? t("riesgo {nivel} de {peligro}", { nivel: t(p.nivel || ""), peligro: t(peligro(p)) }) : t("riesgo {nivel}", { nivel: t(p.nivel || "") }))
+    + " · " + t("índice {n}/100", { n: Math.round(p.riesgo * 100) });
 
 function popup(e, html) {
   new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(e.lngLat).setHTML(html(e.features[0])).addTo(mapa);
@@ -943,7 +1315,7 @@ function seleccionar(id, volar = true) {
   document.querySelectorAll("#lista li").forEach(li => li.classList.toggle("sel", li.dataset.id === id));
   if (volar) {
     const f = todos.find(f => f.properties.id === id);
-    mapa.fitBounds(cajaDe(f.geometry), { padding: margen(80), maxZoom: 15 });
+    mapa.fitBounds(cajaDe(f.geometry), alVolar({ padding: margen(80), maxZoom: 15 }));
   }
 }
 
@@ -964,7 +1336,7 @@ function pintarLista(feats) {
     const p = f.properties, nivel = nivelDe(p);
     if (nivel !== grupo) {
       grupo = nivel;
-      ul.insertAdjacentHTML("beforeend", `<li class="grupo">Riesgo ${esc(nivel)}<span>${cuantosHay[nivel]}</span></li>`);
+      ul.insertAdjacentHTML("beforeend", `<li class="grupo">${esc(t("Riesgo {nivel}", { nivel: t(nivel) }))}<span>${cuantosHay[nivel]}</span></li>`);
     }
     const li = document.createElement("li"), indice = p.riesgo == null ? null : Math.round(p.riesgo * 100);
     li.dataset.id = p.id;
@@ -973,17 +1345,12 @@ function pintarLista(feats) {
       <span class="nom">${esc(p.nombre)}</span>
       <span class="idx">${indice == null ? "—" : `${indice}<small>/100</small>`}</span>
       <span class="tira"><i></i></span>
-      <span class="det">${peligro(p) ? esc(peligro(p)) + " · " : ""}${personas(p)}${p.colegios} col. · ${p.salud} salud</span></button>`;
-    li.firstElementChild.onclick = () => {
-      if (esCelular()) abrirPanel(null);       // en celular la hoja tapa el mapa: se cierra para ver el sector
-      seleccionar(p.id);
-      document.querySelectorAll(".maplibregl-popup").forEach(g => g.remove());
-      globoSector(p, cajaDe(f.geometry).getCenter());
-    };
+      <span class="det">${peligro(p) ? esc(t(peligro(p))) + " · " : ""}${personas(p)}${t("{n} col.", { n: p.colegios })} · ${t("{n} salud", { n: p.salud })}</span></button>`;
+    li.firstElementChild.onclick = () => abrirFicha(p.id);     // la ficha del sector se abre en este mismo panel
     ul.appendChild(li);
   }
-  if (!feats.length) ul.innerHTML = '<li class="sin-filas">Sin sectores. Corre los scripts de data/.</li>';
-  else if (!visibles.length) ul.innerHTML = `<li class="sin-filas">Ningún sector se llama «${esc(buscado)}». Prueba con otro nombre o pregúntale al asistente por tu barrio.</li>`;
+  if (!feats.length) ul.innerHTML = `<li class="sin-filas">${t("Sin sectores. Corre los scripts de data/.")}</li>`;
+  else if (!visibles.length) ul.innerHTML = `<li class="sin-filas">${t("Ningún sector se llama «{texto}». Prueba con otro nombre o pregúntale al asistente por tu barrio.", { texto: esc(buscado) })}</li>`;
 }
 document.getElementById("buscar").oninput = () => pintarLista(todos);
 
@@ -991,9 +1358,8 @@ document.getElementById("buscar").oninput = () => pintarLista(todos);
 let fechaSim = "";       // "" = hoy; "2023-03-13" = se está mirando ese día
 let diasRepeticion = [];
 let umbralLluvia = null; // mm que cuentan como detonante; llega con el pronóstico de hoy
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const fechaCorta = f => `${+f.slice(8)} ${MESES[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}`;
-const mm = v => String(v).replace(".", ",");
+// Meses, fechas y números salen de web/comun.js, según el idioma ("13 mar 2023" / "13 Mar 2023"; "5,2" / "5.2")
+const MESES = VIGIA.meses, fechaCorta = VIGIA.fechaCorta, mm = VIGIA.numero;
 const mayuscula = s => s ? s[0].toUpperCase() + s.slice(1) : "";
 // "2026-12-06T20:55-05:00" -> "6 dic 2026, 20:55"; lo que no es una fecha se muestra tal cual
 const fechaHora = f => /^\d{4}-\d{2}-\d{2}/.test(f || "") ? fechaCorta(f.slice(0, 10)) + (f.length > 10 ? ", " + f.slice(11, 16) : "") : (f || "—");
@@ -1006,7 +1372,7 @@ const horaDelDato = f => {
   return !zona ? fechaHora(f) : fechaHora(f) + (zona === "-05:00" ? "" : zona === "+00:00" || zona === "Z" ? " UTC" : " (UTC" + zona + ")");
 };
 // "rojo" -> "aviso rojo"; "sin aviso (blanco)" -> "sin aviso"
-const textoAvisoLluvia = color => color.startsWith("sin") ? "sin aviso" : "aviso " + color;
+const textoAvisoLluvia = color => color.startsWith("sin") ? t("sin aviso") : t("aviso {color}", { color: t(color) });
 
 // Una lectura de la barra: el valor, su estado ("on" = sube la alerta, "info", "viejo" o nada) y una nota corta
 function lectura(id, texto, estado = "", extra = "") {
@@ -1028,34 +1394,38 @@ function pintarLluvia() {
     if (p.umbral_mm != null) umbralLluvia = p.umbral_mm;
     if (fechaSim) return pintarAviso();   // se eligió un día simulado mientras cargaba: se pinta ese día
     if (!p.hay_dato) {
-      lectura("lec-lluvia", "Sin dato", "viejo");
+      lectura("lec-lluvia", t("Sin dato"), "viejo");
       pintarMedidor(null);
-      detalle.textContent = p.mensaje || "Todavía no se ha bajado el pronóstico de lluvia.";
+      detalle.textContent = ds(p.mensaje) || t("Todavía no se ha bajado el pronóstico de lluvia.");
       return;
     }
     lectura("lec-lluvia", `${mm(p.mm_distrito_maximo)} mm`, p.desactualizado ? "viejo" : p.supera_umbral ? "on" : "",
-      p.desactualizado ? "sin actualizar" : `umbral ${mm(p.umbral_mm)}`);
+      p.desactualizado ? t("sin actualizar") : t("umbral {mm}", { mm: mm(p.umbral_mm) }));
     pintarMedidor(p.desactualizado ? null : p.mm_distrito_maximo);
-    detalle.textContent = `Se esperan hasta ${mm(p.mm_distrito_maximo)} mm en ${p.horas} horas dentro del distrito`
-      + `${p.supera_umbral ? ": pasa el umbral" : ""}. VIGÍA sube su alerta desde ${mm(p.umbral_mm)} mm. `
-      + `Dato del ${fechaHora(p.hora_dato)} (hora UTC)${p.desactualizado ? ", desactualizado" : ""}. ${p.limites || ""}`;
-  }).catch(() => { if (!fechaSim) { lectura("lec-lluvia", "Sin conexión", "viejo"); pintarMedidor(null); } });
+    detalle.textContent = t("Se esperan hasta {mm} mm en {horas} horas dentro del distrito", { mm: mm(p.mm_distrito_maximo), horas: p.horas })
+      + `${p.supera_umbral ? t(": pasa el umbral") : ""}. ` + t("VIGÍA sube su alerta desde {mm} mm.", { mm: mm(p.umbral_mm) }) + " "
+      + t("Dato del {fecha} (hora UTC)", { fecha: fechaHora(p.hora_dato) }) + `${p.desactualizado ? t(", desactualizado") : ""}. ${ds(p.limites) || ""}`;
+  }).catch(() => { if (!fechaSim) { lectura("lec-lluvia", t("Sin conexión"), "viejo"); pintarMedidor(null); } });
 }
 
 function pintarAviso() {
   const el = document.getElementById("aviso"), cartel = document.getElementById("cartel");
   cartel.hidden = !fechaSim;
   document.body.classList.toggle("simulacion", !!fechaSim);
-  document.getElementById("detalle-titulo").textContent = fechaSim ? `Simulación · ${fechaCorta(fechaSim)}` : "Aviso de quebradas del SENAMHI";
+  // El cartel de la simulación va arriba: los créditos del mapa se pliegan en su botón "i" para no quedar debajo
+  if (fechaSim) document.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
+  document.getElementById("detalle-titulo").textContent = fechaSim ? t("Simulación · {fecha}", { fecha: fechaCorta(fechaSim) }) : t("Aviso de quebradas del SENAMHI");
   if (fechaSim) {
     const d = diasRepeticion.find(d => d.fecha === fechaSim);
-    cartel.textContent = `SIMULACIÓN · ${fechaCorta(fechaSim)} · así habría respondido VIGÍA ese día. No es la situación actual.`;
+    cartel.textContent = t("SIMULACIÓN · {fecha} · así habría respondido VIGÍA ese día. No es la situación actual.", { fecha: fechaCorta(fechaSim) });
     el.className = d.hay_detonante ? "on" : "";
-    el.textContent = `${fechaCorta(fechaSim)}: ${textoAvisoLluvia(d.aviso_senamhi)} de lluvia del SENAMHI · pronóstico: hasta `
-      + `${mm(d.mm_distrito_maximo)} mm en 48 h · ${d.hay_detonante ? "hay detonante" : "sin detonante"}. `
-      + (d.hubo_huaicos ? `Ese día hubo huaicos en el distrito${d.hay_detonante ? "." : ": VIGÍA no lo habría anticipado."}` : "");
-    lectura("lec-aviso", mayuscula(textoAvisoLluvia(d.aviso_senamhi)), d.detonante_por_aviso ? "on" : "", "de lluvia");
-    lectura("lec-lluvia", `${mm(d.mm_distrito_maximo)} mm`, d.detonante_por_lluvia ? "on" : "", umbralLluvia == null ? "" : `umbral ${mm(umbralLluvia)}`);
+    el.textContent = t("{fecha}: {aviso} de lluvia del SENAMHI · pronóstico: hasta {mm} mm en 48 h · {detonante}.",
+        { fecha: fechaCorta(fechaSim), aviso: textoAvisoLluvia(d.aviso_senamhi), mm: mm(d.mm_distrito_maximo),
+          detonante: d.hay_detonante ? t("hay detonante") : t("sin detonante") })
+      + (!d.hubo_huaicos ? "" : " " + (d.hay_detonante ? t("Ese día hubo huaicos en el distrito.")
+                                                        : t("Ese día hubo huaicos en el distrito: VIGÍA no lo habría anticipado.")));
+    lectura("lec-aviso", mayuscula(textoAvisoLluvia(d.aviso_senamhi)), d.detonante_por_aviso ? "on" : "", t("de lluvia"));
+    lectura("lec-lluvia", `${mm(d.mm_distrito_maximo)} mm`, d.detonante_por_lluvia ? "on" : "", umbralLluvia == null ? "" : t("umbral {mm}", { mm: mm(umbralLluvia) }));
     pintarMedidor(d.mm_distrito_maximo);
     document.getElementById("lluvia-detalle").textContent = "";
     return;
@@ -1065,31 +1435,31 @@ function pintarAviso() {
     // El SENAMHI saca un aviso por día: una consulta de hace más de 24 horas ya no dice nada de hoy
     const consulta = new Date(a.fecha_consulta);
     const viejo = !isNaN(consulta) && Date.now() - consulta > 24 * 3600 * 1000;
-    const cuando = `consulta: ${fechaHora(a.fecha_consulta)}${viejo ? ", desactualizada" : ""}`;
-    const vecinos = (a.distritos_vecinos || []).map(v => `${v.distrito} (${v.nivel})`).join(", ");
+    const cuando = t("consulta: {fecha}", { fecha: fechaHora(a.fecha_consulta) }) + (viejo ? t(", desactualizada") : "");
+    const vecinos = (a.distritos_vecinos || []).map(v => `${v.distrito} (${ds(v.nivel)})`).join(", ");
     if (a.vigente && a.cubre_lurigancho && !viejo) {
-      const nivel = String(a.nivel).toLowerCase().startsWith("nivel") ? a.nivel : "nivel " + a.nivel;
+      const nivel = ds(String(a.nivel).toLowerCase().startsWith("nivel") ? a.nivel : "nivel " + a.nivel);
       el.className = "on";
-      el.textContent = `⚠ Aviso de quebradas del SENAMHI, ${nivel}`
-        + `${a.fin ? ", vigente hasta " + a.fin : ""} (${cuando}).`
+      el.textContent = "⚠ " + t("Aviso de quebradas del SENAMHI, {nivel}", { nivel })
+        + `${a.fin ? t(", vigente hasta {fin}", { fin: fechaHora(a.fin) }) : ""} (${cuando}).`
         // Regla de VIGÍA (decisión del equipo): el aviso sube el nivel de alerta desde el Nivel 3
-        + (a.sube_la_alerta === false ? ` Con este nivel VIGÍA no sube su alerta: cuenta el aviso desde el Nivel ${a.nivel_minimo_para_alerta}.` : "");
+        + (a.sube_la_alerta === false ? " " + t("Con este nivel VIGÍA no sube su alerta: cuenta el aviso desde el Nivel {n}.", { n: a.nivel_minimo_para_alerta }) : "");
       lectura("lec-aviso", mayuscula(nivel), a.sube_la_alerta === false ? "info" : "on",
-        a.sube_la_alerta === false ? "no sube la alerta" : fechaBreve(a.fecha_consulta));
+        a.sube_la_alerta === false ? t("no sube la alerta") : fechaBreve(a.fecha_consulta));
     } else {
       el.className = "";
-      el.textContent = viejo ? `Aviso de quebradas del SENAMHI sin actualizar (${cuando})`
-        : `Sin aviso de quebradas del SENAMHI para Lurigancho-Chosica (${cuando}).`
-          + (vecinos ? ` Con aviso en distritos vecinos: ${vecinos}.` : "");
+      el.textContent = viejo ? t("Aviso de quebradas del SENAMHI sin actualizar ({cuando})", { cuando })
+        : t("Sin aviso de quebradas del SENAMHI para Lurigancho-Chosica ({cuando}).", { cuando })
+          + (vecinos ? " " + t("Con aviso en distritos vecinos: {vecinos}.", { vecinos }) : "");
       // Sin fecha de consulta el archivo del aviso todavía no existe (se baja solo al abrir la página)
-      if (viejo || !a.fecha_consulta) lectura("lec-aviso", viejo ? "Sin actualizar" : "Sin dato", "viejo", fechaBreve(a.fecha_consulta));
-      else lectura("lec-aviso", "Sin aviso", "", fechaBreve(a.fecha_consulta));
+      if (viejo || !a.fecha_consulta) lectura("lec-aviso", viejo ? t("Sin actualizar") : t("Sin dato"), "viejo", fechaBreve(a.fecha_consulta));
+      else lectura("lec-aviso", t("Sin aviso"), "", fechaBreve(a.fecha_consulta));
     }
   }).catch(() => {
     if (fechaSim) return;
     el.className = "";
-    el.textContent = "No se pudo consultar el aviso del SENAMHI. Revisa la conexión y vuelve a cargar la página.";
-    lectura("lec-aviso", "Sin conexión", "viejo");
+    el.textContent = t("No se pudo consultar el aviso del SENAMHI. Revisa la conexión y vuelve a cargar la página.");
+    lectura("lec-aviso", t("Sin conexión"), "viejo");
   });
   pintarLluvia();
 }
@@ -1109,16 +1479,17 @@ fetch("/api/repeticion").then(r => r.json()).then(rep => {
   if (!rep.hay_dato) return;
   diasRepeticion = rep.dias;
   const elegir = document.getElementById("rep-dia");
-  elegir.add(new Option("Hoy", ""));
+  elegir.add(new Option(t("Hoy"), ""));
   for (const d of rep.dias)
-    elegir.add(new Option(`Repetición · ${fechaCorta(d.fecha)} · ${textoAvisoLluvia(d.aviso_senamhi)}`
-      + `${d.hubo_huaicos ? " · huaicos" : ""}`, d.fecha));
+    elegir.add(new Option(`${t("Repetición")} · ${fechaCorta(d.fecha)} · ${textoAvisoLluvia(d.aviso_senamhi)}`
+      + `${d.hubo_huaicos ? " · " + t("huaicos") : ""}`, d.fecha));
   elegir.onchange = () => {
     fechaSim = elegir.value;
     document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());  // los globos abiertos son de otro día
     pintarAviso();
     pintarRecorrido(null);
     cargarAvisos();           // los reportes de ejercicio de ese día simulado, o los de verdad al volver a hoy
+    document.dispatchEvent(new Event("vigia:dia"));   // web/inicio.js vuelve a pintar "Hoy" y la ficha abierta
   };
   elegir.hidden = false;
 }).catch(() => {});
@@ -1128,20 +1499,18 @@ fetch("/api/repeticion").then(r => r.json()).then(rep => {
 fetch("/api/datos").then(r => r.json()).then(d => {
   if (!d.actualizando) return;
   document.body.classList.add("actualizando");
-  [12, 30, 60].forEach(s => setTimeout(() => fechaSim || pintarAviso(), s * 1000));
+  [12, 30, 60].forEach(s => setTimeout(() => { if (!fechaSim) { pintarAviso(); document.dispatchEvent(new Event("vigia:dia")); } }, s * 1000));
   setTimeout(() => document.body.classList.remove("actualizando"), 30 * 1000);
 }).catch(() => {});
 
 // ----- "La quebrada avisa": reportes de vecinos y avisos enviados por Telegram -----
-// La web solo los muestra (se envían por el bot): punto aproximado, lo que vio la IA en la foto y si se
-// avisó a los suscriptores aguas abajo. Ninguno está verificado, y así se dice en cada uno.
+// Llegan por el bot de Telegram o desde esta página (web/reportar.js). Aquí se muestran: punto aproximado, lo que
+// vio la IA en la foto y si se avisó a los suscriptores aguas abajo. Ninguno está verificado, y así se dice en cada uno.
 const HORAS_AVISOS = 48, SEGUNDOS_ENTRE_CARGAS = 30;
-const COLOR_AVISO = { "alerta comunitaria": "#ff5a44", "aviso de vecino": "#ff9a3d" };
-const COLOR_SUBIO_NIVEL = "#f2b233";
+const colorAviso = nivel => ({ "alerta comunitaria": PALETA.alertaComunitaria, "aviso de vecino": PALETA.avisoVecino }[nivel]);
 let reportes = [], avisosEnviados = [], avisosPintados = "";
 // Etiqueta rellena; la de "subió el nivel de alerta" va solo con borde para distinguirla de las de reportes
 const etiqueta = (texto, color, hueca) => `<span class="etq${hueca ? " hueca" : ""}"${color ? ` style="--c:${color}"` : ""}>${esc(texto)}</span>`;
-const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 // Las filas de las líneas de tiempo también se abren con el teclado
 function filaActiva(li, alTocar) {
   li.tabIndex = 0;
@@ -1157,25 +1526,26 @@ function pintarReportesEnMapa() {
 }
 
 // Qué pasó con el reporte: se avisó, no se avisó (y por qué) o no se repitió un aviso reciente
-const resultadoReporte = r => r.aviso === "sin aviso" ? `No se avisó a los vecinos: ${esc(r.motivo || "sin motivo anotado")}.`
-  : r.motivo ? `Nivel: ${esc(r.aviso)}. No se repitió el aviso: ${esc(r.motivo)}.` : `Se envió: <b>${esc(r.aviso)}</b>.`;
+const resultadoReporte = r => r.aviso === "sin aviso" ? t("No se avisó a los vecinos: {motivo}.", { motivo: esc(ds(r.motivo) || t("sin motivo anotado")) })
+  : r.motivo ? t("Nivel: {aviso}. No se repitió el aviso: {motivo}.", { aviso: esc(ds(r.aviso)), motivo: esc(ds(r.motivo)) })
+  : t("Se envió: <b>{aviso}</b>.", { aviso: esc(ds(r.aviso)) });
 
 function verReporteEnMapa(r) {
   document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());
   new maplibregl.Popup({ maxWidth: "300px" }).setLngLat([r.lon, r.lat]).setHTML(
-    `<b>Reporte de un vecino · NO VERIFICADO</b>${fechaSim ? ` <span class="etq sim">simulación</span>` : ""}<br>
-     ${esc(mayuscula(r.tipo))}, gravedad ${esc(r.gravedad)}, según la IA al ver la foto<br>
+    `<b>${t("Reporte de un vecino · NO VERIFICADO")}</b>${fechaSim ? ` <span class="etq sim">${t("simulación")}</span>` : ""}<br>
+     ${t("{tipo}, gravedad {gravedad}, según la IA al ver la foto", { tipo: esc(mayuscula(ds(r.tipo))), gravedad: esc(ds(r.gravedad)) })}<br>
      ${r.descripcion ? `«${esc(r.descripcion)}»<br>` : ""}
-     ${fechaHora(r.hora)} · sector ${esc(r.sector)}${r.quebrada ? " · " + esc(r.quebrada) : ""}<br>
+     ${fechaHora(r.hora)} · ${t("sector {sector}", { sector: esc(r.sector) })}${r.quebrada ? " · " + esc(r.quebrada) : ""}<br>
      ${resultadoReporte(r)}
-     <span class="pie">Punto aproximado (unos 100 m). Nadie verificó la foto. VIGÍA no reemplaza las alertas oficiales.</span>
-     <div class="recorrido-pop">${r.quebrada ? "Buscando los sectores aguas abajo…" : ""}</div>`).addTo(mapa);
+     <span class="pie">${t("Punto aproximado (unos 100 m). Nadie verificó la foto. VIGÍA no reemplaza las alertas oficiales.")}</span>
+     <div class="recorrido-pop">${r.quebrada ? t("Buscando los sectores aguas abajo…") : ""}</div>`).addTo(mapa);
   if (r.quebrada) verReporte(r.id); else pintarRecorrido(null);
 }
 // Ir a un reporte desde las listas (en celular se cierra la hoja para ver el mapa)
 function irAlReporte(lon, lat) {
   if (esCelular()) abrirPanel(null);
-  mapa.flyTo({ center: [lon, lat], zoom: Math.max(mapa.getZoom(), 13.5), padding: margen(40) });
+  mapa.flyTo(alVolar({ center: [lon, lat], zoom: Math.max(mapa.getZoom(), 13.5), padding: margen(40) }));
 }
 
 // Clic en un aviso de la lista: va al reporte que lo originó o, si fue por subida de nivel, al sector
@@ -1197,37 +1567,37 @@ function pintarAvisos(nota, reglas) {
   cuenta.hidden = !avisosEnviados.length;
   cuenta.textContent = avisosEnviados.length;
   document.getElementById("avisos-intro").textContent =
-    (fechaSim ? `SIMULACIÓN · ${fechaCorta(fechaSim)}: aquí solo salen los reportes de ejercicio hechos en este modo. ` : "")
-    + `Últimas ${HORAS_AVISOS} horas, lo más reciente arriba. ${nota}`;
-  document.getElementById("avisos-reglas").textContent = reglas + " VIGÍA nunca ordena evacuar ni calcula tiempos de llegada.";
+    (fechaSim ? t("SIMULACIÓN · {fecha}: aquí solo salen los reportes de ejercicio hechos en este modo.", { fecha: fechaCorta(fechaSim) }) + " " : "")
+    + t("Últimas {horas} horas, lo más reciente arriba.", { horas: HORAS_AVISOS }) + " " + ds(nota);
+  document.getElementById("avisos-reglas").textContent = ds(reglas) + " " + t("VIGÍA nunca ordena evacuar ni calcula tiempos de llegada.");
 
   const enviados = document.getElementById("linea-avisos");
-  enviados.innerHTML = avisosEnviados.length ? "" : `<li class="vacio">Todavía no se envió ningún aviso.</li>`;
+  enviados.innerHTML = avisosEnviados.length ? "" : `<li class="vacio">${t("Todavía no se envió ningún aviso.")}</li>`;
   for (const a of avisosEnviados) {
-    const subio = a.origen === "nivel", color = subio ? COLOR_SUBIO_NIVEL : COLOR_AVISO[a.nivel];
+    const subio = a.origen === "nivel", color = subio ? PALETA.subioNivel : colorAviso(a.nivel);
     const li = document.createElement("li");
     if (color) li.style.setProperty("--c", color);
     li.innerHTML = `<div class="hora">${fechaHora(a.hora)}</div>
-      ${etiqueta(subio ? "nivel de alerta: " + a.nivel : a.nivel, color, subio)}
+      ${etiqueta(subio ? t("nivel de alerta: {nivel}", { nivel: ds(a.nivel) }) : ds(a.nivel), color, subio)}
       <div>${subio ? esc((a.sectores || []).join(", "))
-                   : esc(mayuscula(a.reporte ? a.reporte.tipo : "reporte")) + (a.quebrada ? " · " + esc(a.quebrada) : "")}</div>
-      ${!subio && a.reporte && a.reporte.descripcion ? `<div class="det2">La IA vio en la foto: «${esc(a.reporte.descripcion)}»</div>` : ""}
-      <div class="det2">Motivo: ${esc(a.motivo || "—")}</div>
+                   : esc(mayuscula(a.reporte ? ds(a.reporte.tipo) : t("reporte"))) + (a.quebrada ? " · " + esc(a.quebrada) : "")}</div>
+      ${!subio && a.reporte && a.reporte.descripcion ? `<div class="det2">${t("La IA vio en la foto: «{texto}»", { texto: esc(a.reporte.descripcion) })}</div>` : ""}
+      <div class="det2">${t("Motivo: {motivo}", { motivo: esc(ds(a.motivo) || "—") })}</div>
       <div class="det2">${a.suscriptores_avisados
-        ? `Se avisó a ${cuantos(a.suscriptores_avisados, "suscriptor", "suscriptores")}${subio ? "" : " aguas abajo: " + esc((a.sectores || []).join(", "))}`
-        : "No había suscriptores aguas abajo: no se avisó a nadie"}</div>`;
+        ? (a.suscriptores_avisados === 1 ? t("Se avisó a 1 suscriptor") : t("Se avisó a {n} suscriptores", { n: a.suscriptores_avisados }))
+          + (subio ? "" : " " + t("aguas abajo: {sectores}", { sectores: esc((a.sectores || []).join(", ")) }))
+        : t("No había suscriptores aguas abajo: no se avisó a nadie")}</div>`;
     filaActiva(li, () => verAviso(a));
     enviados.appendChild(li);
   }
 
   const recibidos = document.getElementById("linea-reportes");
-  recibidos.innerHTML = reportes.length ? "" : `<li class="vacio">Sin reportes. Los vecinos los envían por Telegram:
-    una foto tomada por ellos y su ubicación.</li>`;
+  recibidos.innerHTML = reportes.length ? "" : `<li class="vacio">${t("Sin reportes. Los vecinos los envían por Telegram o desde esta página: una foto tomada por ellos y su ubicación.")}</li>`;
   for (const r of reportes) {
     const li = document.createElement("li");
-    if (COLOR_AVISO[r.aviso]) li.style.setProperty("--c", COLOR_AVISO[r.aviso]);
-    li.innerHTML = `<div class="hora">${fechaHora(r.hora)} · sector ${esc(r.sector)}</div>
-      <div>${esc(mayuscula(r.tipo))}, gravedad ${esc(r.gravedad)}${r.quebrada ? " · " + esc(r.quebrada) : ""}</div>
+    if (colorAviso(r.aviso)) li.style.setProperty("--c", colorAviso(r.aviso));
+    li.innerHTML = `<div class="hora">${fechaHora(r.hora)} · ${t("sector {sector}", { sector: esc(r.sector) })}</div>
+      <div>${t("{tipo}, gravedad {gravedad}", { tipo: esc(mayuscula(ds(r.tipo))), gravedad: esc(ds(r.gravedad)) })}${r.quebrada ? " · " + esc(r.quebrada) : ""}</div>
       <div class="det2">${resultadoReporte(r)}</div>`;
     filaActiva(li, () => { if (r.lat != null) { irAlReporte(r.lon, r.lat); verReporteEnMapa(r); } });
     recibidos.appendChild(li);
@@ -1241,7 +1611,7 @@ async function cargarAvisos() {
   if (dia !== fechaSim) return;                    // cambió el día mientras cargaba
   if (!r || !a) {                                  // no hubo respuesta: se dice, salvo que ya haya algo pintado
     if (!avisosPintados) document.querySelectorAll("#linea-avisos, #linea-reportes").forEach(ul =>
-      ul.innerHTML = `<li class="vacio">No se pudo consultar. Se vuelve a intentar cada ${SEGUNDOS_ENTRE_CARGAS} segundos.</li>`);
+      ul.innerHTML = `<li class="vacio">${t("No se pudo consultar. Se vuelve a intentar cada {s} segundos.", { s: SEGUNDOS_ENTRE_CARGAS })}</li>`);
     return;
   }
   const nuevo = JSON.stringify([dia, r.reportes, a.alertas]);
@@ -1255,6 +1625,25 @@ async function cargarAvisos() {
 cargarAvisos();
 setInterval(cargarAvisos, SEGUNDOS_ENTRE_CARGAS * 1000);
 
+// Al cambiar la paleta en Ajustes (normal o daltonismo) se repinta lo que lleva color de dato: mapa, lista y avisos.
+// Lo que va por CSS (clave, barras, ficha) cambia solo, con las variables --bajo, --medio y --alto.
+function repintarColores() {
+  PALETA = VIGIA.paleta();
+  if (mapa.getLayer("sectores-fill")) {
+    mapa.setPaintProperty("sectores-fill", "fill-color", colorDeRiesgo());
+    mapa.setPaintProperty("sectores-line", "line-color", colorDeBorde());
+  }
+  if (mapa.getLayer("reportes")) mapa.setPaintProperty("reportes", "circle-color", colorDeReporte());
+  if (mapa.getLayer("chat-puntos")) mapa.setPaintProperty("chat-puntos", "circle-color", colorDePunto());
+  if (todos.length) pintarLista(todos);
+  avisosPintados = "";
+  cargarAvisos();
+}
+addEventListener("vigia:ajustes", e => {
+  if (e.detail.clave === "colores") repintarColores();
+  if (e.detail.clave === "movimiento" && sinMovimiento()) { cancelAnimationFrame(fluyendo); fluyendo = 0; }
+});
+
 // ----- Asistente (chat) -----
 // Vive en el botón redondo de abajo a la derecha: al tocarlo se abre la ventana (pantalla completa en celular).
 // La conversación vive solo en esta página: al recargar se borra. Al servidor van los últimos mensajes.
@@ -1264,7 +1653,7 @@ function abrirChat(abrir) {
   chat.inert = !abrir;
   document.body.classList.toggle("chat-abierto", abrir);
   chatBoton.setAttribute("aria-expanded", abrir);
-  chatBoton.setAttribute("aria-label", abrir ? "Cerrar el asistente" : "Abrir el asistente VIGÍA");
+  chatBoton.setAttribute("aria-label", abrir ? t("Cerrar el asistente") : t("Abrir el asistente VIGÍA"));
   chatBoton.classList.remove("nuevo");                     // la onda y la invitación solo salen hasta la primera vez
   document.getElementById("chat-aviso").hidden = true;
   if (!abrir) return;
@@ -1282,8 +1671,8 @@ document.addEventListener("keydown", e => {
 });
 
 const conversacion = [];   // [{rol: "usuario" | "asistente", texto}]
-const PREGUNTAS_DE_EJEMPLO = ["Vivo en Pedregal, ¿qué hago esta noche?", "¿Hay aviso del SENAMHI hoy?",
-  "¿Dónde hay un punto seguro cerca de Carapongo?", "¿Por dónde baja la quebrada Quirio?"];
+const PREGUNTAS_DE_EJEMPLO = [t("Vivo en Pedregal, ¿qué hago esta noche?"), t("¿Hay aviso del SENAMHI hoy?"),
+  t("¿Dónde hay un punto seguro cerca de Carapongo?"), t("¿Por dónde baja la quebrada Quirio?")];
 
 // El asistente escribe texto simple con listas ("- ") y **negritas**: se convierte a HTML después de
 // escapar todo, así nada de lo que escriba el modelo se interpreta como código.
@@ -1291,10 +1680,10 @@ function formato(texto) {
   let html = "", enLista = false;
   for (const linea of esc(texto).split("\n")) {
     const item = linea.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
-    const t = (item ? item[1] : linea).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
-    if (item) { html += (enLista ? "" : "<ul>") + `<li>${t}</li>`; enLista = true; continue; }
+    const trozo = (item ? item[1] : linea).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+    if (item) { html += (enLista ? "" : "<ul>") + `<li>${trozo}</li>`; enLista = true; continue; }
     if (enLista) { html += "</ul>"; enLista = false; }
-    if (t.trim()) html += `<p>${t}</p>`;
+    if (trozo.trim()) html += `<p>${trozo}</p>`;
   }
   return html + (enLista ? "</ul>" : "");
 }
@@ -1308,20 +1697,42 @@ function burbuja(clase, html) {
   return div;
 }
 
+// Botón "Escuchar": el navegador lee el texto en voz alta (no se envía a ningún servicio). Al tocarlo otra vez, calla.
+// texto es una función: así se lee lo que haya en ese momento (la ficha cambia con el día elegido).
+const ICONO_OIR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10"/></svg>`;
+function botonOir(texto) {
+  const boton = document.createElement("button");
+  const poner = hablando => {
+    boton.setAttribute("aria-pressed", hablando);
+    boton.innerHTML = `${ICONO_OIR}<span>${hablando ? t("Detener") : t("Escuchar")}</span>`;
+  };
+  boton.type = "button";
+  boton.className = "oir";
+  poner(false);
+  boton.onclick = () => {
+    const hablaba = boton.getAttribute("aria-pressed") === "true";
+    VIGIA.callar();                       // al callar, el botón que estaba hablando vuelve solo a "Escuchar"
+    if (hablaba) return;
+    poner(true);
+    VIGIA.decir(String(texto()).replace(/[*_#]/g, ""), () => poner(false));
+  };
+  return boton;
+}
+
 // Debajo de cada respuesta: de dónde salió cada dato y de cuándo es. Lo arma el servidor con lo que
 // devolvieron las herramientas, no con lo que escribió el modelo.
 function pieDeRespuesta(r) {
   const fuentes = (r.fuentes || []).map(f => {
-    const nombre = /^https?:\/\//.test(f.url || "") ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.fuente)}</a>` : esc(f.fuente);
-    return `<li>${nombre}${f.hora_dato ? ` · dato: ${esc(horaDelDato(f.hora_dato))}` : ""}</li>`;
+    const nombre = /^https?:\/\//.test(f.url || "") ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(ds(f.fuente))}</a>` : esc(ds(f.fuente));
+    return `<li>${nombre}${f.hora_dato ? " · " + t("dato: {hora}", { hora: esc(ds(horaDelDato(f.hora_dato))) }) : ""}</li>`;
   }).join("");
   const usadas = [...new Set((r.herramientas || []).map(h => h.nombre))].join(", ");
   // El servidor comprueba que cada número de la respuesta exista en los datos; si alguno no está, se avisa aquí
   const dudosos = (r.numeros_por_revisar || []).map(esc).join(", ");
-  return (dudosos ? `<div class="revisar">⚠ Revisa este número en las fuentes: ${dudosos}. No lo encontramos en los datos consultados.</div>` : "")
-    + (fuentes ? `<details open><summary>Fuentes y hora de los datos (${r.fuentes.length})</summary><ul>${fuentes}</ul>
-      ${usadas ? `<div>Consultó: ${esc(usadas)}${r.modelo ? " · redactó: " + esc(r.modelo) : ""}</div>` : ""}</details>` : "")
-    + `<div class="legal">${esc(r.aviso_legal || "")}</div>`;
+  return (dudosos ? `<div class="revisar">⚠ ${t("Revisa este número en las fuentes: {numeros}. No lo encontramos en los datos consultados.", { numeros: dudosos })}</div>` : "")
+    + (fuentes ? `<details open><summary>${t("Fuentes y hora de los datos ({n})", { n: r.fuentes.length })}</summary><ul>${fuentes}</ul>
+      ${usadas ? `<div>${t("Consultó: {herramientas}", { herramientas: esc(usadas) })}${r.modelo ? " · " + t("redactó: {modelo}", { modelo: esc(r.modelo) }) : ""}</div>` : ""}</details>` : "")
+    + `<div class="legal">${esc(ds(r.aviso_legal) || "")}</div>`;
 }
 
 // Lo que el asistente consultó se muestra en el mapa: el sector, los lugares y el recorrido de la quebrada
@@ -1337,7 +1748,7 @@ function mostrarEnMapa(m) {
       ponerRecorrido(r.recorrido);
       const b = new maplibregl.LngLatBounds();
       r.recorrido.coordinates.forEach(c => b.extend(c));
-      mapa.fitBounds(b, { padding: margen(80), maxZoom: 15 });
+      mapa.fitBounds(b, alVolar({ padding: margen(80), maxZoom: 15 }));
     }).catch(() => {});
   }
 }
@@ -1352,22 +1763,25 @@ async function preguntar(texto) {
   document.getElementById("sugerencias").hidden = true;
   const pregunta = burbuja("usuario", esc(texto));
   conversacion.push({ rol: "usuario", texto });
-  const espera = burbuja("asistente pensando", `Consultando los datos<span class="puntos"><i></i><i></i><i></i></span>`);
-  const simulacion = fechaSim ? `<div class="sim">SIMULACIÓN · ${fechaCorta(fechaSim)}</div>` : "";
+  const espera = burbuja("asistente pensando", `${t("Consultando los datos")}<span class="puntos"><i></i><i></i><i></i></span>`);
+  const simulacion = fechaSim ? `<div class="sim">${t("SIMULACIÓN · {fecha}", { fecha: fechaCorta(fechaSim) })}</div>` : "";
+  let respondio = false;       // el servidor contestó algo (aunque sea un error): si no, es que no hay conexión
   try {
     const resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mensajes: conversacion.slice(-12), fecha: fechaSim }) });
     const r = await resp.json();
-    if (!resp.ok) throw new Error(typeof r.detail === "string" ? r.detail : "El servidor no pudo responder.");
+    respondio = true;
+    if (!resp.ok) throw new Error(typeof r.detail === "string" ? ds(r.detail) : t("El servidor no pudo responder."));
     espera.className = "msg asistente" + (r.ok ? "" : " error");
-    espera.innerHTML = simulacion + formato(r.texto) + pieDeRespuesta(r);
+    espera.innerHTML = simulacion + formato(r.ok ? r.texto : ds(r.texto)) + pieDeRespuesta(r);
     if (r.ok) {
       conversacion.push({ rol: "asistente", texto: r.texto });
       mostrarEnMapa(r.mapa);
+      if (VIGIA.hayVoz) espera.appendChild(botonOir(() => r.texto));
       // En celular el chat tapa el mapa: un botón lo cierra para ver lo que se acaba de marcar
       if (hayAlgoEnElMapa(r.mapa)) {
         const ver = document.createElement("button");
-        ver.type = "button"; ver.className = "ver-mapa"; ver.textContent = "Ver en el mapa";
+        ver.type = "button"; ver.className = "ver-mapa"; ver.textContent = t("Ver en el mapa");
         ver.onclick = () => abrirChat(false);
         espera.appendChild(ver);
       }
@@ -1376,8 +1790,8 @@ async function preguntar(texto) {
   } catch (e) {
     conversacion.pop();
     espera.className = "msg asistente error";
-    espera.innerHTML = `<p>${esc(e.message || "No hay conexión con el servidor.")}</p>
-      <p>Si hay una emergencia llama al 115 (Defensa Civil), 116 (Bomberos) o 105 (Policía).</p>`;
+    espera.innerHTML = `<p>${esc(respondio && e.message ? e.message : t("No hay conexión con el servidor."))}</p>
+      <p>${t("Si hay una emergencia llama al 115 (Defensa Civil), 116 (Bomberos) o 105 (Policía).")}</p>`;
   }
   // Se deja a la vista la pregunta y el inicio de la respuesta (las fuentes quedan debajo)
   const caja = document.getElementById("mensajes");
@@ -1386,9 +1800,8 @@ async function preguntar(texto) {
   document.querySelector("#chat-form button").disabled = false;
 }
 
-burbuja("asistente", `<p>Hola, soy <b>VIGÍA</b>. Dime en qué barrio o sector de Lurigancho-Chosica estás y te digo
-  el riesgo de huaico o inundación, si hay aviso del SENAMHI, la lluvia esperada y qué hacer.</p>
-  <p>Respondo solo con datos y te muestro la fuente y la hora de cada uno.</p>`);
+burbuja("asistente", `<p>${t("Hola, soy <b>VIGÍA</b>. Dime en qué barrio o sector de Lurigancho-Chosica estás y te digo el riesgo de huaico o inundación, si hay aviso del SENAMHI, la lluvia esperada y qué hacer.")}</p>
+  <p>${t("Respondo solo con datos y te muestro la fuente y la hora de cada uno.")}</p>`);
 for (const p of PREGUNTAS_DE_EJEMPLO) {
   const boton = document.createElement("button");
   boton.type = "button";
@@ -1408,5 +1821,9 @@ document.getElementById("pregunta").onkeydown = e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("chat-form").requestSubmit(); }
 };
 </script>
+<!-- Pestaña "Hoy", ficha del sector, ajustes y compartir -->
+<script src="/static/inicio.js"></script>
+<!-- Reportar con foto y sesión de Google (se engancha al botón #reportar-boton) -->
+<script src="/static/reportar.js"></script>
 </body>
 </html>

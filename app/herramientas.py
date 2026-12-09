@@ -54,6 +54,8 @@ AVISO_HORAS_VALIDO = 24      # el aviso de quebradas del SENAMHI sale cada día:
 # "alerta alta" con el aviso más bajo que existe. No está calibrado: el SENAMHI no guarda el histórico.
 AVISO_NIVEL_MINIMO = 3
 NIVELES_ALERTA = ["normal", "atención", "alerta", "alerta alta"]
+# Con detonante (aviso o lluvia), el nivel de alerta depende del riesgo del terreno del sector. Sin detonante es "normal".
+NIVEL_ALERTA_POR_RIESGO = {"bajo": "atención", "medio": "alerta", "alto": "alerta alta"}
 # Modo Repetición: de marzo de 2023 solo queda el aviso METEOROLÓGICO de lluvia del SENAMHI (amarillo,
 # naranja, rojo), no el de activación de quebradas. Cuenta como detonante desde este nivel (3 = naranja).
 # PROVISIONAL: lo elegimos nosotros.
@@ -710,16 +712,17 @@ def alerta(ubicacion: str, fecha: str = "") -> dict:
     elif aviso.get("desactualizado"):
         faltan.append("aviso del SENAMHI actualizado")
     elif aviso["sube_la_alerta"]:
-        razones.append(f"aviso del SENAMHI vigente ({str(aviso['nivel']).replace('Nivel', 'nivel')})"
-                       if not aviso.get("fin") else
-                       f"aviso del SENAMHI vigente (nivel {aviso['nivel']}) hasta {aviso['fin']}")
+        # El SENAMHI escribe "Nivel 3"; en la Repetición el nivel es un color ("rojo"): en los dos casos queda "nivel …"
+        nivel_aviso = str(aviso["nivel"])
+        nivel_aviso = nivel_aviso.replace("Nivel", "nivel") if "nivel" in nivel_aviso.lower() else f"nivel {nivel_aviso}"
+        razones.append(f"aviso del SENAMHI vigente ({nivel_aviso})" + (f" hasta {aviso['fin']}" if aviso.get("fin") else ""))
     if not lluvia["hay_dato"] or lluvia["desactualizado"]:
         faltan.append("pronóstico de lluvia actualizado")
     elif lluvia["supera_umbral"]:
         razones.append(f"se esperan hasta {lluvia['mm_distrito_maximo']} mm de lluvia en 48 horas en el distrito "
                        f"(umbral: {UMBRAL_LLUVIA_MM} mm)")
     if razones:
-        nivel = {"bajo": "atención", "medio": "alerta", "alto": "alerta alta"}[riesgo["nivel"]]
+        nivel = NIVEL_ALERTA_POR_RIESGO[riesgo["nivel"]]
     else:
         nivel = "normal"
     simulacion = {}

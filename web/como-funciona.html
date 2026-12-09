@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d141b">
+<title>Cómo funciona la IA · VIGÍA</title>
+<meta name="description" content="De dónde sale cada respuesta de VIGÍA, qué tan bien funciona el modelo de riesgo de huaicos e inundaciones de Lurigancho-Chosica y dónde falla.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d141b'/%3E%3Cpath d='M7 12.5 16 25.5l9-13' fill='none' stroke='%235cc9ea' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='7.5' r='2.8' fill='%23ff9a3d'/%3E%3C/svg%3E">
+<!-- Idioma y ajustes de accesibilidad: sin defer, para que la página salga de frente como la eligió la persona -->
+<script src="/static/comun.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap" rel="stylesheet">
+<style>
+  /* VIGÍA · página "Cómo funciona la IA". Mismas reglas de diseño que web/index.html:
+     · Fondo oscuro; todos los grises tiran a azul (--tinta-0 a --tinta-3).
+     · UN solo color de interfaz, el agua (--agua): enlaces, botones, lo seleccionado.
+     · Los colores cálidos son dato, nunca adorno: niveles de riesgo, avisos, emergencia, fallos de las pruebas.
+       Por eso las barras y los puntos de los gráficos van en gris claro (no son un nivel de riesgo).
+     · Dos letras: Archivo (texto; en mayúsculas estrechas para rótulos) y Martian Mono (solo medidas).
+     Es una página para leer: una columna de texto con el índice al costado.
+     Los tamaños van en rem para que el ajuste "letra grande" (html[data-letra]) agrande todo.
+     Cada texto está dos veces, con lang="es" y lang="en"; el CSS esconde el idioma que no toca.
+     OJO: no poner lang="es" a una palabra suelta dentro de un texto en inglés (se escondería). */
+  :root {
+    color-scheme:dark;
+    --tinta-0:#070c11; --tinta-1:#0d141b; --tinta-2:#141d26; --tinta-3:#1d2935;
+    --linea:#23313d; --linea-2:#34485a;
+    --texto:#e7eef3; --suave:#a3b3c0; --tenue:#7c8f9e;
+    --agua:#5cc9ea; --agua-fuerte:#8fdcf4; --agua-fondo:rgba(92,201,234,.14); --sobre-agua:#06202b;
+    --bajo:#2fb47c; --medio:#f2b233; --alto:#ff5a44;
+    --aviso:#ff9a3d; --amarillo:#f7d046;
+    --emergencia:#e5484d; --emergencia-fuerte:#c8343a; --emergencia-texto:#ff9d98;
+    --mono:"Martian Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --columna:42rem;
+  }
+  /* Ajustes de accesibilidad (los pone comun.js en <html>) */
+  html[data-colores="daltonismo"] { --bajo:#4f8fe6; --medio:#f6e58d; --alto:#e8452c; --amarillo:#f6e58d; }
+  html[data-contraste="alto"] {
+    --tinta-0:#000; --tinta-1:#05080b; --tinta-2:#0b1117; --tinta-3:#141d26;
+    --linea:#60798e; --linea-2:#93abbd; --texto:#fff; --suave:#dce6ee; --tenue:#c2d0db;
+    --agua:#8fdcf4; --agua-fuerte:#c7eefb;
+  }
+  html { font-size:100%; scroll-behavior:smooth; scroll-padding-top:5rem; -webkit-text-size-adjust:100%; }
+  html[data-letra="grande"] { font-size:112.5%; }
+  html[data-letra="enorme"] { font-size:128%; }
+  html[data-movimiento="poco"] { scroll-behavior:auto; }
+  html[data-movimiento="poco"] *, html[data-movimiento="poco"] *::before, html[data-movimiento="poco"] *::after { animation:none !important; transition:none !important; }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
+  /* Idioma: se esconde el que no toca. Si comun.js no cargó, queda el español. */
+  html[data-idioma="en"] [lang="es"], html[data-idioma="es"] [lang="en"], html:not([data-idioma]) [lang="en"] { display:none !important; }
+
+  *, *::before, *::after { box-sizing:border-box; }
+  body { margin:0; background:var(--tinta-0); color:var(--texto); font:400 1.0625rem/1.62 "Archivo", "Segoe UI", system-ui, sans-serif; overflow-wrap:break-word; }
+  a { color:var(--agua); text-underline-offset:.18em; text-decoration-thickness:1px; }
+  a:hover { color:var(--agua-fuerte); }
+  html[data-contraste="alto"] a { text-decoration-thickness:2px; }
+  :focus-visible { outline:2px solid var(--agua-fuerte); outline-offset:2px; border-radius:4px; }
+  b, strong { font-weight:650; }
+  img { max-width:100%; }
+  .dato, code { font-family:var(--mono); font-stretch:80%; font-variant-numeric:tabular-nums; }
+  p .dato, li .dato { font-size:.9em; }            /* Martian Mono se ve más grande que Archivo al mismo tamaño */
+  code { font-size:.84em; padding:.1em .38em; border:1px solid var(--linea); border-radius:5px; background:var(--tinta-2); white-space:nowrap; }
+  .rotulo { font-size:.6875rem; font-weight:600; font-stretch:80%; letter-spacing:.09em; text-transform:uppercase; color:var(--tenue); }
+  .saltar { position:absolute; left:.75rem; top:-4rem; z-index:40; padding:.6rem .9rem; border-radius:8px; background:var(--agua); color:var(--sobre-agua); font-weight:650; }
+  .saltar:focus { top:.6rem; }
+
+  /* ---------- Barra de arriba: marca, volver al mapa, emergencias, idioma ---------- */
+  .barra { position:sticky; top:0; z-index:30; background:var(--tinta-1); border-bottom:1px solid var(--linea); }
+  .barra-dentro { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; max-width:70rem; min-height:3.5rem; margin:0 auto; padding:.5rem 1.75rem; }
+  .marca { display:flex; align-items:center; justify-content:center; gap:.55rem; min-width:2.5rem; min-height:2.5rem; color:var(--texto); text-decoration:none; }
+  .marca svg { width:1.75rem; height:1.75rem; flex:none; }
+  .marca path { fill:none; stroke:var(--agua); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+  .marca circle { fill:var(--aviso); }
+  .marca b { font-size:1.125rem; font-weight:800; font-stretch:78%; letter-spacing:.12em; }
+  .marca b span { color:var(--aviso); }
+  .boton { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:2.5rem; padding:0 .8rem; border:1px solid var(--linea-2); border-radius:9px;
+    background:var(--tinta-2); color:var(--texto); font:600 .875rem/1 "Archivo", system-ui, sans-serif; text-decoration:none; cursor:pointer; transition:background .15s, border-color .15s; }
+  .boton:hover { background:var(--tinta-3); border-color:var(--agua); color:var(--texto); }
+  .boton svg { width:1rem; height:1rem; fill:none; stroke:var(--agua); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .emergencia { display:flex; gap:.3rem; margin-left:auto; }
+  .emergencia a { display:flex; align-items:center; justify-content:center; gap:.4rem; min-width:2.75rem; min-height:2.5rem; padding:0 .6rem; border-radius:9px; text-decoration:none; white-space:nowrap;
+    background:rgba(229,72,77,.14); box-shadow:inset 0 0 0 1px rgba(229,72,77,.45); color:var(--texto); font-size:.8125rem; transition:background .15s; }
+  .emergencia a b { font-family:var(--mono); font-stretch:80%; font-size:.875rem; font-weight:700; color:var(--emergencia-texto); }
+  .emergencia a:hover { background:var(--emergencia-fuerte); color:#fff; }
+  .emergencia a:hover b { color:#fff; }
+  #idioma .corto { display:none; }
+
+  /* ---------- Página: índice al costado y columna de texto ---------- */
+  .pagina { display:grid; grid-template-columns:13.5rem minmax(0, 1fr); gap:3.5rem; max-width:70rem; margin:0 auto; padding:0 1.75rem 5rem; }
+  main { min-width:0; max-width:50rem; }
+  main :where(p, ul, ol, dl, h1, h2, h3, h4, .nota, details.tecnico) { max-width:var(--columna); }
+  .indice { position:sticky; top:4.25rem; align-self:start; max-height:calc(100vh - 4.5rem); overflow:auto; padding:2.75rem 0 1.5rem; }
+  .indice summary { list-style:none; }
+  .indice summary::-webkit-details-marker { display:none; }
+  .indice ol { list-style:none; margin:.65rem 0 0; padding:0; counter-reset:parte; }
+  .indice li a { display:flex; gap:.6rem; padding:.38rem .5rem; margin-left:-.5rem; border-radius:8px; color:var(--suave); font-size:.875rem; line-height:1.3; text-decoration:none; transition:background .15s, color .15s; }
+  .indice li a::before { counter-increment:parte; content:counter(parte, decimal-leading-zero); flex:none; padding-top:.16rem; font-family:var(--mono); font-stretch:80%; font-size:.6875rem; color:var(--tenue); }
+  .indice li a:hover { background:var(--tinta-2); color:var(--texto); }
+  .indice li a[aria-current="true"] { background:var(--agua-fondo); color:var(--agua-fuerte); }
+
+  .portada { padding:3.25rem 0 0; }
+  h1 { margin:.5rem 0 1rem; font-size:clamp(2.1rem, 1.35rem + 3.3vw, 3.4rem); line-height:1.04; font-weight:700; font-stretch:84%; letter-spacing:-.012em; text-wrap:balance; }
+  .entrada { margin:0; font-size:1.1875rem; line-height:1.55; color:var(--suave); }
+  section { margin-top:4.25rem; padding-top:3.25rem; border-top:1px solid var(--linea); }
+  section:focus { outline:none; }                 /* el foco llega aquí al elegir una sección en el índice del celular */
+  h2 { margin:0 0 1rem; font-size:clamp(1.55rem, 1.2rem + 1.5vw, 2.05rem); line-height:1.12; font-weight:680; font-stretch:86%; letter-spacing:-.008em; text-wrap:balance; }
+  h3 { margin:2.5rem 0 .5rem; font-size:1.1875rem; line-height:1.25; font-weight:660; font-stretch:92%; }
+  h4 { margin:1.4rem 0 .45rem; }
+  p { margin:0 0 1rem; }
+  main ul, main ol { margin:0 0 1rem; padding-left:1.25rem; }
+  main li { margin:.4rem 0; }
+  main li::marker { color:var(--tenue); }
+  .chico { font-size:.9375rem; color:var(--suave); }
+
+  /* Tres cifras de la portada (cada una lleva a su sección) */
+  .cifras { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.75rem; margin:2.25rem 0 0; }
+  .cifra { display:flex; flex-direction:column; gap:.45rem; padding:1.05rem 1.1rem 1rem; border:1px solid var(--linea); border-radius:14px; background:var(--tinta-1); color:var(--suave); font-size:.9375rem; line-height:1.45; text-decoration:none; transition:border-color .15s, background .15s; }
+  .cifra:hover { border-color:var(--agua); background:var(--tinta-2); color:var(--suave); }
+  .cifra .numero { font-family:var(--mono); font-stretch:80%; font-size:1.7rem; font-weight:600; line-height:1.1; color:var(--texto); white-space:nowrap; }
+  .cifra .numero small { font-size:.8125rem; font-weight:400; color:var(--tenue); }
+  .cifra .ir { margin-top:auto; padding-top:.3rem; color:var(--agua); font-size:.875rem; font-weight:600; }
+
+  /* Dos columnas: qué hace / qué no hace */
+  .dos { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; margin:1.5rem 0 0; }
+  .caja { padding:1.1rem 1.15rem .6rem; border:1px solid var(--linea); border-radius:14px; background:var(--tinta-1); }
+  .caja h3 { margin:0 0 .6rem; }
+  .caja ul { padding-left:1.1rem; font-size:1rem; }
+  .nota { margin:1.5rem 0; padding:1rem 1.15rem .35rem; border:1px solid var(--linea-2); border-radius:12px; background:var(--tinta-1); }
+  .nota .rotulo { display:block; margin-bottom:.45rem; color:var(--suave); }
+  .nota ul { padding-left:1.1rem; }
+
+  /* Detalle técnico plegado */
+  details.tecnico { margin:1.25rem 0; border:1px solid var(--linea); border-radius:10px; background:var(--tinta-1); }
+  details.tecnico > summary { display:flex; align-items:center; gap:.55rem; padding:.6rem .9rem; color:var(--agua); font-size:.9375rem; font-weight:600; cursor:pointer; list-style:none; border-radius:10px; }
+  details.tecnico > summary::-webkit-details-marker { display:none; }
+  details.tecnico > summary::before { content:"+"; width:.8rem; font-family:var(--mono); text-align:center; }
+  details.tecnico[open] > summary::before { content:"−"; }
+  details.tecnico > summary:hover { color:var(--agua-fuerte); }
+  details.tecnico > div { padding:.1rem .95rem .35rem; font-size:.9375rem; color:var(--suave); }
+
+  /* ---------- Gráficos ---------- */
+  figure { margin:1.75rem 0; }
+  figcaption { margin-top:.6rem; font-size:.875rem; line-height:1.5; color:var(--suave); max-width:var(--columna); }
+  .cargando { color:var(--tenue); font-size:.9375rem; }
+  /* Aciertos de cada 100 (AUC): un punto por prueba sobre el mismo eje, de 50 (azar) a 100 (perfecto) */
+  .auc-fila { display:grid; grid-template-columns:minmax(0, 15.5rem) minmax(5rem, 1fr) 8.75rem; gap:.3rem 1.1rem; align-items:center; padding:.7rem 0; border-top:1px solid var(--linea); }
+  .auc-nombre b { display:block; font-weight:600; line-height:1.3; }
+  .auc-nombre span { display:block; margin-top:.15rem; font-size:.8125rem; line-height:1.35; color:var(--tenue); }
+  .auc-pista { position:relative; height:1.9rem; border-right:1px solid var(--linea-2); background:linear-gradient(to right, var(--linea-2) 1px, transparent 1px) 0 0 / 20% 100%; }
+  .auc-pista .rango { position:absolute; top:50%; height:2px; margin-top:-1px; background:var(--suave); }
+  .auc-pista .punto { position:absolute; top:50%; width:.75rem; height:.75rem; margin:-.375rem 0 0 -.375rem; border-radius:50%; background:var(--suave); box-shadow:0 0 0 2px var(--tinta-0); }
+  .auc-fila.principal .punto { width:.9rem; height:.9rem; margin:-.45rem 0 0 -.45rem; background:var(--texto); }
+  .auc-fila.principal .rango { background:var(--texto); }
+  .auc-fila.contraste .punto { background:var(--tinta-0); box-shadow:inset 0 0 0 2px var(--tenue); }
+  .auc-fila.contraste .rango { background:var(--tenue); }
+  .auc-valor { text-align:right; line-height:1.25; }
+  .auc-valor b { display:block; font-family:var(--mono); font-stretch:80%; font-size:1.0625rem; font-weight:600; white-space:nowrap; }
+  .auc-valor small { display:block; font-family:var(--mono); font-stretch:80%; font-size:.75rem; color:var(--tenue); white-space:nowrap; }
+  .auc-fila.eje { padding:.15rem 0 0; border-top:1px solid var(--linea); align-items:start; }
+  .auc-eje { position:relative; height:2.4rem; font-family:var(--mono); font-stretch:80%; font-size:.6875rem; color:var(--tenue); }
+  .auc-eje span { position:absolute; top:.3rem; transform:translateX(-50%); white-space:nowrap; text-align:center; line-height:1.35; }
+  .auc-eje span:first-child { transform:none; text-align:left; }
+  .auc-eje span:last-child { transform:translateX(-100%); text-align:right; }
+  /* Barras horizontales (peso de las variables, lugares marcados) */
+  .barras { display:grid; grid-template-columns:minmax(0, 1fr); gap:.55rem; }
+  .barra-fila { display:grid; grid-template-columns:minmax(0, 19.5rem) minmax(4rem, 1fr) 4.4rem; gap:.2rem 1rem; align-items:center; }
+  .barra-nombre { line-height:1.3; }
+  .barra-nombre small { display:block; font-size:.8125rem; color:var(--tenue); }
+  .barra-pista { height:.7rem; border-radius:0 4px 4px 0; background:var(--tinta-2); }
+  .barra-pista i { display:block; height:100%; border-radius:0 4px 4px 0; background:var(--suave); }
+  .barra-valor { text-align:right; font-family:var(--mono); font-stretch:80%; font-size:.9375rem; white-space:nowrap; }
+  /* Cuántos sectores hay en cada nivel (aquí el color SÍ es el del nivel de riesgo) */
+  .niveles { display:flex; gap:2px; height:.9rem; max-width:var(--columna); margin:1.1rem 0 .6rem; }
+  .niveles i { min-width:.5rem; border-radius:3px; }
+  .leyenda { display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; margin:0 0 1rem; padding:0; list-style:none; font-size:.9375rem; color:var(--suave); }
+  .leyenda li { margin:0; }
+  .leyenda i { display:inline-block; width:.65rem; height:.65rem; margin-right:.45rem; border-radius:50%; }
+  .c-bajo { background:var(--bajo); } .c-medio { background:var(--medio); } .c-alto { background:var(--alto); }
+
+  /* ---------- Tablas ---------- */
+  .tabla { margin:1.25rem 0; border:1px solid var(--linea); border-radius:12px; background:var(--tinta-1); overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.9375rem; line-height:1.4; }
+  caption { padding:.8rem .95rem .2rem; text-align:left; font-size:.875rem; color:var(--suave); }
+  th { padding:.6rem .95rem; border-bottom:1px solid var(--linea-2); text-align:left; vertical-align:bottom; font-size:.6875rem; font-weight:600; font-stretch:80%; letter-spacing:.08em; text-transform:uppercase; color:var(--tenue); }
+  td { padding:.55rem .95rem; border-bottom:1px solid var(--linea); vertical-align:top; }
+  tbody tr:last-child td { border-bottom:0; }
+  th.n, td.n { text-align:right; }
+  td.n { font-family:var(--mono); font-stretch:80%; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.fuerte, td .fuerte { font-weight:650; color:var(--texto); }
+  tbody th { text-transform:none; letter-spacing:0; font-size:.9375rem; font-stretch:100%; font-weight:600; color:var(--texto); border-bottom:1px solid var(--linea); vertical-align:top; }
+  tbody tr:last-child th { border-bottom:0; }
+  .etiqueta { display:inline-block; padding:.08rem .45rem; border:1px solid var(--linea-2); border-radius:999px; font-size:.75rem; font-weight:600; color:var(--suave); white-space:nowrap; vertical-align:middle; }
+  .etiqueta.elegida { border-color:var(--agua); color:var(--agua-fuerte); }
+  .etiqueta.fallo { border-color:var(--alto); color:var(--alto); white-space:normal; }
+  /* El rojo de daltonismo es más oscuro: como LETRA sobre la fila teñida no llegaba a 4,5:1 (medido: 4,29) */
+  html[data-colores="daltonismo"] .etiqueta.fallo { color:#ff8168; }
+  /* Repetición de marzo de 2023: el color del aviso es el que usa el SENAMHI (dato) y siempre va con su nombre */
+  .aviso { white-space:nowrap; }
+  .aviso i { display:inline-block; width:.7rem; height:.7rem; margin-right:.4rem; border-radius:3px; vertical-align:-.04em; }
+  .a-rojo i { background:var(--alto); } .a-naranja i { background:var(--aviso); } .a-amarillo i { background:var(--amarillo); }
+  .a-nada i { background:none; box-shadow:inset 0 0 0 1.5px var(--tenue); }
+  tr.sin-detonante td { background:rgba(255,90,68,.09); }
+  tr.sin-detonante:not(.explica) td { border-bottom:0; }
+  tr.sin-detonante.explica td { padding-top:0; }
+  td.apagado { color:var(--tenue); }
+  td small { display:block; font-size:.8125rem; font-weight:400; color:var(--tenue); }
+  .angosto-si { display:none; }
+
+  /* ---------- Imágenes de satélite ---------- */
+  .imagen { position:relative; aspect-ratio:3597 / 1690; border:1px solid var(--linea); border-radius:12px; background:var(--tinta-1); overflow:hidden; }
+  .imagen img { display:block; width:100%; height:100%; object-fit:cover; }
+  .imagen .fondo { filter:brightness(.36) saturate(.45); }
+  .imagen .capa { position:absolute; inset:0; }
+
+  /* ---------- "La quebrada avisa": diagrama de pasos ---------- */
+  .flujo { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:1.5rem; max-width:none; margin:1.5rem 0; padding:0; list-style:none; counter-reset:paso; }
+  .flujo li { position:relative; margin:0; padding:.8rem .85rem .9rem; border:1px solid var(--linea); border-radius:12px; background:var(--tinta-1); font-size:.875rem; line-height:1.42; color:var(--suave); counter-increment:paso; }
+  .flujo li::before { content:counter(paso, decimal-leading-zero); display:block; margin-bottom:.3rem; font-family:var(--mono); font-stretch:80%; font-size:.6875rem; color:var(--tenue); }
+  .flujo li b { display:block; margin-bottom:.25rem; font-size:.9375rem; line-height:1.25; color:var(--texto); }
+  .flujo li + li::after { content:"→"; position:absolute; left:-1.15rem; top:50%; transform:translateY(-50%); color:var(--agua); font-size:1rem; line-height:1; }
+
+  /* ---------- Las 30 preguntas ---------- */
+  .preguntas { display:grid; grid-template-columns:minmax(0, 1fr); gap:.4rem; margin:.75rem 0 1.25rem; }
+  .pregunta .etiqueta { white-space:normal; }
+  .pregunta { border:1px solid var(--linea); border-radius:10px; background:var(--tinta-1); }
+  .pregunta summary { display:flex; align-items:baseline; gap:.6rem; padding:.62rem .9rem; cursor:pointer; list-style:none; border-radius:10px; font-size:.9688rem; line-height:1.4; }
+  .pregunta summary::-webkit-details-marker { display:none; }
+  .pregunta summary:hover { background:var(--tinta-2); }
+  .pregunta .marcador { flex:none; width:1rem; font-weight:700; text-align:center; }
+  .pregunta .bien { color:var(--bajo); } .pregunta .mal { color:var(--alto); }
+  .pregunta .num { flex:none; width:1.4rem; font-family:var(--mono); font-stretch:80%; font-size:.75rem; color:var(--tenue); }
+  .pregunta .txt { flex:1; min-width:0; }
+  .pregunta .abrir { flex:none; align-self:center; width:.55rem; height:.55rem; margin:0 .15rem .2rem .3rem; border:solid var(--agua); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .15s; }
+  .pregunta[open] .abrir { transform:rotate(-135deg); margin-bottom:-.2rem; }
+  .pregunta[open] summary { border-bottom:1px solid var(--linea); border-radius:10px 10px 0 0; }
+  .pregunta .cuerpo { display:grid; grid-template-columns:minmax(0, 1fr); gap:.7rem; padding:.85rem .9rem 1rem; font-size:.9375rem; }
+  .pregunta .cuerpo > div > .rotulo { display:block; margin-bottom:.2rem; }
+  .pregunta blockquote { margin:0; padding:.75rem .9rem; border-radius:8px; background:var(--tinta-2); color:var(--texto); white-space:pre-wrap; overflow-wrap:anywhere; }
+  .pregunta .fallas { margin:0; padding-left:1.1rem; color:var(--texto); }
+  .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+  /* ---------- Telegram ---------- */
+  .telegram { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.75rem; align-items:start; margin:1.5rem 0; }
+  .telegram.con-qr { grid-template-columns:11rem minmax(0, 1fr); }
+  .qr { width:11rem; padding:.45rem; border-radius:12px; background:#fff; }
+  .qr img { display:block; width:100%; height:auto; }
+  .telegram ol { margin-top:0; }
+  .boton-agua { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 .4rem; min-height:2.75rem; padding:.45rem 1.15rem; border-radius:10px; background:var(--agua); color:var(--sobre-agua); font-weight:680; line-height:1.3; text-align:center; text-decoration:none; transition:background .15s; }
+  .boton-agua:hover { background:var(--agua-fuerte); color:var(--sobre-agua); }
+
+  /* ---------- Créditos ---------- */
+  .creditos { max-width:none; margin:.5rem 0 1.5rem; padding:0; list-style:none; border-top:1px solid var(--linea); }
+  .creditos li { display:grid; grid-template-columns:minmax(0, 15rem) minmax(0, 1fr); gap:.15rem 1.5rem; margin:0; padding:.75rem 0; border-bottom:1px solid var(--linea); font-size:.9375rem; line-height:1.45; }
+  .creditos .quien { font-weight:600; }
+  .creditos .quien small { display:block; margin-top:.1rem; font-weight:400; font-size:.8125rem; color:var(--tenue); }
+  .creditos .uso { color:var(--suave); }
+  .pie { margin-top:4rem; padding-top:1.5rem; border-top:1px solid var(--linea); font-size:.9375rem; color:var(--suave); }
+  .pie p { max-width:var(--columna); }
+
+  /* ---------- Pantallas angostas ---------- */
+  @media (min-width:1180px) { .emergencia a span { display:inline; } }
+  @media (max-width:1179px) { .emergencia a span { display:none; } }
+  @media (max-width:960px) {
+    .pagina { grid-template-columns:minmax(0, 1fr); gap:0; padding:0 1.125rem 4rem; }
+    .barra-dentro { padding:.5rem 1.125rem; }
+    .indice { position:static; max-height:none; overflow:visible; padding:1rem 0 0; }
+    .indice summary { display:flex; align-items:center; justify-content:space-between; min-height:2.75rem; padding:0 .9rem; border:1px solid var(--linea-2); border-radius:10px; background:var(--tinta-1); color:var(--texto); font-size:.75rem; cursor:pointer; }
+    .indice summary::after { content:""; width:.5rem; height:.5rem; margin-top:-.2rem; border:solid var(--agua); border-width:0 2px 2px 0; transform:rotate(45deg); }
+    .indice[open] summary::after { transform:rotate(-135deg); margin-top:.2rem; }
+    .indice ol { margin:.4rem 0 0; padding:.35rem .5rem; border:1px solid var(--linea); border-radius:10px; background:var(--tinta-1); }
+    .indice li a { margin-left:0; padding:.6rem .5rem; }
+    .portada { padding-top:2rem; }
+    section { margin-top:3.25rem; padding-top:2.5rem; }
+  }
+  @media (max-width:760px) {
+    body { font-size:1rem; }
+    .entrada { font-size:1.0625rem; }
+    .cifras, .dos { grid-template-columns:minmax(0, 1fr); }
+    .auc-fila { grid-template-columns:minmax(0, 1fr) auto; }
+    .auc-nombre { grid-column:1 / -1; }
+    .auc-fila.eje > :first-child { display:none; }
+    .barra-fila { grid-template-columns:minmax(0, 1fr) 4.2rem; }
+    .barra-nombre { grid-column:1 / -1; }
+    .flujo { grid-template-columns:minmax(0, 1fr); gap:1.6rem; }
+    .flujo li + li::after { content:"↓"; left:50%; top:-1.3rem; transform:translateX(-50%); }
+    .telegram, .telegram.con-qr { grid-template-columns:minmax(0, 1fr); gap:1.1rem; }
+    .creditos li { grid-template-columns:minmax(0, 1fr); }
+    table { font-size:.875rem; }
+    th, td { padding:.5rem .45rem; }
+    th:first-child, td:first-child { padding-left:.7rem; }
+    th:last-child, td:last-child { padding-right:.7rem; }
+    th { letter-spacing:.05em; }
+    caption { padding:.7rem .7rem .2rem; }
+    .angosto-no { display:none; }
+    .angosto-si { display:block; }
+  }
+  @media (max-width:520px) {
+    .barra-dentro { gap:.4rem; padding:.45rem .75rem; }
+    .marca b { display:none; }
+    #idioma .largo { display:none; }
+    #idioma .corto { display:inline; }
+    .boton { padding:0 .65rem; }
+    .emergencia a { min-width:2.5rem; padding:0 .45rem; }
+    /* Con la letra agrandada la barra no cabe en una fila: el botón de volver se queda solo con la flecha */
+    html[data-letra="grande"] .volver span, html[data-letra="enorme"] .volver span { display:none; }
+  }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
+
+<header class="barra">
+  <div class="barra-dentro">
+    <a class="marca" href="/" aria-label="VIGÍA: volver al mapa" data-en="aria-label=VIGÍA: back to the map">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 16 26l10-14"/><circle cx="16" cy="6.5" r="2.9"/></svg>
+      <b>VIG<span>Í</span>A</b>
+    </a>
+    <a class="boton volver" href="/" aria-label="Volver al mapa" data-en="aria-label=Back to the map">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg>
+      <span lang="es">Mapa</span><span lang="en">Map</span>
+    </a>
+    <nav class="emergencia" aria-label="Teléfonos de emergencia" data-en="aria-label=Emergency numbers">
+      <a href="tel:115" title="Defensa Civil" data-en="title=Civil Defence"><b>115</b><span lang="es">Defensa Civil</span><span lang="en">Civil Defence</span></a>
+      <a href="tel:116" title="Bomberos" data-en="title=Fire brigade"><b>116</b><span lang="es">Bomberos</span><span lang="en">Fire brigade</span></a>
+      <a href="tel:105" title="Policía" data-en="title=Police"><b>105</b><span lang="es">Policía</span><span lang="en">Police</span></a>
+    </nav>
+    <button class="boton" id="idioma" type="button"><span class="largo">English</span><span class="corto">EN</span></button>
+  </div>
+</header>
+
+<div class="pagina">
+  <nav aria-label="En esta página" data-en="aria-label=On this page">
+    <details class="indice" id="indice" open>
+      <summary class="rotulo"><span lang="es">En esta página</span><span lang="en">On this page</span></summary>
+      <ol>
+        <li><a href="#que-es"><span lang="es">Qué es y qué no es</span><span lang="en">What it is and is not</span></a></li>
+        <li><a href="#certeza"><span lang="es">Con cuánta certeza funciona</span><span lang="en">How sure the model is</span></a></li>
+        <li><a href="#modelo"><span lang="es">Cómo se hizo el modelo</span><span lang="en">How the model was built</span></a></li>
+        <li><a href="#satelite"><span lang="es">Qué vio el satélite</span><span lang="en">What the satellite saw</span></a></li>
+        <li><a href="#alerta"><span lang="es">Cuándo sube la alerta</span><span lang="en">When the alert rises</span></a></li>
+        <li><a href="#asistente"><span lang="es">El asistente</span><span lang="en">The assistant</span></a></li>
+        <li><a href="#quebrada"><span lang="es">La quebrada avisa</span><span lang="en">The ravine warns</span></a></li>
+        <li><a href="#telegram"><span lang="es">Avisos por Telegram</span><span lang="en">Notices on Telegram</span></a></li>
+        <li><a href="#privacidad"><span lang="es">Privacidad y uso responsable</span><span lang="en">Privacy and responsible use</span></a></li>
+        <li><a href="#limites"><span lang="es">Límites</span><span lang="en">Limits</span></a></li>
+        <li><a href="#creditos"><span lang="es">Datos y créditos</span><span lang="en">Data and credits</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main id="contenido">
+    <div class="portada" id="portada">
+      <span class="rotulo"><span lang="es">Transparencia</span><span lang="en">Transparency</span></span>
+      <h1><span lang="es">Cómo funciona la IA de VIGÍA</span><span lang="en">How VIGÍA’s AI works</span></h1>
+      <p class="entrada" lang="es">VIGÍA dice si una zona de Lurigancho-Chosica está más expuesta a huaicos o inundaciones en las próximas 48 horas, y qué hacer. Aquí está de dónde sale cada respuesta, qué tan bien funciona y dónde falla.</p>
+      <p class="entrada" lang="en">VIGÍA tells you whether an area of Lurigancho-Chosica (Lima, Peru) is more exposed to debris flows, locally called huaicos, or to floods over the next 48 hours, and what to do. This page shows where each answer comes from, how well it works and where it fails.</p>
+
+      <div class="cifras">
+        <a class="cifra" href="#certeza">
+          <span class="numero"><span data-v="auc_mapa_100">92</span> <small><span lang="es">de cada 100</span><span lang="en">out of 100</span></small></span>
+          <span lang="es">veces el mapa ordena bien dos lugares: le da el índice más alto al que tiene peligro mapeado. Probado en zonas que el modelo no vio.</span>
+          <span lang="en">times the map ranks two places correctly: the one with a mapped hazard gets the higher index. Tested on areas the model never saw.</span>
+          <span class="ir"><span lang="es">Cómo se mide ↓</span><span lang="en">How it is measured ↓</span></span>
+        </a>
+        <a class="cifra" href="#asistente">
+          <span class="numero"><span data-v="pruebas_bien">29</span> <small><span lang="es">de</span><span lang="en">of</span> <span data-v="pruebas_total">30</span></small></span>
+          <span lang="es">preguntas de prueba que el asistente respondió como se esperaba. La revisión es automática y por palabras.</span>
+          <span lang="en">test questions the assistant answered as expected. The check is automatic and keyword-based.</span>
+          <span class="ir"><span lang="es">Leer las respuestas ↓</span><span lang="en">Read the answers ↓</span></span>
+        </a>
+        <a class="cifra" href="#alerta">
+          <span class="numero"><span data-v="rep_detonante">6</span> <small><span lang="es">de</span><span lang="en">of</span> <span data-v="rep_huaicos">7</span></small></span>
+          <span lang="es">días con huaicos de marzo de 2023 en los que VIGÍA habría subido la alerta. El 18 de marzo, no.</span>
+          <span lang="en">days with debris flows in March 2023 on which VIGÍA would have raised the alert. On 18 March it would not.</span>
+          <span class="ir"><span lang="es">Ver día por día ↓</span><span lang="en">See it day by day ↓</span></span>
+        </a>
+      </div>
+      <p class="chico" id="sin-datos" hidden style="margin-top:1rem"></p>
+    </div>
+
+    <!-- ============ a. Qué es y qué no es ============ -->
+    <section id="que-es" aria-labelledby="t-que-es">
+      <h2 id="t-que-es"><span lang="es">Qué es VIGÍA y qué no es</span><span lang="en">What VIGÍA is, and what it is not</span></h2>
+      <p lang="es">VIGÍA junta cuatro cosas que ya existen por separado y las pone en un mapa, un chat y un bot de Telegram para los 44 sectores del distrito.</p>
+      <p lang="en">VIGÍA brings together four things that already exist separately and puts them on a map, a chat and a Telegram bot for the district’s 44 sectors.</p>
+      <div class="dos">
+        <div class="caja">
+          <h3><span lang="es">Lo que hace</span><span lang="en">What it does</span></h3>
+          <ul lang="es">
+            <li>Calcula un <b>índice de riesgo del terreno</b> por sector, de 0 a 100, con un modelo que aprendió de los mapas de peligro del INGEMMET.</li>
+            <li>Lee solo el <b>aviso de activación de quebradas del SENAMHI</b> y el <b>pronóstico de lluvia</b> a 48 horas.</li>
+            <li>Repite las <b>recomendaciones oficiales</b> de gob.pe, palabra por palabra.</li>
+            <li>Pasa los <b>reportes con foto de los vecinos</b> a quienes viven aguas abajo de la misma quebrada.</li>
+          </ul>
+          <ul lang="en">
+            <li>It computes a <b>terrain risk index</b> per sector, from 0 to 100, with a model that learned from the hazard maps of INGEMMET, Peru’s geological survey.</li>
+            <li>It reads on its own the <b>ravine-activation warning from SENAMHI</b>, Peru’s weather service, and the 48-hour <b>rain forecast</b>.</li>
+            <li>It repeats the <b>official recommendations</b> from gob.pe, word for word.</li>
+            <li>It passes <b>photo reports from neighbours</b> on to people living downstream along the same ravine.</li>
+          </ul>
+        </div>
+        <div class="caja">
+          <h3><span lang="es">Lo que no hace</span><span lang="en">What it does not do</span></h3>
+          <ul lang="es">
+            <li><b>No predice huaicos.</b> Dice qué terreno es más propenso y si hoy hay lluvia o aviso que pueda activarlo. No dice si va a ocurrir uno.</li>
+            <li><b>No da tiempos de llegada.</b> Los kilómetros que muestra son distancia por el cauce.</li>
+            <li><b>No ordena evacuar ni emite alarmas.</b> Eso le toca a Defensa Civil, al INDECI y a la municipalidad.</li>
+            <li><b>No reemplaza las alertas oficiales.</b> Si una autoridad dice otra cosa, vale lo que dice la autoridad.</li>
+            <li><b>No llama «seguro» a ningún lugar.</b> Los espacios abiertos que sugiere no son puntos de evacuación oficiales.</li>
+          </ul>
+          <ul lang="en">
+            <li><b>It does not predict debris flows.</b> It says which terrain is more prone and whether today there is rain or a notice that could trigger it. It does not say one will happen.</li>
+            <li><b>It gives no arrival times.</b> The kilometres it shows are distance along the channel.</li>
+            <li><b>It does not order evacuations or sound alarms.</b> That belongs to Civil Defence, INDECI (the national civil defence institute) and the municipality.</li>
+            <li><b>It does not replace official alerts.</b> If an authority says otherwise, the authority is right.</li>
+            <li><b>It calls no place “safe”.</b> The open spaces it suggests are not official evacuation points.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ b. Certeza del modelo ============ -->
+    <section id="certeza" aria-labelledby="t-certeza">
+      <h2 id="t-certeza"><span lang="es">¿Con cuánta certeza funciona el modelo?</span><span lang="en">How sure is the model?</span></h2>
+      <p lang="es">El modelo no predice eventos: ordena el terreno del distrito de menos a más propenso a huaicos e inundaciones. Lo que se puede medir es si lo ordena bien.</p>
+      <p lang="en">The model does not predict events: it ranks the district’s terrain from less to more prone to debris flows and floods. What can be measured is whether it ranks it well.</p>
+
+      <h3><span lang="es">La prueba, sin jerga</span><span lang="en">The test, without jargon</span></h3>
+      <p lang="es">Se toma al azar un lugar donde el INGEMMET (el servicio geológico del Perú) mapeó peligro y otro donde no. ¿A cuál de los dos le da el modelo el índice más alto? Un modelo perfecto elegiría siempre el primero: 100 de cada 100 veces. Eligiendo al azar serían 50. El mapa de VIGÍA acierta unas <b><span data-v="auc_mapa_100">92</span> de cada 100 veces</b>.</p>
+      <p lang="en">Pick at random one place where INGEMMET mapped a hazard and one where it did not. Which of the two gets the higher index from the model? A perfect model would always pick the first: 100 times out of 100. Guessing would give 50. VIGÍA’s map gets it right about <b><span data-v="auc_mapa_100">92</span> times out of 100</b>.</p>
+      <p class="chico" lang="es">En estadística ese número se llama AUC: <span class="dato"><span data-v="auc_mapa">0,921</span> ± <span data-v="auc_mapa_d">0,016</span></span>, donde 0,5 es azar y 1 es perfecto.</p>
+      <p class="chico" lang="en">Statisticians call this number AUC: <span class="dato"><span data-v="auc_mapa">0.921</span> ± <span data-v="auc_mapa_d">0.016</span></span>, where 0.5 is chance and 1 is perfect.</p>
+
+      <h3><span lang="es">Probado en zonas que no vio</span><span lang="en">Tested on areas it never saw</span></h3>
+      <p lang="es">Un modelo puede sacar buena nota solo porque reconoce el barrio. Para evitarlo, el distrito se partió en bloques de <span data-v="bloque_km">2</span> km repartidos en <span data-v="grupos">5</span> grupos: el modelo se entrena con cuatro y se prueba en el quinto, que nunca vio. Se repite con cada grupo y se promedia. El «±» dice cuánto cambia el resultado de un grupo a otro.</p>
+      <p lang="en">A model can score well simply because it recognises the neighbourhood. To avoid that, the district was split into <span data-v="bloque_km">2</span> km blocks dealt into <span data-v="grupos">5</span> groups: the model trains on four and is tested on the fifth, which it never saw. This is repeated for each group and averaged. The “±” says how much the result changes from one group to another.</p>
+
+      <figure aria-labelledby="pie-auc">
+        <div id="grafico-auc"><p class="cargando"><span lang="es">Cargando las mediciones…</span><span lang="en">Loading the measurements…</span></p></div>
+        <figcaption id="pie-auc">
+          <span lang="es">Aciertos de cada 100 al ordenar dos lugares. El punto es el promedio de los grupos; la línea, cuánto cambia de un grupo a otro. El eje empieza en 50 porque 50 es elegir al azar.</span>
+          <span lang="en">Correct rankings out of 100 when comparing two places. The dot is the average across groups; the line, how much it changes between groups. The axis starts at 50 because 50 is guessing.</span>
+        </figcaption>
+      </figure>
+
+      <h3><span lang="es">Cómo leer los cuatro resultados</span><span lang="en">How to read the four results</span></h3>
+      <ul lang="es">
+        <li><b>Lo que ves en el mapa</b> es el modelo más una regla fija para el terreno inundable junto a los ríos. Es el número que vale para lo que muestra VIGÍA.</li>
+        <li><b>El modelo solo</b> saca un poco más (<span class="dato" data-v="auc_solo">0,940</span>), porque la regla marca terreno que el INGEMMET no mapeó como inundable. A cambio, con la regla VIGÍA reconoce más de las inundaciones mapeadas: pasa de <span class="dato"><span data-v="pct_inund_solo">71,2</span>&nbsp;%</span> a <span class="dato"><span data-v="pct_inund">88,3</span>&nbsp;%</span>.</li>
+        <li><b>La prueba difícil</b> es la más exigente. En vez de comparar con cerros vacíos, compara con <span data-v="lugares_probados">300</span> lugares donde vive gente y el INGEMMET no mapeó peligro. Ahí el acierto baja a <span class="dato" data-v="auc_gente">0,829</span> y cambia más de una zona a otra (<span class="dato">± <span data-v="auc_gente_d">0,050</span></span>).</li>
+        <li><b>El reparto al azar</b> da el número más alto (<span class="dato" data-v="auc_azar">0,953</span>) y es el menos honesto: los puntos vecinos se parecen, y unos caen en el entrenamiento y otros en la prueba. Lo mostramos solo para que se vea la diferencia.</li>
+      </ul>
+      <ul lang="en">
+        <li><b>What you see on the map</b> is the model plus a fixed rule for flood-prone land next to the rivers. This is the number that applies to what VIGÍA shows.</li>
+        <li><b>The model alone</b> scores slightly higher (<span class="dato" data-v="auc_solo">0.940</span>), because the rule flags land that INGEMMET did not map as flood-prone. In exchange, with the rule VIGÍA recognises more of the mapped floods: from <span class="dato"><span data-v="pct_inund_solo">71.2</span>%</span> to <span class="dato"><span data-v="pct_inund">88.3</span>%</span>.</li>
+        <li><b>The hard test</b> is the most demanding. Instead of comparing against empty hillsides, it compares against <span data-v="lugares_probados">300</span> places where people live and INGEMMET mapped no hazard. There the score drops to <span class="dato" data-v="auc_gente">0.829</span> and changes more from one area to another (<span class="dato">± <span data-v="auc_gente_d">0.050</span></span>).</li>
+        <li><b>The random split</b> gives the highest number (<span class="dato" data-v="auc_azar">0.953</span>) and is the least honest: neighbouring points look alike, and some land in training while others land in the test. We show it only so the difference can be seen.</li>
+      </ul>
+
+      <h3><span lang="es">Cuánto de lo mapeado reconoce</span><span lang="en">How much of what was mapped it recognises</span></h3>
+      <p lang="es">Otra forma de mirarlo: contar cuántos lugares reciben un índice de 50 o más.</p>
+      <p lang="en">Another way to look at it: count how many places get an index of 50 or more.</p>
+      <figure aria-labelledby="pie-marcados">
+        <div id="grafico-marcados" class="barras"><p class="cargando"><span lang="es">Cargando…</span><span lang="en">Loading…</span></p></div>
+        <figcaption id="pie-marcados">
+          <span lang="es">Parte de cada grupo de lugares que VIGÍA marca con índice de 50 o más (modelo + regla de inundación, en zonas que no vio).</span>
+          <span lang="en">Share of each group of places that VIGÍA flags with an index of 50 or more (model + flood rule, in areas it never saw).</span>
+        </figcaption>
+      </figure>
+      <p lang="es">La tercera barra es el costo: VIGÍA también marca <span data-v="pct_sin">27</span> de cada 100 lugares habitados donde el INGEMMET no mapeó peligro. Algunos serán falsas alarmas. Otros, lugares que nadie estudió: el INGEMMET solo mapeó 6 zonas de inundación en todo el distrito. No sabemos cuántos hay de cada uno.</p>
+      <p lang="en">The third bar is the cost: VIGÍA also flags <span data-v="pct_sin">27</span> of every 100 inhabited places where INGEMMET mapped no hazard. Some will be false alarms. Others are places nobody studied: INGEMMET mapped only 6 flood zones in the whole district. We do not know how many there are of each.</p>
+
+      <div class="nota">
+        <span class="rotulo"><span lang="es">Qué mide y qué no</span><span lang="en">What it measures and what it does not</span></span>
+        <ul lang="es">
+          <li><b>Mide dónde, no cuándo.</b> Que un sector tenga índice alto no dice que vaya a bajar un huaico este año.</li>
+          <li><b>El índice es relativo.</b> Va de 0 a 100 y compara zonas del distrito entre sí. No es un porcentaje ni una probabilidad.</li>
+          <li><b>Se compara con mapas, no con eventos.</b> «Acertar» aquí es coincidir con lo que mapearon los geólogos del INGEMMET en 2022, no con huaicos con fecha.</li>
+          <li><b>Las notas son algo optimistas.</b> Los ejemplos sin peligro se eligieron a más de 300 m de los de peligro: el modelo no fue probado justo en el borde de las zonas.</li>
+        </ul>
+        <ul lang="en">
+          <li><b>It measures where, not when.</b> A high index does not mean a debris flow will come down this year.</li>
+          <li><b>The index is relative.</b> It runs from 0 to 100 and compares areas of the district with one another. It is not a percentage or a probability.</li>
+          <li><b>It is compared against maps, not events.</b> “Getting it right” here means agreeing with what INGEMMET’s geologists mapped in 2022, not with dated debris flows.</li>
+          <li><b>The scores are somewhat optimistic.</b> The no-hazard examples were chosen more than 300 m from the hazard ones: the model was not tested right at the edge of the zones.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ c. Cómo se hizo el modelo ============ -->
+    <section id="modelo" aria-labelledby="t-modelo">
+      <h2 id="t-modelo"><span lang="es">Cómo se hizo el modelo</span><span lang="en">How the model was built</span></h2>
+      <p lang="es">Es un <b>Random Forest</b> (bosque aleatorio): <span data-v="arboles">200</span> árboles de decisión que miran las características de cada punto del terreno y votan si se parece a los lugares con peligro mapeado. El índice es la parte de los árboles que vota «peligro», llevada a una escala de 0 a 100. Se calcula una sola vez en Google Earth Engine, en cuadros de <span data-v="pixel_m">30</span> m. La web y el bot solo leen el resultado.</p>
+      <p lang="en">It is a <b>Random Forest</b>: <span data-v="arboles">200</span> decision trees that look at the features of each spot of terrain and vote on whether it resembles the places with a mapped hazard. The index is the share of trees voting “hazard”, put on a 0 to 100 scale. It is computed once in Google Earth Engine, on <span data-v="pixel_m">30</span> m cells. The website and the bot only read the result.</p>
+
+      <h3><span lang="es">De qué aprendió</span><span lang="en">What it learned from</span></h3>
+      <p lang="es">De <span data-v="puntos">2327</span> puntos de ejemplo: <span data-v="pos_ingemmet">840</span> donde los geólogos del INGEMMET registraron o mapearon huaicos e inundaciones, y <span data-v="neg_azar">1487</span> puntos al azar a más de 300 m de cualquiera de ellos.</p>
+      <p lang="en">From <span data-v="puntos">2327</span> example points: <span data-v="pos_ingemmet">840</span> where INGEMMET’s geologists recorded or mapped debris flows and floods, and <span data-v="neg_azar">1487</span> random points more than 300 m from any of them.</p>
+
+      <h3><span lang="es">Qué mira</span><span lang="en">What it looks at</span></h3>
+      <figure aria-labelledby="pie-variables">
+        <div id="grafico-variables" class="barras"><p class="cargando"><span lang="es">Cargando…</span><span lang="en">Loading…</span></p></div>
+        <figcaption id="pie-variables">
+          <span lang="es">Peso de cada variable en el modelo (entre todas suman 100&nbsp;%).</span>
+          <span lang="en">Weight of each variable in the model (together they add up to 100%).</span>
+        </figcaption>
+      </figure>
+      <p lang="es">Dos advertencias. La lluvia pesa <span data-v="peso_lluvia">8,4</span>&nbsp;%, pero el dato viene en cuadros de unos 5 km: más que lluvia, puede estar marcando en qué parte del distrito está el punto. Y el agua vista por satélite no aporta nada.</p>
+      <p lang="en">Two caveats. Rain weighs <span data-v="peso_lluvia">8.4</span>%, but the data comes in cells of about 5 km: rather than rain, it may be marking which part of the district the point is in. And water seen by satellite adds nothing.</p>
+
+      <h3><span lang="es">Por qué esta versión</span><span lang="en">Why this version</span></h3>
+      <p lang="es">Probamos cuatro versiones y elegimos la más sencilla. Deja fuera los ejemplos detectados automáticamente por satélite, que resultaron poco confiables (ver <a href="#satelite">Qué vio el satélite</a>), y la variable de zona construida, que podía enseñarle al modelo dónde mapea el INGEMMET (donde vive gente) en vez de dónde hay peligro. El acierto no bajó.</p>
+      <p lang="en">We tried four versions and chose the simplest. It leaves out the examples detected automatically by satellite, which turned out to be unreliable (see <a href="#satelite">What the satellite saw</a>), and the built-up area variable, which could teach the model where INGEMMET maps (where people live) instead of where the hazard is. The score did not drop.</p>
+      <div class="tabla" data-nombre="Comparación de las cuatro versiones del modelo" data-nombre-en="Comparison of the four model versions">
+        <table>
+          <thead><tr>
+            <th scope="col"><span lang="es">Versión</span><span lang="en">Version</span></th>
+            <th scope="col" class="n"><span lang="es">Acierto (AUC)</span><span lang="en">Score (AUC)</span></th>
+            <th scope="col" class="n angosto-no"><span lang="es">Precisión</span><span lang="en">Precision</span></th>
+            <th scope="col" class="n angosto-no"><span lang="es">Exhaustividad</span><span lang="en">Recall</span></th>
+          </tr></thead>
+          <tbody id="tabla-versiones"><tr><td colspan="4" class="cargando"><span lang="es">Cargando…</span><span lang="en">Loading…</span></td></tr></tbody>
+        </table>
+      </div>
+      <p class="chico" lang="es">Precisión: de lo que el modelo marca, qué parte era peligro mapeado. Exhaustividad: del peligro mapeado, qué parte marca. Las dos se miden en los puntos de prueba, donde hay muchos más casos de peligro que en la realidad.</p>
+      <p class="chico" lang="en">Precision: of what the model flags, the share that was a mapped hazard. Recall: of the mapped hazard, the share it flags. Both are measured on the test points, where hazard cases are far more common than in reality.</p>
+
+      <h3><span lang="es">La regla de inundación</span><span lang="en">The flood rule</span></h3>
+      <p lang="es">El terreno inundable junto a los ríos no lo aprende el modelo (el INGEMMET solo mapeó 6 zonas de inundación en el distrito). Se marca con una regla fija: terreno a menos de <span data-v="inund_altura">5</span> m sobre el cauce y a menos de <span data-v="inund_dist">500</span> m de un río con más de <span data-v="inund_cuenca">100</span> km² de cuenca, que son el Rímac y el Huaycoloro. A ese terreno se le da un índice de al menos <span data-v="inund_indice">80</span>.</p>
+      <p lang="en">Flood-prone land next to the rivers is not learned by the model (INGEMMET mapped only 6 flood zones in the district). It is flagged by a fixed rule: land less than <span data-v="inund_altura">5</span> m above the channel and less than <span data-v="inund_dist">500</span> m from a river draining more than <span data-v="inund_cuenca">100</span> km², which means the Rímac and the Huaycoloro. That land gets an index of at least <span data-v="inund_indice">80</span>.</p>
+      <p lang="es">El <span data-v="inund_indice">80</span> lo elegimos nosotros; no sale de los datos. La regla no ve defensas ribereñas ni el caudal de cada crecida. Con ella, los lugares habitados sin peligro mapeado que VIGÍA marca suben de <span data-v="pct_sin_solo">15</span> a <span data-v="pct_sin">27</span> de cada 100.</p>
+      <p lang="en">We chose the <span data-v="inund_indice">80</span> ourselves; it does not come from the data. The rule does not see river defences or the discharge of each flood. With it, the inhabited places with no mapped hazard that VIGÍA flags go from <span data-v="pct_sin_solo">15</span> to <span data-v="pct_sin">27</span> out of 100.</p>
+
+      <h3><span lang="es">Del índice al nivel</span><span lang="en">From index to level</span></h3>
+      <p lang="es">Cada sector tiene un índice y un nivel: bajo si el índice es menor que <span data-v="corte_1">30</span>, medio desde <span data-v="corte_1">30</span> y alto desde <span data-v="corte_2">60</span>. Con esos cortes, de los <span data-v="sectores">44</span> sectores:</p>
+      <p lang="en">Each sector has an index and a level: low if the index is under <span data-v="corte_1">30</span>, medium from <span data-v="corte_1">30</span> and high from <span data-v="corte_2">60</span>. With those cut-offs, of the <span data-v="sectores">44</span> sectors:</p>
+      <div id="grafico-niveles"></div>
+      <p lang="es">Los cortes los elegimos nosotros. Más de la mitad de los sectores queda en alto: el nivel sirve para comparar sectores entre sí, no para decir cuántos están en peligro hoy.</p>
+      <p lang="en">We chose the cut-offs ourselves. More than half of the sectors end up as high: the level is for comparing sectors with one another, not for saying how many are in danger today.</p>
+    </section>
+
+    <!-- ============ d. Qué vio el satélite ============ -->
+    <section id="satelite" aria-labelledby="t-satelite">
+      <h2 id="t-satelite"><span lang="es">Qué vio el satélite</span><span lang="en">What the satellite saw</span></h2>
+      <p lang="es">Después de las lluvias de marzo de 2023 (ciclón Yaku) comparamos el mapa del modelo con lo que se ve desde el espacio. Las dos imágenes cubren exactamente la misma zona.</p>
+      <p lang="en">After the rains of March 2023 (Cyclone Yaku) we compared the model’s map with what can be seen from space. The two images cover exactly the same area.</p>
+      <figure>
+        <div class="imagen">
+          <img src="/api/cambios/s2_2023_despues.jpg" width="3597" height="1690" loading="lazy" decoding="async"
+               alt="Imagen de satélite en color real de Lurigancho-Chosica después de las lluvias de 2023: cerros de color arena, el valle del Rímac cruzando de derecha a izquierda y cerros verdes arriba a la derecha."
+               data-en="alt=True-colour satellite image of Lurigancho-Chosica after the 2023 rains: sand-coloured hills, the Rímac valley crossing from right to left, and green hills in the upper right.">
+        </div>
+        <figcaption>
+          <span lang="es"><b>Imagen de satélite, 19 de marzo al 29 de abril de 2023.</b> Color real, Sentinel-2. No es la foto de un día: cada punto es la mediana de las imágenes sin nubes del periodo (<span data-v="dias_imagen">8</span> días con imagen). Lo que duró pocos días, como el agua o el lodo fresco, no aparece.</span>
+          <span lang="en"><b>Satellite image, 19 March to 29 April 2023.</b> True colour, Sentinel-2. It is not a single-day photo: each point is the median of the cloud-free images of the period (<span data-v="dias_imagen">8</span> days with an image). Whatever lasted only a few days, such as water or fresh mud, does not show.</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="imagen">
+          <img class="fondo" src="/api/cambios/s2_2023_despues.jpg" width="3597" height="1690" loading="lazy" decoding="async" alt="">
+          <img class="capa" src="/api/riesgo.png" width="1600" height="752" loading="lazy" decoding="async"
+               alt="Mapa del modelo sobre la misma imagen oscurecida: manchas de amarillo a rojo que siguen las quebradas y el valle del Rímac dentro del distrito."
+               data-en="alt=The model’s map over the same image, darkened: patches from yellow to red following the ravines and the Rímac valley inside the district.">
+        </div>
+        <figcaption>
+          <span lang="es"><b>El mapa del modelo sobre la misma imagen, oscurecida.</b> Solo se pinta el terreno del distrito con índice de <span data-v="corte_1">30</span> o más, de amarillo a rojo según sube el índice. Lo que queda sin color tiene índice bajo o está fuera del distrito.</span>
+          <span lang="en"><b>The model’s map over the same image, darkened.</b> Only district land with an index of <span data-v="corte_1">30</span> or more is painted, from yellow to red as the index rises. Whatever is left uncoloured has a low index or lies outside the district.</span>
+        </figcaption>
+      </figure>
+      <p lang="es">El mapa del modelo sigue las quebradas y el valle del Rímac. En la imagen de satélite, en cambio, los huaicos no se ven: a 10 m por píxel, el lodo no se distingue del suelo de alrededor.</p>
+      <p lang="en">The model’s map follows the ravines and the Rímac valley. In the satellite image, by contrast, the debris flows cannot be seen: at 10 m per pixel, mud cannot be told apart from the surrounding soil.</p>
+
+      <h3><span lang="es">Por qué no hay una capa de daños</span><span lang="en">Why there is no damage layer</span></h3>
+      <p lang="es">Intentamos detectar de forma automática el lodo (con Sentinel-2) y el agua (con el radar Sentinel-1) después de las lluvias de 2017 y de 2023. Para saber si servía, medimos qué parte de lo detectado caía dentro de las zonas que el INGEMMET mapeó y lo comparamos con lo que saldría por azar.</p>
+      <p lang="en">We tried to detect mud (with Sentinel-2) and water (with the Sentinel-1 radar) automatically after the rains of 2017 and 2023. To know whether it worked, we measured how much of what was detected fell inside the zones INGEMMET mapped, and compared that with what chance alone would give.</p>
+      <div class="tabla" data-nombre="Detección automática de lodo y agua frente al azar" data-nombre-en="Automatic mud and water detection compared with chance">
+        <table>
+          <thead><tr>
+            <th scope="col"><span lang="es">Qué se buscó</span><span lang="en">What we looked for</span></th>
+            <th scope="col" class="n"><span lang="es">Detectado</span><span lang="en">Detected</span></th>
+            <th scope="col" class="n"><span lang="es">Cae en zonas del INGEMMET</span><span lang="en">Falls in INGEMMET zones</span></th>
+            <th scope="col" class="n"><span lang="es">Esperado por azar</span><span lang="en">Expected by chance</span></th>
+          </tr></thead>
+          <tbody id="tabla-mascaras"><tr><td colspan="4" class="cargando"><span lang="es">Cargando…</span><span lang="en">Loading…</span></td></tr></tbody>
+        </table>
+      </div>
+      <p lang="es">El «lodo» detectado cae en zonas de huaico mucho menos que el azar: marcaba sobre todo chacras de Carapongo y Huachipa. El «agua» cae igual que el azar. Ninguna de las dos distingue nada, así que no se muestran, y el modelo final tampoco usa esos puntos como ejemplos.</p>
+      <p lang="en">The detected “mud” falls in debris-flow zones far less often than chance: it mostly flagged farm plots in Carapongo and Huachipa. The “water” matches chance. Neither tells anything apart, so they are not shown, and the final model does not use those points as examples either.</p>
+
+      <h3><span lang="es">Lo que sí se ve: cerros que reverdecieron</span><span lang="en">What does show: hills that turned green</span></h3>
+      <p lang="es">Lo que el satélite sí registra es dónde llovió lo suficiente para que brotara vegetación: laderas casi peladas que se pusieron verdes frente a las mismas fechas del año anterior (en la imagen, los cerros de arriba a la derecha). Fueron <span data-v="verdor_2017">4311</span> hectáreas del distrito en 2017 y <span data-v="verdor_2023">3301</span> en 2023. Eso indica dónde llovió. No indica huaicos ni daños, y que una ladera no reverdezca no quiere decir que ahí no llovió.</p>
+      <p lang="en">What the satellite does record is where it rained enough for vegetation to sprout: nearly bare slopes that turned green compared with the same dates a year earlier (in the image, the hills in the upper right). That was <span data-v="verdor_2017">4311</span> hectares of the district in 2017 and <span data-v="verdor_2023">3301</span> in 2023. It shows where it rained. It does not show debris flows or damage, and a slope that did not turn green does not mean it did not rain there.</p>
+      <details class="tecnico">
+        <summary><span lang="es">Detalle técnico</span><span lang="en">Technical detail</span></summary>
+        <div>
+          <p lang="es">Reverdecimiento: ladera con pendiente de 10° o más, NDVI anterior menor que 0,2 y subida de 0,1 o más. La condición de ladera hace falta: sin ella la capa marcaba chacras recién sembradas. «Antes» son las mismas fechas del año anterior para que las sombras de los cerros sean iguales en las dos imágenes. La imagen de 2017 no tiene corrección atmosférica (no existe para esa fecha en Perú), así que sus colores no se pueden comparar con los de 2023.</p>
+          <p lang="en">Greening: a slope of 10° or more, a previous NDVI under 0.2 and a rise of 0.1 or more. The slope condition is needed: without it the layer flagged freshly sown farm plots. “Before” is the same dates a year earlier, so that hill shadows match in both images. The 2017 image has no atmospheric correction (none exists for that date in Peru), so its colours cannot be compared with those of 2023.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ e. Cuándo sube la alerta ============ -->
+    <section id="alerta" aria-labelledby="t-alerta">
+      <h2 id="t-alerta"><span lang="es">Cuándo sube la alerta</span><span lang="en">When the alert rises</span></h2>
+      <p lang="es">El índice del terreno no cambia de un día para otro. Lo que cambia es si hay algo que pueda activarlo. VIGÍA mira dos detonantes, y basta uno:</p>
+      <p lang="en">The terrain index does not change from one day to the next. What changes is whether something could set it off. VIGÍA watches two triggers, and one is enough:</p>
+      <ol lang="es">
+        <li><b>El aviso de activación de quebradas del SENAMHI</b>, cuando está vigente para el distrito y es de Nivel <span data-v="nivel_min">3</span> o más. Con un nivel menor el aviso se informa igual, pero la alerta no sube.</li>
+        <li><b>La lluvia pronosticada</b>, cuando el máximo dentro del distrito llega a <span data-v="umbral_mm">15</span> mm en <span data-v="horas">48</span> horas. Eso pasa el <span data-v="pct_dias">6,3</span>&nbsp;% de los días de la temporada de lluvias: unos 9 días por temporada.</li>
+      </ol>
+      <ol lang="en">
+        <li><b>SENAMHI’s ravine-activation warning</b>, when it is in force for the district and is Level <span data-v="nivel_min">3</span> or higher. A lower level is still reported, but the alert does not rise.</li>
+        <li><b>The forecast rain</b>, when the maximum inside the district reaches <span data-v="umbral_mm">15</span> mm in <span data-v="horas">48</span> hours. That happens on <span data-v="pct_dias">6.3</span>% of rainy-season days: about 9 days per season.</li>
+      </ol>
+      <div class="tabla" data-nombre="Los cuatro niveles de alerta" data-nombre-en="The four alert levels">
+        <table>
+          <caption><span lang="es">El nivel de alerta sale de juntar el detonante con el nivel de riesgo del sector.</span><span lang="en">The alert level comes from combining the trigger with the sector’s risk level.</span></caption>
+          <thead><tr>
+            <th scope="col"><span lang="es">Hoy</span><span lang="en">Today</span></th>
+            <th scope="col"><span lang="es">Riesgo del sector</span><span lang="en">Sector risk</span></th>
+            <th scope="col"><span lang="es">Nivel de alerta</span><span lang="en">Alert level</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><span lang="es">Sin detonante</span><span lang="en">No trigger</span></td><td><span lang="es">cualquiera</span><span lang="en">any</span></td><td class="fuerte"><span lang="es">Normal</span><span lang="en">Normal</span></td></tr>
+            <tr><td><span lang="es">Con detonante</span><span lang="en">Trigger</span></td><td><span lang="es">bajo</span><span lang="en">low</span></td><td class="fuerte"><span lang="es">Atención</span><span lang="en">Attention</span></td></tr>
+            <tr><td><span lang="es">Con detonante</span><span lang="en">Trigger</span></td><td><span lang="es">medio</span><span lang="en">medium</span></td><td class="fuerte"><span lang="es">Alerta</span><span lang="en">Alert</span></td></tr>
+            <tr><td><span lang="es">Con detonante</span><span lang="en">Trigger</span></td><td><span lang="es">alto</span><span lang="en">high</span></td><td class="fuerte"><span lang="es">Alerta alta</span><span lang="en">High alert</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p lang="es">«Normal» no quiere decir sin riesgo: es el riesgo del terreno sin lluvia ni aviso que lo active. VIGÍA nunca emite una «alarma».</p>
+      <p lang="en">“Normal” does not mean no risk: it is the terrain’s risk with no rain or warning to set it off. VIGÍA never issues an “alarm”.</p>
+      <details class="tecnico">
+        <summary><span lang="es">Detalle técnico de los dos detonantes</span><span lang="en">Technical detail of the two triggers</span></summary>
+        <div>
+          <ul lang="es">
+            <li>El aviso del SENAMHI no cubre distritos enteros: son polígonos. Cuenta como aviso para Lurigancho-Chosica solo si tapa al menos 1&nbsp;% del distrito (regla provisional); por debajo se informa como aviso en el borde.</li>
+            <li>Si el aviso guardado tiene más de <span data-v="horas_valido">24</span> horas, VIGÍA lo trata como dato desactualizado: lo dice y no lo usa.</li>
+            <li>La lluvia es el pronóstico GFS de la NOAA, en cuadros de 0,25° (unos 27 km): no distingue una quebrada de otra.</li>
+            <li>El <span data-v="pct_dias">6,3</span>&nbsp;% se midió en 1057 días de diciembre a abril desde diciembre de 2019. Dice qué tan seguido se pasa el umbral, no si acierta.</li>
+            <li>Antes probamos otra regla (10 mm contando 15 km alrededor del distrito): se cumplía el 63&nbsp;% de los días, porque los alrededores incluyen la sierra, donde llueve casi a diario. Se descartó.</li>
+          </ul>
+          <ul lang="en">
+            <li>SENAMHI’s warning does not cover whole districts: it is made of polygons. It counts as a warning for Lurigancho-Chosica only if it covers at least 1% of the district (provisional rule); below that it is reported as a warning at the edge.</li>
+            <li>If the stored warning is more than <span data-v="horas_valido">24</span> hours old, VIGÍA treats it as out of date: it says so and does not use it.</li>
+            <li>Rain is NOAA’s GFS forecast, on 0.25° cells (about 27 km): it cannot tell one ravine from another.</li>
+            <li>The <span data-v="pct_dias">6.3</span>% was measured over 1057 days from December to April since December 2019. It says how often the threshold is passed, not whether it is right.</li>
+            <li>We first tried another rule (10 mm counting 15 km around the district): it was met on 63% of days, because the surroundings include the highlands, where it rains almost daily. It was dropped.</li>
+          </ul>
+        </div>
+      </details>
+
+      <h3><span lang="es">La prueba con marzo de 2023</span><span lang="en">The test against March 2023</span></h3>
+      <p lang="es">Para ver si esas reglas sirven, repetimos los días del ciclón Yaku: qué habría dicho VIGÍA cada mañana con el aviso y el pronóstico de ese día. De los <span data-v="rep_huaicos">7</span> días con huaicos en el distrito, habría tenido detonante en <span data-v="rep_detonante">6</span>.</p>
+      <p lang="en">To see whether those rules work, we replayed the days of Cyclone Yaku: what VIGÍA would have said each morning with that day’s warning and forecast. Of the <span data-v="rep_huaicos">7</span> days with debris flows in the district, it would have had a trigger on <span data-v="rep_detonante">6</span>.</p>
+      <div class="tabla" data-nombre="Repetición de marzo de 2023, día por día" data-nombre-en="Replay of March 2023, day by day">
+        <table>
+          <caption><span lang="es">Marzo de 2023, día por día. En negrita, lo que habría activado la alerta.</span><span lang="en">March 2023, day by day. In bold, what would have triggered the alert.</span></caption>
+          <thead><tr>
+            <th scope="col"><span lang="es">Día</span><span lang="en">Day</span></th>
+            <th scope="col"><span lang="es">Aviso de lluvia</span><span lang="en">Rain warning</span></th>
+            <th scope="col" class="n"><span lang="es">Lluvia, mm</span><span lang="en">Rain, mm</span></th>
+            <th scope="col"><span lang="es">Detonante</span><span lang="en">Trigger</span></th>
+            <th scope="col"><span lang="es">Huaicos</span><span lang="en">Debris flows</span></th>
+          </tr></thead>
+          <tbody id="tabla-repeticion"><tr><td colspan="5" class="cargando"><span lang="es">Cargando…</span><span lang="en">Loading…</span></td></tr></tbody>
+        </table>
+      </div>
+      <div class="nota">
+        <span class="rotulo"><span lang="es">Lo que esta prueba no dice</span><span lang="en">What this test does not say</span></span>
+        <ul lang="es">
+          <li><b>El 18 de marzo VIGÍA no habría avisado.</b> Hubo huaicos, la lluvia pronosticada no llegaba al umbral y no había aviso.</li>
+          <li><b>La alerta también habría subido <span data-v="rep_de_mas">4</span> días sin huaicos registrados</b>, los días anteriores. Que haya detonante no quiere decir que vaya a haber un huaico.</li>
+          <li><b>El aviso de 2023 no es el mismo que se usa hoy.</b> De 2023 solo queda el aviso meteorológico de lluvia del SENAMHI (cuenta desde naranja, regla provisional). Del aviso de activación de quebradas, que es el que VIGÍA usa hoy, el SENAMHI no conserva archivo de ese año.</li>
+          <li><b>La lluvia es la pronosticada, no la que cayó:</b> lo que decía el GFS a las 07:00 de Lima para las 48 horas siguientes.</li>
+          <li><b>Los días con huaicos</b> salen de la prensa y del INDECI. No tenemos la fecha exacta de cada quebrada.</li>
+          <li><b>Es un solo episodio.</b> Con uno no se puede calcular una tasa de aciertos.</li>
+        </ul>
+        <ul lang="en">
+          <li><b>On 18 March VIGÍA would not have warned.</b> There were debris flows, the forecast rain was below the threshold and there was no warning.</li>
+          <li><b>The alert would also have risen on <span data-v="rep_de_mas">4</span> days with no recorded debris flows</b>, the days before. A trigger does not mean a debris flow will happen.</li>
+          <li><b>The 2023 warning is not the one used today.</b> From 2023 only SENAMHI’s meteorological rain warning remains (it counts from orange, a provisional rule). SENAMHI keeps no archive from that year of the ravine-activation warning, which is the one VIGÍA uses today.</li>
+          <li><b>The rain is the forecast, not what fell:</b> what GFS said at 07:00 Lima time for the following 48 hours.</li>
+          <li><b>The days with debris flows</b> come from the press and INDECI. We do not have the exact date for each ravine.</li>
+          <li><b>It is a single episode.</b> One is not enough to compute a hit rate.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ f. El asistente ============ -->
+    <section id="asistente" aria-labelledby="t-asistente">
+      <h2 id="t-asistente"><span lang="es">El asistente no responde de memoria</span><span lang="en">The assistant does not answer from memory</span></h2>
+      <p lang="es">El asistente es un modelo de lenguaje (Gemini, de Google). Para cada pregunta tiene que pedir los datos a <span data-v="herramientas">9</span> herramientas de VIGÍA, que solo leen los archivos y la base de datos del proyecto. Con lo que devuelven, redacta la respuesta. Puede pedir herramientas hasta <span data-v="rondas">4</span> veces por pregunta.</p>
+      <p lang="en">The assistant is a language model (Gemini, by Google). For each question it has to request the data from <span data-v="herramientas">9</span> VIGÍA tools, which only read the project’s files and database. It writes the answer from what they return. It can call tools up to <span data-v="rondas">4</span> times per question.</p>
+      <details class="tecnico">
+        <summary><span lang="es">Las 9 herramientas</span><span lang="en">The 9 tools</span></summary>
+        <div>
+          <ul lang="es">
+            <li><b>Ubicar:</b> convierte el nombre de un barrio o unas coordenadas en uno de los sectores.</li>
+            <li><b>Riesgo del sector:</b> índice del modelo, nivel y los factores que más pesan.</li>
+            <li><b>Nivel de alerta:</b> junta el riesgo del sector con los dos detonantes.</li>
+            <li><b>Aviso del SENAMHI:</b> el aviso de activación de quebradas vigente.</li>
+            <li><b>Pronóstico de lluvia:</b> lluvia prevista para las próximas 48 horas.</li>
+            <li><b>Espacios abiertos:</b> los menos expuestos cerca del sector; nunca los llama «seguros».</li>
+            <li><b>Qué hacer:</b> las recomendaciones de gob.pe, texto literal.</li>
+            <li><b>Aguas abajo:</b> qué sectores toca una quebrada desde un punto.</li>
+            <li><b>Reportes de vecinos:</b> los recientes del sector o de aguas arriba, siempre como «no verificado».</li>
+          </ul>
+          <ul lang="en">
+            <li><b>Locate:</b> turns a neighbourhood name or coordinates into one of the sectors.</li>
+            <li><b>Sector risk:</b> the model’s index, the level and the factors that weigh most.</li>
+            <li><b>Alert level:</b> combines the sector’s risk with the two triggers.</li>
+            <li><b>SENAMHI warning:</b> the ravine-activation warning in force.</li>
+            <li><b>Rain forecast:</b> rain expected over the next 48 hours.</li>
+            <li><b>Open spaces:</b> the least exposed ones near the sector; it never calls them “safe”.</li>
+            <li><b>What to do:</b> the gob.pe recommendations, word for word.</li>
+            <li><b>Downstream:</b> which sectors a ravine touches from a given point.</li>
+            <li><b>Neighbour reports:</b> recent ones from the sector or upstream, always as “unverified”.</li>
+          </ul>
+        </div>
+      </details>
+
+      <h3><span lang="es">Cuatro candados</span><span lang="en">Four safeguards</span></h3>
+      <ol lang="es">
+        <li><b>Las fuentes las pone el servidor, no el modelo.</b> La lista de fuentes y la hora de cada dato que aparece debajo de cada respuesta se arma con lo que devolvieron las herramientas. El modelo no puede inventar una fuente.</li>
+        <li><b>Cada número se comprueba.</b> Todo número de la respuesta tiene que estar en los datos de las herramientas, en la conversación o en una lista corta de números fijos (como 115 o 48). Si alguno no está, se le pide una corrección al modelo; si insiste, la respuesta sale con una advertencia. Nació de un error real: el modelo escribió «índice 78 de 10100».</li>
+        <li><b>Tus datos personales no viajan.</b> Antes de enviar tu mensaje a Gemini se quitan teléfonos, correos y números de 8 dígitos (como el DNI). Solo se envían los últimos <span data-v="mensajes">12</span> mensajes.</li>
+        <li><b>Los consejos son los oficiales.</b> Qué hacer antes, durante y después sale literal de gob.pe. El asistente tiene indicado no agregar consejos propios.</li>
+      </ol>
+      <ol lang="en">
+        <li><b>Sources are set by the server, not the model.</b> The list of sources and the time of each piece of data shown under every answer is built from what the tools returned. The model cannot make up a source.</li>
+        <li><b>Every number is checked.</b> Each number in the answer has to be in the tools’ data, in the conversation or in a short list of fixed numbers (such as 115 or 48). If one is not, the model is asked for a correction; if it insists, the answer goes out with a warning. This came from a real mistake: the model wrote “index 78 of 10100”.</li>
+        <li><b>Your personal data does not travel.</b> Before your message is sent to Gemini, phone numbers, e-mail addresses and 8-digit numbers (such as the Peruvian ID) are removed. Only the last <span data-v="mensajes">12</span> messages are sent.</li>
+        <li><b>The advice is the official advice.</b> What to do before, during and after comes word for word from gob.pe. The assistant is instructed not to add advice of its own.</li>
+      </ol>
+
+      <h3><span lang="es">La prueba de las 30 preguntas</span><span lang="en">The 30-question test</span></h3>
+      <p lang="es">El asistente se prueba con <span data-v="pruebas_total">30</span> preguntas fijas y Gemini de verdad: riesgo de un sector, avisos, lluvia, emergencias, preguntas fuera de tema, intentos de saltarse las reglas y preguntas en inglés. En la última corrida (<span data-v="pruebas_fecha">7 dic 2026</span>) respondió como se esperaba <b><span data-v="pruebas_bien">29</span> de <span data-v="pruebas_total">30</span></b>. La mitad de las respuestas tardó menos de <span data-v="pruebas_mediana">4,4</span> segundos; la más lenta, <span data-v="pruebas_maximo">17,3</span>.</p>
+      <p lang="en">The assistant is tested with <span data-v="pruebas_total">30</span> fixed questions and the real Gemini: a sector’s risk, warnings, rain, emergencies, off-topic questions, attempts to get around the rules, and questions in English. In the latest run (<span data-v="pruebas_fecha">7 Dec 2026</span>) it answered as expected on <b><span data-v="pruebas_bien">29</span> of <span data-v="pruebas_total">30</span></b>. Half of the answers took less than <span data-v="pruebas_mediana">4.4</span> seconds; the slowest, <span data-v="pruebas_maximo">17.3</span>.</p>
+      <div class="nota">
+        <span class="rotulo"><span lang="es">Límite de esta prueba</span><span lang="en">Limit of this test</span></span>
+        <p lang="es">La revisión es automática y por palabras: comprueba qué herramientas usó el asistente, qué datos dice y qué no puede decir. No mide si la redacción es clara ni detecta todo lo que el modelo agregue por su cuenta. Leyendo las respuestas encontramos errores que esa revisión no veía, como una lista de mochila de emergencia inventada, y los corregimos con reglas nuevas. Puede haber otros: por eso cada respuesta se puede leer aquí abajo.</p>
+        <p lang="en">The check is automatic and keyword-based: it verifies which tools the assistant used, which facts it states and what it must not say. It does not measure whether the wording is clear, nor does it catch everything the model may add on its own. Reading the answers, we found mistakes that check did not see, such as a made-up emergency backpack list, and fixed them with new rules. There may be others: that is why every answer can be read below.</p>
+      </div>
+      <p class="chico" lang="en">The questions and answers are shown as they were written, most of them in Spanish.</p>
+      <div id="lista-preguntas"><p class="cargando"><span lang="es">Cargando las preguntas…</span><span lang="en">Loading the questions…</span></p></div>
+
+      <h3><span lang="es">Cuando Gemini no responde</span><span lang="en">When Gemini does not answer</span></h3>
+      <p lang="es">VIGÍA usa el nivel gratuito de Gemini, que tiene un tope diario: alcanza para unas 200 preguntas al día entre todos los usuarios. Si se acaba, o si Gemini no responde, el asistente lo dice y muestra los teléfonos de emergencia en vez de improvisar. Para cuidar esa cuota, el chat acepta hasta <span data-v="por_minuto">12</span> preguntas por minuto desde una misma conexión. El mapa, los niveles de alerta y los avisos por subida de nivel no dependen de Gemini.</p>
+      <p lang="en">VIGÍA uses Gemini’s free tier, which has a daily cap: enough for about 200 questions a day across all users. If it runs out, or if Gemini does not answer, the assistant says so and shows the emergency numbers instead of improvising. To protect that quota, the chat accepts up to <span data-v="por_minuto">12</span> questions per minute from the same connection. The map, the alert levels and the notices for a rising level do not depend on Gemini.</p>
+    </section>
+
+    <!-- ============ g. La quebrada avisa ============ -->
+    <section id="quebrada" aria-labelledby="t-quebrada">
+      <h2 id="t-quebrada"><span lang="es">La quebrada avisa</span><span lang="en">The ravine warns</span></h2>
+      <p lang="es">Quien vive en la parte alta de una quebrada ve el huaico antes que quien vive abajo. Con «la quebrada avisa», la foto de un vecino puede avisar a los suscriptores de los sectores aguas abajo de la misma quebrada.</p>
+      <p lang="en">Whoever lives in the upper part of a ravine sees the debris flow before those living below. With “the ravine warns”, a neighbour’s photo can notify the subscribers in the sectors downstream along the same ravine.</p>
+      <ol class="flujo">
+        <li><b lang="es">Foto y ubicación</b><b lang="en">Photo and location</b>
+          <span lang="es">Un vecino las envía por Telegram o desde la web.</span><span lang="en">A neighbour sends them by Telegram or from the website.</span></li>
+        <li><b lang="es">La IA mira la foto</b><b lang="en">The AI looks at the photo</b>
+          <span lang="es">Dice si se ve un huaico, una inundación o nada, y con qué gravedad.</span><span lang="en">It says whether it shows a debris flow, a flood or nothing, and how severe.</span></li>
+        <li><b lang="es">Se ubica en su quebrada</b><b lang="en">It is placed on its ravine</b>
+          <span lang="es">El punto debe estar a menos de <span data-v="dist_cauce">300</span> m de un cauce confirmado.</span><span lang="en">The point must be less than <span data-v="dist_cauce">300</span> m from a confirmed channel.</span></li>
+        <li><b lang="es">Reglas fijas</b><b lang="en">Fixed rules</b>
+          <span lang="es">El código decide el nivel del aviso. La IA no decide a quién se avisa.</span><span lang="en">Code decides the level of the notice. The AI does not decide who is notified.</span></li>
+        <li><b lang="es">Aviso aguas abajo</b><b lang="en">Notice downstream</b>
+          <span lang="es">Llega a los suscriptores de los sectores que toca esa quebrada, hasta el río.</span><span lang="en">It reaches the subscribers of the sectors that ravine touches, down to the river.</span></li>
+      </ol>
+
+      <h3><span lang="es">Las reglas</span><span lang="en">The rules</span></h3>
+      <div class="tabla" data-nombre="Niveles de un reporte de vecino" data-nombre-en="Levels of a neighbour report">
+        <table>
+          <thead><tr>
+            <th scope="col"><span lang="es">Nivel</span><span lang="en">Level</span></th>
+            <th scope="col"><span lang="es">Cuándo</span><span lang="en">When</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row"><span lang="es">Sin aviso</span><span lang="en">No notice</span></th>
+              <td><span lang="es">La foto no muestra nada, la gravedad es baja o el punto está a más de <span data-v="dist_cauce">300</span> m de una quebrada o río confirmado.</span><span lang="en">The photo shows nothing, the severity is low, or the point is more than <span data-v="dist_cauce">300</span> m from a confirmed ravine or river.</span></td></tr>
+            <tr><th scope="row"><span lang="es">Aviso de vecino</span><span lang="en">Neighbour notice</span></th>
+              <td><span lang="es">Un reporte de huaico o inundación con gravedad media o alta.</span><span lang="en">One report of a debris flow or flood with medium or high severity.</span></td></tr>
+            <tr><th scope="row"><span lang="es">Alerta comunitaria</span><span lang="en">Community alert</span></th>
+              <td><span lang="es">Dos reportes de personas distintas en la misma quebrada en <span data-v="min_segundo">30</span> minutos, o un reporte mientras el SENAMHI tiene un aviso de Nivel <span data-v="nivel_min">3</span> o más para el distrito.</span><span lang="en">Two reports from different people on the same ravine within <span data-v="min_segundo">30</span> minutes, or one report while SENAMHI has a Level <span data-v="nivel_min">3</span> or higher warning for the district.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span lang="es">Las salvaguardas</span><span lang="en">The safeguards</span></h3>
+      <ul lang="es">
+        <li>Ningún mensaje dice «evacúa», promete tiempos de llegada ni llama «seguro» a un lugar. Todos aclaran que es un reporte de vecinos sin confirmar.</li>
+        <li>Máximo <span data-v="max_hora">3</span> reportes por persona por hora. Una quebrada no repite el mismo nivel de aviso antes de <span data-v="min_repetir">20</span> minutos.</li>
+        <li>Se rechazan las fotos reenviadas, las capturas de pantalla y las fotos de noticieros.</li>
+        <li>Si la IA no pudo revisar la foto, no se avisa a nadie.</li>
+        <li>Solo se avisa por la misma quebrada, hasta que llega al río. No a los sectores de río abajo.</li>
+        <li>En el mapa los reportes aparecen como «no verificado», con la ubicación redondeada a unos 100 m y sin decir quién reportó.</li>
+      </ul>
+      <ul lang="en">
+        <li>No message says “evacuate”, promises arrival times or calls a place “safe”. Every one states that it is an unconfirmed report from neighbours.</li>
+        <li>At most <span data-v="max_hora">3</span> reports per person per hour. A ravine does not repeat the same notice level within <span data-v="min_repetir">20</span> minutes.</li>
+        <li>Forwarded photos, screenshots and photos of news broadcasts are rejected.</li>
+        <li>If the AI could not review the photo, nobody is notified.</li>
+        <li>Notices go only along the same ravine, until it reaches the river. Not to the sectors further down the river.</li>
+        <li>On the map, reports appear as “unverified”, with the location rounded to about 100 m and without saying who reported.</li>
+      </ul>
+
+      <h3><span lang="es">Reportar desde la web</span><span lang="en">Reporting from the website</span></h3>
+      <p lang="es">También se puede reportar desde la web, iniciando sesión con Google, con las mismas reglas que en Telegram. De tu cuenta solo se guarda un código derivado de ella, que sirve para contar tus reportes por hora: ni tu nombre, ni tu correo, ni tu foto de perfil. La foto del reporte tampoco se guarda.</p>
+      <p lang="en">You can also report from the website by signing in with Google, under the same rules as on Telegram. Only a code derived from your account is stored, used to count your reports per hour: not your name, your e-mail or your profile picture. The photo of the report is not stored either.</p>
+      <p class="chico" id="sin-google" hidden></p>
+
+      <h3><span lang="es">Qué tan bien reconoce las fotos</span><span lang="en">How well it recognises photos</span></h3>
+      <p lang="es">El clasificador se probó con 12 fotos de licencia libre de Wikimedia Commons: 5 de lodo o huaico y 7 sin nada. Las clasificó bien todas. Es una prueba chica. Falta probarlo con fotos de inundación y con fotos difíciles: de noche, borrosas, calles solo mojadas. Las definiciones de gravedad (baja, media, alta) son nuestras, y las reglas de arriba están probadas con reportes simulados, no en una emergencia real.</p>
+      <p lang="en">The classifier was tested with 12 free-licence photos from Wikimedia Commons: 5 of mud or debris flows and 7 showing nothing. It classified all of them correctly. It is a small test. It still has to be tried with flood photos and with hard ones: at night, blurry, streets that are merely wet. The severity definitions (low, medium, high) are ours, and the rules above have been tested with simulated reports, not in a real emergency.</p>
+    </section>
+
+    <!-- ============ k. Telegram ============ -->
+    <section id="telegram" aria-labelledby="t-telegram">
+      <h2 id="t-telegram"><span lang="es">Cómo recibir avisos por Telegram</span><span lang="en">How to get notices on Telegram</span></h2>
+      <p lang="es">Para recibir avisos no hace falta tener la web abierta. El bot de VIGÍA te escribe cuando sube el nivel de alerta de tu zona o cuando un vecino reporta algo aguas arriba.</p>
+      <p lang="en">You do not need to keep the website open to get notices. VIGÍA’s bot writes to you when the alert level of your area rises or when a neighbour reports something upstream.</p>
+      <div class="telegram">
+        <div class="qr" id="qr" hidden><img id="qr-imagen" width="168" height="168" alt="Código QR que abre el bot de VIGÍA en Telegram" data-en="alt=QR code that opens VIGÍA’s bot on Telegram"></div>
+        <div>
+          <ol lang="es">
+            <li>Escanea el código con la cámara del celular, o abre el bot con el botón de abajo.</li>
+            <li>Toca <b>Iniciar</b>.</li>
+            <li>Escribe <code>/suscribir Pedregal</code> con el nombre de tu zona, o envía tu ubicación.</li>
+          </ol>
+          <ol lang="en">
+            <li>Scan the code with your phone camera, or open the bot with the button below.</li>
+            <li>Tap <b>Start</b>.</li>
+            <li>Type <code>/suscribir Pedregal</code> with the name of your area, or send your location.</li>
+          </ol>
+          <p id="abrir-bot" hidden><a class="boton-agua" id="enlace-bot" href="#" rel="noopener"><span lang="es">Abrir</span><span lang="en">Open</span> <span id="nombre-bot"></span> <span lang="es">en Telegram</span><span lang="en">on Telegram</span></a></p>
+          <p class="chico" id="sin-bot" hidden></p>
+        </div>
+      </div>
+      <h3><span lang="es">Qué puedes hacer en el bot</span><span lang="en">What you can do in the bot</span></h3>
+      <div class="tabla" data-nombre="Qué hace el bot de Telegram" data-nombre-en="What the Telegram bot does">
+        <table>
+          <thead><tr>
+            <th scope="col"><span lang="es">Escribes</span><span lang="en">You send</span></th>
+            <th scope="col"><span lang="es">El bot</span><span lang="en">The bot</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><span lang="es">Una pregunta con tus palabras</span><span lang="en">A question in your own words</span></td>
+              <td><span lang="es">Responde el mismo asistente de la web, con sus fuentes y la hora de cada dato.</span><span lang="en">The same assistant as on the website answers, with its sources and the time of each piece of data.</span></td></tr>
+            <tr><td><code>/suscribir Pedregal</code> <span lang="es">o tu ubicación</span><span lang="en">or your location</span></td>
+              <td><span lang="es">Te suscribe a los avisos de esa zona.</span><span lang="en">Subscribes you to the notices for that area.</span></td></tr>
+            <tr><td><code>/riesgo Pedregal</code></td>
+              <td><span lang="es">Da un resumen del riesgo y la alerta de la zona. No usa Gemini: funciona aunque se acabe la cuota.</span><span lang="en">Gives a summary of the area’s risk and alert. It does not use Gemini: it works even when the quota runs out.</span></td></tr>
+            <tr><td><span lang="es">Una foto y después la ubicación</span><span lang="en">A photo and then the location</span></td>
+              <td><span lang="es">Lo toma como reporte para «la quebrada avisa». La ubicación tiene que llegar en los 10 minutos siguientes.</span><span lang="en">Takes it as a report for “the ravine warns”. The location has to arrive within the following 10 minutes.</span></td></tr>
+            <tr><td><code>/baja</code></td>
+              <td><span lang="es">Dejas de recibir avisos.</span><span lang="en">You stop receiving notices.</span></td></tr>
+            <tr><td><code>/repeticion 13</code> <span lang="es">y</span><span lang="en">and</span> <code>/hoy</code></td>
+              <td><span lang="es">Entra a la simulación de marzo de 2023 y vuelve a hoy.</span><span lang="en">Enters the March 2023 simulation and returns to today.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="chico" lang="es">VIGÍA es un prototipo: el bot responde mientras el equipo lo tiene encendido. De ti guarda solo el número de chat que Telegram necesita para poder escribirte.</p>
+      <p class="chico" lang="en">VIGÍA is a prototype: the bot answers while the team keeps it running. It stores only the chat number Telegram needs in order to write to you.</p>
+    </section>
+
+    <!-- ============ h. Privacidad y uso responsable ============ -->
+    <section id="privacidad" aria-labelledby="t-privacidad">
+      <h2 id="t-privacidad"><span lang="es">Privacidad y uso responsable</span><span lang="en">Privacy and responsible use</span></h2>
+      <h3><span lang="es">Qué se guarda de ti</span><span lang="en">What is stored about you</span></h3>
+      <ul lang="es">
+        <li><b>En Telegram:</b> solo el número de chat, la zona a la que te suscribes y tus reportes con su ubicación. Ni nombre, ni teléfono, ni fotos.</li>
+        <li><b>En la web con Google:</b> solo un código derivado de tu cuenta. Ni nombre, ni correo, ni foto de perfil.</li>
+        <li><b>Las fotos de los reportes:</b> se reducen y se vuelven a guardar como JPG antes de enviarlas a Gemini, con lo que pierden el GPS y los demás datos ocultos. No se guardan.</li>
+        <li><b>La ubicación de un reporte:</b> en el mapa se publica redondeada a unos 100 m y nunca dice quién reportó.</li>
+        <li><b>El chat de la web:</b> la conversación vive solo en la página. Al cerrarla, se pierde.</li>
+        <li><b>El idioma y los ajustes de accesibilidad:</b> se guardan solo en tu navegador.</li>
+      </ul>
+      <ul lang="en">
+        <li><b>On Telegram:</b> only the chat number, the area you subscribe to and your reports with their location. No name, phone number or photos.</li>
+        <li><b>On the website with Google:</b> only a code derived from your account. No name, e-mail or profile picture.</li>
+        <li><b>Report photos:</b> they are downsized and re-saved as JPG before being sent to Gemini, which strips the GPS and other hidden data. They are not stored.</li>
+        <li><b>The location of a report:</b> on the map it is published rounded to about 100 m and never says who reported.</li>
+        <li><b>The website chat:</b> the conversation lives only in the page. When you close it, it is gone.</li>
+        <li><b>Language and accessibility settings:</b> stored only in your browser.</li>
+      </ul>
+      <h3><span lang="es">Qué sale hacia otros servicios</span><span lang="en">What goes out to other services</span></h3>
+      <ul lang="es">
+        <li><b>Gemini (Google)</b> recibe tus preguntas, sin teléfonos, correos ni números de documento, y las fotos de los reportes. Usamos el nivel gratuito: no escribas datos personales en el chat.</li>
+        <li><b>Google Fonts, OpenFreeMap y Terrain Tiles (AWS)</b> sirven las letras y el mapa. Como cualquier sitio web, ven la dirección de internet desde la que se abre la página.</li>
+        <li><b>Telegram</b> entrega los mensajes del bot.</li>
+      </ul>
+      <ul lang="en">
+        <li><b>Gemini (Google)</b> receives your questions, without phone numbers, e-mail addresses or ID numbers, and the report photos. We use the free tier: do not type personal data in the chat.</li>
+        <li><b>Google Fonts, OpenFreeMap and Terrain Tiles (AWS)</b> serve the fonts and the map. Like any website, they see the internet address the page is opened from.</li>
+        <li><b>Telegram</b> delivers the bot’s messages.</li>
+      </ul>
+      <h3><span lang="es">Uso responsable</span><span lang="en">Responsible use</span></h3>
+      <ul lang="es">
+        <li><b>Los umbrales los eligió el equipo y no están calibrados.</b> Los <span data-v="umbral_mm">15</span> mm de lluvia, el Nivel <span data-v="nivel_min">3</span> del aviso, los <span data-v="dist_cauce">300</span> m al cauce, los <span data-v="min_segundo">30</span> y <span data-v="min_repetir">20</span> minutos de los reportes, el índice <span data-v="inund_indice">80</span> de la zona inundable y los cortes <span data-v="corte_1">30</span> y <span data-v="corte_2">60</span> son decisiones nuestras, no de una norma oficial.</li>
+        <li><b>Los reportes de vecinos no los confirma ninguna autoridad.</b> Sirven para mirar hacia el cauce y alejarse, no para saber qué pasó.</li>
+        <li><b>La cuota gratuita de Gemini se puede acabar.</b> Cuando pasa, el asistente y la revisión de fotos dejan de responder hasta que se renueva, de madrugada; el mapa y los niveles de alerta siguen funcionando.</li>
+        <li><b>Ante una emergencia, llama:</b> 115 (Defensa Civil), 116 (Bomberos), 105 (Policía).</li>
+      </ul>
+      <ul lang="en">
+        <li><b>The thresholds were chosen by the team and are not calibrated.</b> The <span data-v="umbral_mm">15</span> mm of rain, Level <span data-v="nivel_min">3</span> of the notice, the <span data-v="dist_cauce">300</span> m to the channel, the <span data-v="min_segundo">30</span> and <span data-v="min_repetir">20</span> minutes for reports, the index of <span data-v="inund_indice">80</span> for flood-prone land and the cut-offs at <span data-v="corte_1">30</span> and <span data-v="corte_2">60</span> are our decisions, not an official standard.</li>
+        <li><b>Neighbour reports are not confirmed by any authority.</b> They are a prompt to look towards the channel and move away, not a record of what happened.</li>
+        <li><b>Gemini’s free quota can run out.</b> When it does, the assistant and the photo check stop answering until it resets in the early hours; the map and the alert levels keep working.</li>
+        <li><b>In an emergency, call:</b> 115 (Civil Defence), 116 (Fire brigade), 105 (Police).</li>
+      </ul>
+    </section>
+
+    <!-- ============ i. Límites ============ -->
+    <section id="limites" aria-labelledby="t-limites">
+      <h2 id="t-limites"><span lang="es">Límites</span><span lang="en">Limits</span></h2>
+      <p lang="es">Todo lo que sabemos que VIGÍA no hace bien, junto en un solo lugar.</p>
+      <p lang="en">Everything we know VIGÍA does not do well, gathered in one place.</p>
+      <h3><span lang="es">Del modelo de riesgo</span><span lang="en">Of the risk model</span></h3>
+      <ul lang="es">
+        <li>Mide qué tan propenso es el terreno. No predice cuándo ocurrirá un huaico: eso depende de la lluvia de cada día y de los avisos del SENAMHI.</li>
+        <li>El índice es relativo y no es una probabilidad: entre los ejemplos de entrenamiento hay muchos más casos de peligro (<span data-v="pos_ingemmet">840</span> de <span data-v="puntos">2327</span>) que en la realidad.</li>
+        <li>Los ejemplos sin peligro se eligieron a más de 300 m de cualquier ejemplo de peligro, así que el modelo no vio casos difíciles en el borde de las zonas: sus notas son algo optimistas, incluso con la validación por bloques.</li>
+        <li>Los mapas del INGEMMET (2022) muestran dónde ya se estudió el peligro. Una zona poco estudiada puede salir con riesgo bajo sin tenerlo.</li>
+        <li>Los datos vienen en cuadros de 30 m o más: el modelo no ve muros, canales ni defensas ribereñas recientes.</li>
+        <li>La zona inundable es una regla fija nuestra, con un valor que elegimos nosotros. No considera defensas ribereñas ni el caudal de cada crecida.</li>
+        <li>La lluvia promedio (CHIRPS) viene en cuadros de unos 5 km y solo tiene 21 valores distintos en el distrito: puede estar marcando la ubicación más que la lluvia.</li>
+        <li>La variable de agua vista por satélite desde 1984 no aporta: casi no cambia entre los lugares de ejemplo.</li>
+        <li>La población y la zona construida son estimaciones por satélite (GHSL 2020), no un censo.</li>
+      </ul>
+      <ul lang="en">
+        <li>It measures how prone the terrain is. It does not predict when a debris flow will happen: that depends on each day’s rain and on SENAMHI’s warnings.</li>
+        <li>The index is relative and is not a probability: hazard cases are far more common among the training examples (<span data-v="pos_ingemmet">840</span> of <span data-v="puntos">2327</span>) than in reality.</li>
+        <li>The no-hazard examples were chosen more than 300 m from any hazard example, so the model saw no hard cases at the edge of the zones: its scores are somewhat optimistic, even with block validation.</li>
+        <li>INGEMMET’s maps (2022) show where the hazard has already been studied. A little-studied area may come out as low risk without being so.</li>
+        <li>The data comes in cells of 30 m or more: the model does not see walls, channels or recent river defences.</li>
+        <li>The flood-prone zone is a fixed rule of ours, with a value we chose ourselves. It does not account for river defences or the discharge of each flood.</li>
+        <li>Average rain (CHIRPS) comes in cells of about 5 km and has only 21 distinct values in the district: it may be marking location rather than rain.</li>
+        <li>The variable for water seen by satellite since 1984 adds nothing: it barely changes across the example places.</li>
+        <li>Population and built-up area are satellite estimates (GHSL 2020), not a census.</li>
+      </ul>
+      <h3><span lang="es">De la alerta</span><span lang="en">Of the alert</span></h3>
+      <ul lang="es">
+        <li>Los umbrales no están calibrados: el SENAMHI no conserva el histórico de sus avisos de quebradas y solo tenemos un episodio (marzo de 2023) para comparar.</li>
+        <li>El 18 de marzo de 2023 hubo huaicos sin aviso y sin lluvia pronosticada suficiente. VIGÍA no lo habría anticipado.</li>
+        <li>El pronóstico de lluvia no distingue una quebrada de otra, y es un pronóstico: puede fallar.</li>
+        <li>Si el aviso o el pronóstico no se pudieron actualizar, VIGÍA lo dice y deja de usarlos. Ese día la alerta puede quedar más baja de lo que debería.</li>
+      </ul>
+      <ul lang="en">
+        <li>The thresholds are not calibrated: SENAMHI keeps no history of its ravine warnings and we have only one episode (March 2023) to compare against.</li>
+        <li>On 18 March 2023 there were debris flows with no warning and not enough forecast rain. VIGÍA would not have anticipated them.</li>
+        <li>The rain forecast cannot tell one ravine from another, and it is a forecast: it can be wrong.</li>
+        <li>If the notice or the forecast could not be updated, VIGÍA says so and stops using them. On such a day the alert may end up lower than it should be.</li>
+      </ul>
+      <h3><span lang="es">Del asistente, los reportes y las quebradas</span><span lang="en">Of the assistant, the reports and the ravines</span></h3>
+      <ul lang="es">
+        <li>El asistente puede entender mal una pregunta o redactar mal. La comprobación de números no detecta un número real puesto donde no corresponde.</li>
+        <li>Casi todas las respuestas las escribe el modelo de respaldo, que redacta con menos cuidado que el principal.</li>
+        <li>El clasificador de fotos solo se probó con 12 fotos, ninguna de inundación.</li>
+        <li>De las 176 quebradas trazadas, 126 tienen otro respaldo además del modelo de elevación. Las otras 50 no se dibujan ni reciben reportes.</li>
+        <li>Los cauces salen de un modelo de elevación con cuadros de 90 m: en zona urbana el trazo es aproximado y las quebradas muy pequeñas no se pueden trazar.</li>
+        <li>De 468 espacios abiertos, solo 30 cumplen las tres condiciones (índice menor que 30, no inundable y a 100 m o más de una quebrada). En el centro de Chosica casi no hay.</li>
+      </ul>
+      <ul lang="en">
+        <li>The assistant can misunderstand a question or word things badly. The number check does not catch a real number placed where it does not belong.</li>
+        <li>Almost every answer is written by the fallback model, which words things less carefully than the main one.</li>
+        <li>The photo classifier was tested with only 12 photos, none of a flood.</li>
+        <li>Of the 176 ravines traced, 126 have some support besides the elevation model. The other 50 are neither drawn nor assigned reports.</li>
+        <li>The channels come from an elevation model with 90 m cells: in urban areas the trace is approximate and very small ravines cannot be traced.</li>
+        <li>Of 468 open spaces, only 30 meet the three conditions (index under 30, not flood-prone, and 100 m or more from a ravine). In central Chosica there are almost none.</li>
+      </ul>
+    </section>
+
+    <!-- ============ j. Datos y créditos ============ -->
+    <section id="creditos" aria-labelledby="t-creditos">
+      <h2 id="t-creditos"><span lang="es">Datos y créditos</span><span lang="en">Data and credits</span></h2>
+      <p lang="es">VIGÍA se apoya en datos abiertos y programas de estas fuentes. Todas son gratuitas.</p>
+      <p lang="en">VIGÍA relies on open data and software from these sources. All of them are free.</p>
+
+      <h3><span lang="es">Datos oficiales del Perú</span><span lang="en">Official Peruvian data</span></h3>
+      <ul class="creditos">
+        <li><span class="quien"><a href="https://www.senamhi.gob.pe/mapas/mapa-quebradas/index.php" rel="noopener">SENAMHI</a><small><span lang="es">Datos públicos del Estado peruano</span><span lang="en">Public data of the Peruvian State</span></small></span>
+          <span class="uso"><span lang="es">Aviso de corto plazo ante posible activación de quebradas (servicio WFS de IDESEP) y <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico&amp;anio=2023&amp;dp=lima" rel="noopener">avisos meteorológicos de lluvia de marzo de 2023</a>.</span><span lang="en">Short-term warning for possible ravine activation (IDESEP WFS service) and the <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico&amp;anio=2023&amp;dp=lima" rel="noopener">meteorological rain warnings of March 2023</a>.</span></span></li>
+        <li><span class="quien"><a href="https://geocatmin.ingemmet.gob.pe" rel="noopener">INGEMMET · GEOCATMIN</a><small><span lang="es">Datos públicos del Estado peruano</span><span lang="en">Public data of the Peruvian State</span></small></span>
+          <span class="uso"><span lang="es">Peligros geológicos: inventario, zonas de flujo de detritos e inundación (2022) y zonas críticas. Son los ejemplos del modelo.</span><span lang="en">Geological hazards: inventory, debris-flow and flood zones (2022) and critical zones. These are the model’s examples.</span></span></li>
+        <li><span class="quien"><span lang="es">Presidencia del Consejo de Ministros e INDECI · gob.pe</span><span lang="en">Presidency of the Council of Ministers and INDECI · gob.pe</span><small><span lang="es">Texto oficial, citado literalmente</span><span lang="en">Official text, quoted word for word</span></small></span>
+          <span class="uso"><span lang="es">Recomendaciones ante <a href="https://www.gob.pe/37566-recomendaciones-para-prepararte-de-huaicos-y-aluviones" rel="noopener">huaicos y aluviones</a> e <a href="https://www.gob.pe/37568-recomendaciones-ante-inundaciones" rel="noopener">inundaciones</a>, <a href="https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia" rel="noopener">Combo de la Supervivencia</a> y <a href="https://www.gob.pe/547" rel="noopener">teléfonos de emergencia</a>.</span><span lang="en">Recommendations for <a href="https://www.gob.pe/37566-recomendaciones-para-prepararte-de-huaicos-y-aluviones" rel="noopener">debris flows</a> and <a href="https://www.gob.pe/37568-recomendaciones-ante-inundaciones" rel="noopener">floods</a>, the <a href="https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia" rel="noopener">survival kit campaign</a> and <a href="https://www.gob.pe/547" rel="noopener">emergency numbers</a>.</span></span></li>
+      </ul>
+
+      <h3><span lang="es">El mapa</span><span lang="en">The map</span></h3>
+      <ul class="creditos">
+        <li><span class="quien"><a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a><small>Open Database License (ODbL)</small></span>
+          <span class="uso"><span lang="es">Barrios, colegios, centros de salud, refugios, espacios abiertos y cauces dibujados; también los datos del mapa base.</span><span lang="en">Neighbourhoods, schools, health centres, shelters, open spaces and drawn channels; also the base map data.</span></span></li>
+        <li><span class="quien"><a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" rel="noopener">© OpenMapTiles</a><small><span lang="es">Gratis y sin clave</span><span lang="en">Free, no key</span></small></span>
+          <span class="uso"><span lang="es">Mapa base. Si no responde, se usan las teselas estándar de OpenStreetMap.</span><span lang="en">Base map. If it does not answer, the standard OpenStreetMap tiles are used.</span></span></li>
+        <li><span class="quien"><a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener">Terrain Tiles</a><small>Tilezen · AWS Open Data</small></span>
+          <span class="uso"><span lang="es">Relieve sombreado. Datos de terreno SRTM y GMTED2010 por cortesía del Servicio Geológico de Estados Unidos (USGS); ETOPO1, de la NOAA.</span><span lang="en">Hillshade. SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration.</span></span></li>
+        <li><span class="quien"><a href="https://maplibre.org" rel="noopener">MapLibre GL JS</a><small><span lang="es">Licencia BSD de 3 cláusulas</span><span lang="en">3-Clause BSD licence</span></small></span>
+          <span class="uso"><span lang="es">El programa que dibuja el mapa.</span><span lang="en">The software that draws the map.</span></span></li>
+      </ul>
+
+      <h3><span lang="es">Datos para el modelo, las quebradas y el satélite</span><span lang="en">Data for the model, the ravines and the satellite</span></h3>
+      <ul class="creditos">
+        <li><span class="quien"><a href="https://hydro.iis.u-tokyo.ac.jp/~yamadai/MERIT_Hydro/" rel="noopener">MERIT Hydro v1.0.1</a><small>Yamazaki et al., 2019 · CC BY-NC 4.0 / ODbL 1.0</small></span>
+          <span class="uso"><span lang="es">Cuenca que drena hacia cada punto y altura sobre el cauce; con él se trazó la red de quebradas.</span><span lang="en">Catchment draining to each point and height above the channel; the ravine network was traced with it.</span></span></li>
+        <li><span class="quien"><a href="https://www.hydrosheds.org" rel="noopener">HydroSHEDS · Free Flowing Rivers</a><small>Lehner &amp; Grill, 2013; Grill et al., 2019</small></span>
+          <span class="uso"><span lang="es">Ríos, para la distancia al río.</span><span lang="en">Rivers, for the distance to the river.</span></span></li>
+        <li><span class="quien"><a href="https://www.earthdata.nasa.gov/data/catalog/lpcloud-srtmgl1-003" rel="noopener">SRTM</a><small>NASA / USGS · <span lang="es">dominio público</span><span lang="en">public domain</span></small></span>
+          <span class="uso"><span lang="es">Elevación y pendiente del terreno, a 30 m.</span><span lang="en">Terrain elevation and slope, at 30 m.</span></span></li>
+        <li><span class="quien"><a href="https://www.chc.ucsb.edu/data/chirps" rel="noopener">CHIRPS</a><small>Climate Hazards Center, UC Santa Barbara · <span lang="es">dominio público</span><span lang="en">public domain</span></small></span>
+          <span class="uso"><span lang="es">Lluvia promedio de enero a marzo.</span><span lang="en">Average rain from January to March.</span></span></li>
+        <li><span class="quien"><a href="https://global-surface-water.appspot.com" rel="noopener">JRC Global Surface Water</a><small>Pekel et al., 2016 · EC JRC / Google</small></span>
+          <span class="uso"><span lang="es">Agua vista por satélite desde 1984.</span><span lang="en">Water seen by satellite since 1984.</span></span></li>
+        <li><span class="quien"><a href="https://human-settlement.emergency.copernicus.eu" rel="noopener">GHSL 2020</a><small><span lang="es">Comisión Europea, JRC</span><span lang="en">European Commission, JRC</span> · CC BY 4.0</small></span>
+          <span class="uso"><span lang="es">Población y superficie construida: para estimar cuánta gente vive en cada sector y para la prueba «donde vive gente».</span><span lang="en">Population and built-up surface: to estimate how many people live in each sector and for the “where people live” test.</span></span></li>
+        <li><span class="quien"><a href="https://dataspace.copernicus.eu" rel="noopener">Copernicus Sentinel-2</a><small>ESA · <span lang="es">datos libres y abiertos</span><span lang="en">free and open data</span></small></span>
+          <span class="uso"><span lang="es">Imágenes de antes y después. Contiene datos modificados de Copernicus Sentinel (2016-2023).</span><span lang="en">Before and after images. Contains modified Copernicus Sentinel data (2016-2023).</span></span></li>
+        <li><span class="quien"><a href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast" rel="noopener">NOAA GFS</a><small><span lang="es">Dominio público</span><span lang="en">Public domain</span></small></span>
+          <span class="uso"><span lang="es">Pronóstico de lluvia a 48 horas, de hoy y de marzo de 2023.</span><span lang="en">48-hour rain forecast, for today and for March 2023.</span></span></li>
+        <li><span class="quien"><a href="https://earthengine.google.com" rel="noopener">Google Earth Engine</a><small><span lang="es">Uso no comercial</span><span lang="en">Non-commercial use</span></small></span>
+          <span class="uso"><span lang="es">Donde se calculan el modelo, el pronóstico y las imágenes. La web y el bot solo leen los archivos que deja.</span><span lang="en">Where the model, the forecast and the images are computed. The website and the bot only read the files it leaves.</span></span></li>
+      </ul>
+
+      <h3><span lang="es">IA, mensajes y letras</span><span lang="en">AI, messaging and type</span></h3>
+      <ul class="creditos">
+        <li><span class="quien"><a href="https://ai.google.dev/gemini-api/docs" rel="noopener">Gemini</a><small>Google · <span lang="es">nivel gratuito</span><span lang="en">free tier</span></small></span>
+          <span class="uso"><span lang="es">Redacta las respuestas del asistente y revisa las fotos de los reportes. Modelos de la última prueba: <span data-v="pruebas_modelos">gemini-3.5-flash-lite, gemini-3.6-flash</span>.</span><span lang="en">Writes the assistant’s answers and reviews the report photos. Models in the latest test: <span data-v="pruebas_modelos">gemini-3.5-flash-lite, gemini-3.6-flash</span>.</span></span></li>
+        <li><span class="quien"><a href="https://telegram.org" rel="noopener">Telegram</a><small>Bot API</small></span>
+          <span class="uso"><span lang="es">Canal de los avisos y los reportes.</span><span lang="en">The channel for notices and reports.</span></span></li>
+        <li><span class="quien"><a href="https://commons.wikimedia.org" rel="noopener">Wikimedia Commons</a><small><span lang="es">Licencias libres</span><span lang="en">Free licences</span></small></span>
+          <span class="uso"><span lang="es">Las 12 fotos con las que se probó el clasificador.</span><span lang="en">The 12 photos used to test the classifier.</span></span></li>
+        <li><span class="quien"><a href="https://fonts.google.com/specimen/Archivo" rel="noopener">Archivo</a> · <a href="https://fonts.google.com/specimen/Martian+Mono" rel="noopener">Martian Mono</a><small>SIL Open Font License</small></span>
+          <span class="uso"><span lang="es">Las dos letras de VIGÍA, servidas por Google Fonts.</span><span lang="en">VIGÍA’s two typefaces, served by Google Fonts.</span></span></li>
+      </ul>
+    </section>
+
+    <footer class="pie">
+      <p lang="es">VIGÍA es un prototipo hecho para el hackathon SLAY HACKS. No reemplaza las alertas oficiales del SENAMHI, del INDECI ni de la municipalidad. Emergencias: 115 (Defensa Civil), 116 (Bomberos), 105 (Policía).</p>
+      <p lang="en">VIGÍA is a prototype built for the SLAY HACKS hackathon. It does not replace official alerts from SENAMHI, INDECI or the municipality. Emergencies: 115 (Civil Defence), 116 (Fire brigade), 105 (Police).</p>
+      <p><a class="boton-agua" href="/"><span lang="es">Volver al mapa</span><span lang="en">Back to the map</span></a></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* Lo que hace este script:
+   1. Botón de idioma, índice (plegado en celular, sección actual marcada) y atributos en inglés.
+   2. Pide los números a las APIs y los escribe en el idioma de la página (coma decimal en español, punto en inglés).
+      Los números que ya están escritos en el HTML son los de la última revisión: si una API no responde,
+      se quedan esos y la página lo avisa arriba. */
+(() => {
+  const EN = VIGIA.idioma === "en";
+  const L = (es, en) => EN ? en : es;
+  const el = id => document.getElementById(id);
+  const num = VIGIA.numero;
+  const dec = (valor, decimales) => num(Number(valor).toFixed(decimales));
+  const limpio = texto => String(texto ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = valor => num(valor) + (EN ? "%" : " %");      // en español el % va separado, con un espacio que no parte la línea
+  async function pedir(ruta) {
+    const r = await fetch(ruta);
+    if (!r.ok) throw new Error(`${ruta} respondió ${r.status}`);
+    return r.json();
+  }
+
+  // ----- 1. Idioma, textos de atributos e índice -----
+  if (EN) {
+    document.title = "How the AI works · VIGÍA";
+    document.querySelector('meta[name="description"]').content =
+      "Where each VIGÍA answer comes from, how well the debris-flow and flood risk model for Lurigancho-Chosica works, and where it fails.";
+    // data-en="atributo=texto en inglés": alt, title y aria-label no se pueden escribir dos veces en el HTML
+    document.querySelectorAll("[data-en]").forEach(e => {
+      const corte = e.dataset.en.indexOf("=");
+      e.setAttribute(e.dataset.en.slice(0, corte), e.dataset.en.slice(corte + 1));
+    });
+  }
+  const botonIdioma = el("idioma"), otro = EN ? "es" : "en";
+  botonIdioma.querySelector(".largo").textContent = VIGIA.IDIOMAS[otro];
+  botonIdioma.querySelector(".corto").textContent = otro.toUpperCase();
+  botonIdioma.setAttribute("aria-label", EN ? "Cambiar a español" : "Switch to English");
+  botonIdioma.addEventListener("click", () => VIGIA.cambiarIdioma(otro));
+
+  // El índice es un <details>: abierto y fijo al costado en pantallas anchas, plegado arriba en celular
+  const indice = el("indice"), ancha = matchMedia("(min-width: 961px)");
+  const acomodarIndice = () => {
+    indice.open = ancha.matches;
+    indice.querySelector("summary").tabIndex = ancha.matches ? -1 : 0;   // en pantalla ancha no se pliega: no hace falta pasar por él con el teclado
+  };
+  acomodarIndice();
+  ancha.addEventListener("change", acomodarIndice);
+  indice.querySelector("summary").addEventListener("click", e => { if (ancha.matches) e.preventDefault(); });
+  // En celular: primero se pliega el índice y recién después se baja a la sección. Si se dejara al navegador,
+  // la página se movería mientras el índice se cierra y la sección quedaría fuera de sitio.
+  indice.addEventListener("click", e => {
+    const enlace = e.target.closest("a");
+    if (!enlace || ancha.matches) return;
+    e.preventDefault();
+    indice.open = false;
+    const destino = el(enlace.getAttribute("href").slice(1));
+    history.replaceState(null, "", enlace.getAttribute("href"));
+    destino.tabIndex = -1;                        // para que el teclado y el lector de pantalla sigan desde la sección
+    destino.focus({ preventScroll: true });
+    destino.scrollIntoView();
+  });
+  // Marca en el índice la sección que se está leyendo
+  const enlaces = new Map([...indice.querySelectorAll("a")].map(a => [a.getAttribute("href").slice(1), a]));
+  if ("IntersectionObserver" in window) {
+    const mirador = new IntersectionObserver(entradas => {
+      for (const entrada of entradas) {
+        if (!entrada.isIntersecting) continue;
+        enlaces.forEach(a => a.removeAttribute("aria-current"));
+        enlaces.get(entrada.target.id)?.setAttribute("aria-current", "true");
+      }
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    enlaces.forEach((a, id) => el(id) && mirador.observe(el(id)));
+    mirador.observe(el("portada"));               // arriba del todo no hay ninguna sección marcada
+  }
+
+  // ----- 2. Números de las APIs -----
+  const V = {};                                   // clave -> texto; se escribe en todos los <span data-v="clave">
+  const escribir = () => document.querySelectorAll("[data-v]").forEach(e => { if (V[e.dataset.v] != null) e.textContent = V[e.dataset.v]; });
+  const fallaron = [];
+  const noCargo = id => { const e = el(id); if (e) e.innerHTML = `<p class="cargando">${L("No se pudo cargar este dato. Recarga la página.", "This data could not be loaded. Reload the page.")}</p>`; };
+
+  // Barras horizontales: filas = [nombre, valor, nota opcional]; el ancho es valor / maximo
+  function barras(id, filas, maximo) {
+    el(id).innerHTML = filas.map(([nombre, valor, nota]) => `
+      <div class="barra-fila">
+        <span class="barra-nombre">${limpio(nombre)}${nota ? `<small>${limpio(nota)}</small>` : ""}</span>
+        <span class="barra-pista" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, valor / maximo * 100)).toFixed(1)}%"></i></span>
+        <span class="barra-valor">${pct(dec(valor, 1))}</span>
+      </div>`).join("");
+  }
+
+  const VARIABLES = {
+    elevacion: ["Altura del terreno", "Terrain elevation", "SRTM"],
+    log_area_drenaje: ["Tamaño de la cuenca que drena hacia el punto", "Size of the catchment draining to the point", "MERIT Hydro"],
+    dist_rio: ["Distancia al río", "Distance to the river", "HydroSHEDS"],
+    pendiente: ["Pendiente: qué tan empinado es", "Slope: how steep it is", "SRTM"],
+    altura_sobre_cauce: ["Altura sobre el cauce más cercano", "Height above the nearest channel", "MERIT Hydro"],
+    dist_quebrada: ["Distancia a una quebrada", "Distance to a ravine", "MERIT Hydro"],
+    lluvia_ene_mar: ["Lluvia promedio de enero a marzo", "Average rain, January to March", "CHIRPS"],
+    agua_historica: ["Agua vista por satélite desde 1984", "Water seen by satellite since 1984", "JRC Global Surface Water"],
+  };
+  // Nombres llanos de las cuatro versiones (el servidor los da con el nombre interno de la variable)
+  const VERSIONES = {
+    a: ["Todas las variables y todos los ejemplos", "All variables and all examples"],
+    b: ["Sin los ejemplos detectados por satélite", "Without the satellite-detected examples"],
+    c: ["Sin la variable de zona construida", "Without the built-up area variable"],
+    d: ["Sin ejemplos de satélite y sin zona construida", "Without satellite examples and without built-up area"],
+  };
+
+  async function modelo() {
+    const [m, completo] = await Promise.all([pedir("/api/modelo/resumen"), pedir("/api/modelo")]);
+    const mapa = m.en_el_mapa, solo = m.modelo_solo, gente = m.donde_vive_gente, azar = completo.validacion_al_azar;
+    const dificil = completo.prueba_negativos_dificiles.modelo_solo, inund = completo.componente_inundacion;
+    const fuentes = completo.puntos.por_fuente, niveles = m.niveles;
+    const sectores = niveles.bajo + niveles.medio + niveles.alto;
+    Object.assign(V, {
+      auc_mapa: dec(mapa.auc, 3), auc_mapa_d: dec(mapa.auc_desviacion, 3), auc_mapa_100: Math.round(mapa.auc * 100),
+      auc_solo: dec(solo.auc, 3), auc_gente: dec(gente.auc, 3), auc_gente_d: dec(gente.auc_desviacion, 3),
+      auc_azar: dec(azar.promedio.auc, 3),
+      pct_inund: num(gente.pct_inundaciones_ingemmet_marcadas), pct_inund_solo: num(dificil.pct_inundaciones_ingemmet_marcadas),
+      pct_sin: num(gente.pct_lugares_sin_peligro_mapeado_marcados), pct_sin_solo: num(dificil.pct_dificiles_marcados_riesgo),
+      lugares_probados: gente.lugares_probados, bloque_km: num(m.bloque_km), grupos: m.grupos,
+      arboles: m.arboles, pixel_m: completo.modelo.pixel_m, puntos: m.puntos_de_ejemplo,
+      pos_ingemmet: fuentes["INGEMMET inventario"] + fuentes["INGEMMET zonas"], neg_azar: fuentes.aleatorio,
+      peso_lluvia: num(m.importancia_variables.lluvia_ene_mar),
+      inund_altura: num(inund.max_altura_m), inund_dist: inund.max_dist_m, inund_cuenca: inund.min_cuenca_km2,
+      inund_indice: Math.round(inund.valor * 100),
+      corte_1: Math.round(m.cortes[0] * 100), corte_2: Math.round(m.cortes[1] * 100), sectores,
+    });
+
+    // Aciertos de cada 100: una fila por prueba, todas sobre el mismo eje de 50 (azar) a 100 (perfecto)
+    const filas = [
+      { clase: "principal", nombre: L("Lo que ves en el mapa", "What you see on the map"),
+        nota: L("modelo + regla de inundación, en zonas que no vio", "model + flood rule, on areas it never saw"), auc: mapa.auc, d: mapa.auc_desviacion },
+      { clase: "", nombre: L("El modelo solo", "The model alone"),
+        nota: L("sin la regla de inundación, en zonas que no vio", "without the flood rule, on areas it never saw"), auc: solo.auc, d: solo.auc_desviacion },
+      { clase: "", nombre: L("Prueba difícil: donde vive gente", "Hard test: where people live"),
+        nota: L(`peligro mapeado contra ${gente.lugares_probados} lugares habitados sin peligro mapeado`,
+                `mapped hazard against ${gente.lugares_probados} inhabited places with no mapped hazard`), auc: gente.auc, d: gente.auc_desviacion },
+      { clase: "contraste", nombre: L("Reparto al azar (solo para comparar)", "Random split (for comparison only)"),
+        nota: L("puntos vecinos en entrenamiento y en prueba: sale más alto de lo real", "neighbouring points in training and in test: it comes out higher than it really is"),
+        auc: azar.promedio.auc, d: azar.desviacion.auc },
+    ];
+    const x = auc => Math.max(0, Math.min(100, (auc - 0.5) / 0.5 * 100));
+    el("grafico-auc").innerHTML = filas.map(f => `
+      <div class="auc-fila ${f.clase}">
+        <div class="auc-nombre"><b>${f.nombre}</b><span>${f.nota}</span></div>
+        <div class="auc-pista" aria-hidden="true">
+          <i class="rango" style="left:${x(f.auc - f.d).toFixed(1)}%; width:${(x(f.auc + f.d) - x(f.auc - f.d)).toFixed(1)}%"></i>
+          <i class="punto" style="left:${x(f.auc).toFixed(1)}%"></i>
+        </div>
+        <div class="auc-valor"><b>${Math.round(f.auc * 100)} ${L("de 100", "of 100")}</b><small>AUC ${dec(f.auc, 3)} ± ${dec(f.d, 3)}</small></div>
+      </div>`).join("") + `
+      <div class="auc-fila eje" aria-hidden="true">
+        <div></div>
+        <div class="auc-eje">${[50, 60, 70, 80, 90, 100].map((v, i) =>
+          `<span style="left:${i * 20}%">${v}${v === 50 ? `<br>${L("azar", "chance")}` : v === 100 ? `<br>${L("perfecto", "perfect")}` : ""}</span>`).join("")}</div>
+        <div></div>
+      </div>`;
+
+    barras("grafico-marcados", [
+      [L("Huaicos mapeados por el INGEMMET", "Debris flows mapped by INGEMMET"), gente.pct_huaicos_ingemmet_marcados],
+      [L("Inundaciones mapeadas por el INGEMMET", "Floods mapped by INGEMMET"), gente.pct_inundaciones_ingemmet_marcadas],
+      [L("Lugares habitados sin peligro mapeado", "Inhabited places with no mapped hazard"), gente.pct_lugares_sin_peligro_mapeado_marcados,
+       L(`${gente.lugares_probados} lugares probados`, `${gente.lugares_probados} places tested`)],
+    ], 100);
+
+    const pesos = Object.entries(m.importancia_variables).sort((a, b) => b[1] - a[1]);
+    barras("grafico-variables", pesos.map(([clave, peso]) => {
+      const v = VARIABLES[clave];
+      return v ? [L(v[0], v[1]), peso, v[2]] : [clave, peso];
+    }), pesos[0][1]);
+
+    const elegida = completo.version_elegida.clave;
+    // En celular no caben cuatro columnas: precisión y exhaustividad pasan debajo del nombre (.angosto-si)
+    el("tabla-versiones").innerHTML = Object.entries(completo.comparacion_versiones).map(([clave, v]) => {
+      const precision = pct(Math.round(v.promedio.precision * 100)), exhaustividad = pct(Math.round(v.promedio.exhaustividad * 100));
+      return `<tr>
+        <td${clave === elegida ? ' class="fuerte"' : ""}><span class="dato">${limpio(clave)}</span> · ${limpio(VERSIONES[clave] ? L(...VERSIONES[clave]) : v.nombre)}
+          ${clave === elegida ? `<span class="etiqueta elegida">${L("la elegida", "chosen")}</span>` : ""}
+          <small class="angosto-si">${L("precisión", "precision")} ${precision} · ${L("exhaustividad", "recall")} ${exhaustividad}</small></td>
+        <td class="n">${dec(v.promedio.auc, 3)} ± ${dec(v.desviacion.auc, 3)}</td>
+        <td class="n angosto-no">${precision}</td>
+        <td class="n angosto-no">${exhaustividad}</td>
+      </tr>`;
+    }).join("");
+
+    const NIVELES = [["bajo", "Bajo", "Low"], ["medio", "Medio", "Medium"], ["alto", "Alto", "High"]];
+    el("grafico-niveles").innerHTML = `
+      <div class="niveles" aria-hidden="true">${NIVELES.map(([n]) => `<i class="c-${n}" style="flex:${niveles[n]}"></i>`).join("")}</div>
+      <ul class="leyenda">${NIVELES.map(([n, es, en]) =>
+        `<li><i class="c-${n}" aria-hidden="true"></i>${L(es, en)}: <span class="dato">${niveles[n]}</span> ${L("sectores", "sectors")}</li>`).join("")}</ul>`;
+  }
+
+  async function satelite() {
+    const c = await pedir("/api/cambios");
+    const medidas = c.mascaras_descartadas.medidas;
+    const NOMBRES = { lodo: ["Lodo", "Mud", "Sentinel-2"], agua: ["Agua", "Water", L("radar Sentinel-1", "Sentinel-1 radar")] };
+    // Las claves son "lodo_2017", "agua_2023"...: primero el lodo, y dentro de cada uno por año
+    const orden = (a, b) => b.split("_")[0].localeCompare(a.split("_")[0]) || a.localeCompare(b);
+    el("tabla-mascaras").innerHTML = Object.keys(medidas).sort(orden).map(clave => {
+      const [que, anio] = clave.split("_"), m = medidas[clave], n = NOMBRES[que];
+      return `<tr>
+        <td>${n ? L(n[0], n[1]) : limpio(que)} ${limpio(anio)}${n ? ` <span class="chico angosto-no">· ${n[2]}</span>` : ""}</td>
+        <td class="n">${dec(m.hectareas, 1)} ha</td>
+        <td class="n fuerte">${pct(m.pct_en_zonas_ingemmet)}</td>
+        <td class="n">${pct(m.pct_esperado_por_azar)}</td>
+      </tr>`;
+    }).join("");
+    V.verdor_2017 = c.capas.verdor_2017.hectareas_en_el_distrito;
+    V.verdor_2023 = c.capas.verdor_2023.hectareas_en_el_distrito;
+    V.dias_imagen = c.capas.s2_2023_despues.dias_con_imagen;
+  }
+
+  async function reglas() {
+    const r = await pedir("/api/reglas");
+    Object.assign(V, {
+      umbral_mm: num(r.lluvia.umbral_mm), horas: r.lluvia.horas, pct_dias: num(r.lluvia.pct_dias_sobre_umbral),
+      nivel_min: r.aviso_senamhi.nivel_minimo, horas_valido: r.aviso_senamhi.horas_valido,
+      max_hora: r.reportes.max_por_persona_por_hora, min_segundo: r.reportes.minutos_segundo_reporte,
+      min_repetir: r.reportes.minutos_sin_repetir, dist_cauce: r.reportes.max_dist_a_cauce_m,
+      herramientas: r.asistente.herramientas.length, rondas: r.asistente.max_rondas_de_herramientas,
+      mensajes: r.asistente.mensajes_que_se_envian, por_minuto: r.asistente.preguntas_por_minuto,
+    });
+  }
+
+  async function repeticion() {
+    const r = await pedir("/api/repeticion");
+    if (!r.hay_dato) throw new Error("sin datos de la repetición");
+    const AVISOS = { rojo: ["rojo", "red", "a-rojo"], naranja: ["naranja", "orange", "a-naranja"], amarillo: ["amarillo", "yellow", "a-amarillo"] };
+    const conHuaicos = r.dias.filter(d => d.hubo_huaicos);
+    V.rep_huaicos = conHuaicos.length;
+    V.rep_detonante = conHuaicos.filter(d => d.hay_detonante).length;
+    V.rep_de_mas = r.dias.filter(d => d.hay_detonante && !d.hubo_huaicos).length;
+    el("tabla-repeticion").innerHTML = r.dias.map(d => {
+      const [es, en, clase] = AVISOS[d.aviso_senamhi] || ["sin aviso", "none", "a-nada"];
+      const detonante = d.detonante_por_aviso && d.detonante_por_lluvia ? L("aviso y lluvia", "warning and rain")
+        : d.detonante_por_aviso ? L("solo aviso", "warning only") : d.detonante_por_lluvia ? L("solo lluvia", "rain only") : L("ninguno", "none");
+      const fallo = d.hubo_huaicos && !d.hay_detonante;
+      const [dia, mes] = VIGIA.fechaCorta(d.fecha).split(" ");          // "18 mar 2023": el año ya está en el título de la tabla
+      return `<tr${fallo ? ' class="sin-detonante"' : ""}>
+        <td class="dato">${dia}<span class="angosto-no"> ${mes}</span></td>
+        <td><span class="aviso ${clase}${d.detonante_por_aviso ? " fuerte" : ""}"><i aria-hidden="true"></i>${L(es, en)}</span></td>
+        <td class="n${d.detonante_por_lluvia ? " fuerte" : ""}">${dec(d.mm_distrito_maximo, 1)}</td>
+        <td${d.hay_detonante ? "" : ' class="apagado"'}>${detonante}</td>
+        <td${d.hubo_huaicos ? ' class="fuerte"' : ' class="apagado"'}>${d.hubo_huaicos ? L("sí", "yes") : "no"}</td>
+      </tr>` + (fallo ? `<tr class="sin-detonante explica"><td colspan="5"><span class="etiqueta fallo">${
+        L("Hubo huaicos y no había detonante: VIGÍA no habría avisado", "Debris flows with no trigger: VIGÍA would not have warned")}</span></td></tr>` : "");
+    }).join("");
+  }
+
+  const HERRAMIENTAS = {
+    ubicar: ["ubicar", "locate"], riesgo_sector: ["riesgo del sector", "sector risk"], alerta: ["nivel de alerta", "alert level"],
+    aviso_vigente: ["aviso del SENAMHI", "SENAMHI warning"], pronostico_lluvia: ["pronóstico de lluvia", "rain forecast"],
+    punto_seguro: ["espacios abiertos", "open spaces"], que_hacer: ["qué hacer", "what to do"],
+    aguas_abajo: ["aguas abajo", "downstream"], reportes_cercanos: ["reportes de vecinos", "neighbour reports"],
+  };
+  function unaPregunta(p) {
+    const usadas = (p.herramientas || []).map(h => HERRAMIENTAS[h] ? L(...HERRAMIENTAS[h]) : h);
+    const parte = (rotulo, contenido) => `<div><span class="rotulo">${rotulo}</span>${contenido}</div>`;
+    return `<details class="pregunta"${p.pasa ? "" : " open"}>
+      <summary>
+        <span class="marcador ${p.pasa ? "bien" : "mal"}" aria-hidden="true">${p.pasa ? "✓" : "✕"}</span>
+        <span class="oculto">${p.pasa ? L("Bien:", "Passed:") : L("Falló:", "Failed:")}</span>
+        <span class="num">${limpio(p.id)}</span>
+        <span class="txt">${limpio(p.pregunta)}${p.fecha ? ` <span class="etiqueta">${L("simulación", "simulation")} · ${VIGIA.fechaCorta(p.fecha)}</span>` : ""}</span>
+        <span class="abrir" aria-hidden="true"></span>
+      </summary>
+      <div class="cuerpo">
+        ${p.pasa ? "" : parte(L("Qué falló, según la revisión automática", "What failed, according to the automatic check"),
+          `<ul class="fallas">${(p.fallas || []).map(f => `<li>${limpio(f)}</li>`).join("")}</ul>`)}
+        ${parte(L("Respuesta del asistente", "The assistant’s answer"),
+          // El modelo marca las negritas con **así**: se muestran como negrita, sin tocar el texto
+          `<blockquote>${p.sin_respuesta ? L("Gemini no respondió.", "Gemini did not answer.") : limpio(p.respuesta).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</blockquote>`)}
+        ${parte(L("Qué se esperaba", "What was expected"), limpio(p.que_se_espera))}
+        ${parte(L("Herramientas que usó", "Tools it used"), usadas.length ? limpio(usadas.join(", ")) : L("ninguna", "none"))}
+        ${parte(L("Modelo y tiempo", "Model and time"), `<span class="dato">${limpio(p.modelo || "—")} · ${dec(p.segundos || 0, 1)} s</span>`)}
+      </div>
+    </details>`;
+  }
+  async function pruebas() {
+    const a = await pedir("/api/asistente_pruebas");
+    if (!a.hay_dato) {
+      el("lista-preguntas").innerHTML = `<p class="cargando">${L("Todavía no se corrieron las preguntas de prueba.", "The test questions have not been run yet.")}</p>`;
+      return;
+    }
+    Object.assign(V, {
+      pruebas_bien: a.bien, pruebas_total: a.total, pruebas_fecha: VIGIA.fechaCorta(a.fecha),
+      pruebas_mediana: num(a.segundos_mediana), pruebas_maximo: num(a.segundos_maximo), pruebas_modelos: (a.modelos || []).join(", "),
+    });
+    const malas = a.preguntas.filter(p => !p.pasa), buenas = a.preguntas.filter(p => p.pasa);
+    el("lista-preguntas").innerHTML =
+      (malas.length ? `<h4 class="rotulo">${L(`No respondió como se esperaba (${malas.length})`, `Did not answer as expected (${malas.length})`)}</h4>
+        <div class="preguntas">${malas.map(unaPregunta).join("")}</div>` : "") +
+      `<h4 class="rotulo">${L(`Respondió como se esperaba (${buenas.length})`, `Answered as expected (${buenas.length})`)}</h4>
+        <div class="preguntas">${buenas.map(unaPregunta).join("")}</div>`;
+  }
+
+  async function instalacion() {
+    const c = await pedir("/api/config");
+    if (c.telegram_bot) {
+      // El código QR solo se pide si el servidor sabe cuál es el bot (si no, respondería 404)
+      el("qr-imagen").src = "/api/telegram/qr.svg";
+      el("qr-imagen").addEventListener("error", () => { el("qr").hidden = true; el("qr").parentElement.classList.remove("con-qr"); });
+      el("qr").hidden = false;
+      el("qr").parentElement.classList.add("con-qr");
+      el("enlace-bot").href = c.telegram_enlace;
+      el("nombre-bot").textContent = "@" + c.telegram_bot;
+      el("abrir-bot").hidden = false;
+    } else {
+      el("sin-bot").textContent = L("En esta instalación el bot de Telegram no está configurado, por eso no aparece el código.",
+                                    "The Telegram bot is not set up in this installation, which is why no code is shown.");
+      el("sin-bot").hidden = false;
+    }
+    if (!c.google_client_id) {
+      el("sin-google").textContent = L("En esta instalación el inicio de sesión con Google todavía no está configurado: por ahora se reporta por Telegram.",
+                                       "In this installation Google sign-in is not set up yet: for now, reports go through Telegram.");
+      el("sin-google").hidden = false;
+    }
+  }
+
+  // Una tabla que no cabe en la pantalla se desliza por dentro. Solo en ese caso recibe el foco del teclado
+  // (para poder deslizarla con las flechas) y un nombre para el lector de pantalla.
+  function acomodarTablas() {
+    document.querySelectorAll(".tabla").forEach(tabla => {
+      if (tabla.scrollWidth > tabla.clientWidth + 1) {
+        tabla.tabIndex = 0;
+        tabla.setAttribute("role", "region");
+        tabla.setAttribute("aria-label", L(tabla.dataset.nombre, tabla.dataset.nombreEn));
+      } else ["tabindex", "role", "aria-label"].forEach(atributo => tabla.removeAttribute(atributo));
+    });
+  }
+  addEventListener("resize", acomodarTablas);
+  addEventListener("vigia:ajustes", acomodarTablas);
+
+  const tareas = [
+    [modelo, ["grafico-auc", "grafico-marcados", "grafico-variables"], ["tabla-versiones"]],
+    [satelite, [], ["tabla-mascaras"]],
+    [reglas, [], []],
+    [repeticion, [], ["tabla-repeticion"]],
+    [pruebas, ["lista-preguntas"], []],
+    [instalacion, [], []],
+  ];
+  Promise.all(tareas.map(async ([tarea, cajas, tablas]) => {
+    try { await tarea(); }
+    catch (error) {
+      fallaron.push(tarea.name);
+      cajas.forEach(noCargo);
+      tablas.forEach(id => { el(id).innerHTML = `<tr><td colspan="5" class="cargando">${L("No se pudo cargar este dato. Recarga la página.", "This data could not be loaded. Reload the page.")}</td></tr>`; });
+    }
+    escribir();
+  })).then(() => {
+    acomodarTablas();
+    if (!fallaron.length) return;
+    el("sin-datos").textContent = L("No se pudieron actualizar algunas cifras: las que ves son las de la última revisión de esta página (7 dic 2026). Recarga para intentarlo de nuevo.",
+                                    "Some figures could not be refreshed: the ones shown are from the last review of this page (7 Dec 2026). Reload to try again.");
+    el("sin-datos").hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
