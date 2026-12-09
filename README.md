@@ -220,14 +220,14 @@ Tested:
 - The web app in Microsoft Edge driven by Playwright, at desktop, tablet and phone sizes, in both languages and with every accessibility setting.
 - The assistant with real Gemini calls: the 30 test questions (29 passed) and questions typed in the web chat.
 - The photo classifier with 20 freely licensed photos from Wikimedia Commons: 5 of mud or debris flows, 4 of floods (one taken at night and blurred) and 11 of nothing (among them 4 of wet streets or puddles, 3 of those at night). All classified correctly. It is still a small test.
-- The Docker image, built and run on one of our PCs without the bot: the web app loads, the SENAMHI warning downloads from inside the container, the database is written to the mounted volume and the assistant answered a real question.
+- The Docker image, built and run on one of our PCs: the web app loads, the SENAMHI warning downloads from inside the container, the database is written to the mounted volume, the assistant answered a real question, and the web app and a test bot start together without errors.
 
 Not tested yet:
 
 - The full report path with two real phones, and Google sign-in with a real account (the browser tests used a simulated sign-in).
 - The photo classifier with our own photos taken in the district, and with more hard cases (very dark or very blurred photos).
 - Real phones, iPhone / Safari, screen readers and slow connections.
-- A public deployment: the rain forecast on a server (it needs the Earth Engine service account) and the web app and the bot running together in the container.
+- A public deployment, and the rain forecast on a server (it needs the Earth Engine service account).
 
 Known limits beyond the model's: the same person reporting from Telegram and from the web counts as two people; Gemini's free tier caps the number of questions and photos per day; "Rayos de Sol" and a few very small ravines cannot be traced with 90 m elevation data.
 
@@ -277,7 +277,7 @@ uv run python scripts/ee_cambios.py               # Sentinel-2 before/after imag
 
 ## Deployment
 
-The repository has a `Dockerfile` and a launcher (`scripts/arrancar_servidor.py`) that runs the web app and the bot together, and Earth Engine can sign in with a service account on a server (`scripts/ee_sesion.py`). The step-by-step guide for a free host is in [docs/despliegue.md](docs/despliegue.md) (in Spanish). The image builds and runs on our own PC (web app without the bot), but it has not been deployed yet, so there is no public address.
+The repository has a `Dockerfile` and a launcher (`scripts/arrancar_servidor.py`) that runs the web app and the bot together, and Earth Engine can sign in with a service account on a server (`scripts/ee_sesion.py`). The step-by-step guide for a free host is in [docs/despliegue.md](docs/despliegue.md) (in Spanish). The image builds and runs on our own PC, but it has not been deployed yet, so there is no public address.
 
 ## Structure
 

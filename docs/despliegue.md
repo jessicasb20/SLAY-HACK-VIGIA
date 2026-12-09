@@ -199,7 +199,8 @@ Un token de Telegram solo puede **escuchar** desde un lugar. Cuando el bot ofici
 ## Cuidar los 5 dólares
 
 Railway cobra del crédito por minuto: memoria a 10 USD por GB al mes y procesador a 20 USD por núcleo al mes.
-Medido en la PC, la web y el bot recién encendidos ocupan unos 170 MB entre los dos; si en el servidor se
+Medido en la PC, la web y el bot recién encendidos ocupan unos 170 MB entre los dos (184 MB dentro del
+contenedor de Docker, medido el 9 dic en la PC de Eduardo; la web sola, 87 MB); si en el servidor se
 mantienen por debajo de 300 MB, son entre 2 y 3 USD al mes más un poco de procesador. **No está medido en
 Railway.** Los primeros días mira la página **Usage**:
 
