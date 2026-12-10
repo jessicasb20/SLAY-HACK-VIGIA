@@ -4,6 +4,8 @@
 
 Built for SLAY HACKS 2026.
 
+**Live app:** <https://slay-hack-vigia-production.up.railway.app> (a free trial host: it may be switched off once the trial credit runs out).
+
 > VIGÍA is a hackathon prototype. It does not replace official alerts from SENAMHI, INDECI or the municipality. Emergencies in Peru: 115 (Civil Defence), 116 (Fire brigade), 105 (Police).
 
 ![The Today panel: where do you live, what is raising the alert today, and how well the model does](docs/capturas/01-today.jpg)
@@ -221,13 +223,14 @@ Tested:
 - The assistant with real Gemini calls: the 30 test questions (29 passed) and questions typed in the web chat.
 - The photo classifier with 20 freely licensed photos from Wikimedia Commons: 5 of mud or debris flows, 4 of floods (one taken at night and blurred) and 11 of nothing (among them 4 of wet streets or puddles, 3 of those at night). All classified correctly. It is still a small test.
 - The Docker image, built and run on one of our PCs: the web app loads, the SENAMHI warning downloads from inside the container, the database is written to the mounted volume, the assistant answered a real question, the web app and a test bot start together without errors, and the rain forecast downloads inside the container with an Earth Engine service account.
+- The public deployment on Railway (9 Dec 2026): the web app and a test bot start together, the SENAMHI warning and the rain forecast download from the host, the assistant answered a real question with its sources, and the pages load without console errors at desktop and phone sizes in both languages.
 
 Not tested yet:
 
 - The full report path with two real phones, and Google sign-in with a real account (the browser tests used a simulated sign-in).
 - The photo classifier with our own photos taken in the district, and with more hard cases (very dark or very blurred photos).
 - Real phones, iPhone / Safari, screen readers and slow connections.
-- A public deployment on a real host.
+- On the public host: messages to the bot, photo reports from the web (Google sign-in is not set up there yet), whether the database survives a restart, and how long the free credit lasts.
 
 Known limits beyond the model's: the same person reporting from Telegram and from the web counts as two people; Gemini's free tier caps the number of questions and photos per day; "Rayos de Sol" and a few very small ravines cannot be traced with 90 m elevation data.
 
@@ -277,7 +280,7 @@ uv run python scripts/ee_cambios.py               # Sentinel-2 before/after imag
 
 ## Deployment
 
-The repository has a `Dockerfile` and a launcher (`scripts/arrancar_servidor.py`) that runs the web app and the bot together, and Earth Engine can sign in with a service account on a server (`scripts/ee_sesion.py`). The step-by-step guide for a free host is in [docs/despliegue.md](docs/despliegue.md) (in Spanish). The image builds and runs on our own PC, but it has not been deployed yet, so there is no public address.
+The repository has a `Dockerfile` and a launcher (`scripts/arrancar_servidor.py`) that runs the web app and the bot together, and Earth Engine can sign in with a service account on a server (`scripts/ee_sesion.py`). The step-by-step guide for a free host is in [docs/despliegue.md](docs/despliegue.md) (in Spanish). The image was built and run on our own PC first and has been deployed on Railway's free trial since 9 Dec 2026, at the address at the top of this page. The bot running there is a test bot, and photo reports from the web are switched off until the Google sign-in is set up.
 
 ## Structure
 

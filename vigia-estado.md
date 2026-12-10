@@ -4,7 +4,7 @@
 
 ## 0. Dónde estamos y por dónde seguir
 
-**Estado al mié 9 dic.** Todo el código de las Fases 1, 2 y 3 está escrito y subido a GitHub, y pasan las 241 pruebas automáticas. La web ya no es solo un mapa: tiene el panel "Hoy", la ficha de cada sector, el reporte con foto desde la web, la página "Cómo funciona la IA", español e inglés, y ajustes de accesibilidad (detalle en la sección 4, "Web app completa"). También están el README final en inglés, el texto para Devpost (`docs/devpost.md`), 13 capturas de pantalla en inglés (`docs/capturas/`) y la guía para publicar gratis (`docs/despliegue.md`). Avance estimado: **alrededor de 80 %** (estimación, no una medida). Lo que falta ya no es código: son pruebas con personas y celulares de verdad, publicar la web, el guion y el video.
+**Estado al mié 9 dic.** Todo el código de las Fases 1, 2 y 3 está escrito y subido a GitHub, y pasan las 241 pruebas automáticas. La web ya no es solo un mapa: tiene el panel "Hoy", la ficha de cada sector, el reporte con foto desde la web, la página "Cómo funciona la IA", español e inglés, y ajustes de accesibilidad (detalle en la sección 4, "Web app completa"). También están el README final en inglés, el texto para Devpost (`docs/devpost.md`), 13 capturas de pantalla en inglés (`docs/capturas/`) y la guía para publicar gratis (`docs/despliegue.md`). Avance estimado: **alrededor de 80 %** (estimación, no una medida). Lo que falta ya no es código: son pruebas con personas y celulares de verdad, terminar de publicar (la web ya está en línea), el guion y el video.
 
 **Cómo abrir las cosas (PowerShell, en la carpeta del proyecto):**
 
@@ -17,6 +17,17 @@ uv run pytest                            # las pruebas automáticas (unos 15 seg
 
 Ojo: abrir la web con `localhost`, no con `127.0.0.1`. El botón "Iniciar sesión con Google" solo funciona en las direcciones registradas.
 
+**VIGÍA ya está publicada (mié 9 dic, 20:11, Eduardo):** <https://slay-hack-vigia-production.up.railway.app>
+- Está en Railway, en la cuenta de Eduardo (proyecto "sublime-ambition"), con la web y el bot juntos y un disco para la base.
+- **Comprobado desde fuera:** la web carga en español e inglés, en tamaño de PC y de celular, sin errores; el aviso del SENAMHI y el pronóstico de lluvia se bajaron solos desde el servidor; el asistente respondió una pregunta de verdad en 3 segundos, con sus 6 fuentes; el QR de Telegram sale.
+- **Lo que todavía no es lo definitivo:** el bot que corre ahí es el de pruebas de Eduardo (`vigia_dev_edu_bot`), no el oficial; y el reporte con foto desde la web está apagado (falta el identificador de Google: la web manda a Telegram).
+- **No probado en el servidor:** escribirle al bot, que la base sobreviva a un reinicio, y cuánto gasta de verdad al día.
+- **Tres cosas para tener presentes:**
+  - Es una prueba gratuita de 30 días o 5 dólares: se apaga hacia el **8 de enero de 2027**, o antes si se acaba el crédito. Si el jurado mira después, hay que pasarla al plan Free (pasos en `docs/despliegue.md`).
+  - Los cambios **no se publican solos**: después de cada `git push`, entrar a Railway → Settings → Source → **Check for updates**. (Railway no puede engancharse al repo porque es de la cuenta de Jessica.)
+  - Mientras el servidor esté encendido, Eduardo **no puede correr el bot en su PC** con ese mismo token (los dos se pelean por los mensajes). Y cualquiera con el enlace gasta la cuota diaria de Gemini, que es de todos.
+- Un tropiezo que ya está en la guía: al principio la dirección respondía "502" porque Railway la había apuntado al puerto 8080; se cambió a 8000 y quedó.
+
 **Cerrado el mié 9 dic por la tarde (Eduardo, en su PC):**
 - **El servidor para publicar se armó por primera vez** (la "imagen de Docker") y se probó en la PC: la web carga, baja sola el aviso del SENAMHI, guarda la base en su disco y el asistente respondió una pregunta de verdad; con el bot de pruebas encendido dentro, los dos arrancan sin errores y ocupan 184 MB de memoria (la guía calculaba unos 170). Falta lo que solo se ve al publicar: el hosting mismo.
 - **El "usuario robot" de Earth Engine ya existe y funciona** (paso 1 de `docs/despliegue.md`). Eduardo lo creó; con él, el servidor de prueba bajó solo el pronóstico de lluvia de los 44 sectores. El archivo de la clave está en la PC de Eduardo, fuera de la carpeta del proyecto, y no se sube a ningún lado: su contenido solo se pega en el panel de Railway. Si publica Jessica, Eduardo se lo pasa por un canal privado.
@@ -26,11 +37,11 @@ Ojo: abrir la web con `localhost`, no con `127.0.0.1`. El botón "Iniciar sesió
 
 **Lo siguiente, en este orden (todo esto lo tienen que hacer Jessica o Eduardo: son sus cuentas y sus celulares):**
 
-1. **Activar el reporte con foto desde la web.** Crear el identificador gratuito de Google (pasos en `docs/despliegue.md`, sección del identificador de Google; no pide tarjeta) y ponerlo en el `.env` como `GOOGLE_CLIENT_ID`. Sin eso la web no deja reportar y manda a Telegram. Después, probar un reporte de verdad desde `http://localhost:8000`: nunca se ha probado con una cuenta de Google real.
+1. **Activar el reporte con foto desde la web.** Crear el identificador gratuito de Google (pasos en `docs/despliegue.md`, sección del identificador de Google; no pide tarjeta; ya se puede, porque ya existe la dirección pública) y ponerlo en el `.env` como `GOOGLE_CLIENT_ID` y en las variables de Railway. Sin eso la web no deja reportar y manda a Telegram. Después, probar un reporte de verdad desde `http://localhost:8000`: nunca se ha probado con una cuenta de Google real.
 2. **Probar "la quebrada avisa" con dos celulares** (nunca se ha hecho de verdad). Con el bot y la web prendidos: en el celular de "abajo", `/suscribir Pedregal` (o escanear el QR de la ficha de Pedregal Alto en la web); en el de "arriba", mandar una foto tomada por uno mismo (no reenviada) y luego la ubicación de la parte alta de la quebrada Pedregal (-11.9221, -76.7023; falta comprobar que Telegram deja elegir el punto moviendo el pin). Debe llegar el aviso al celular de abajo y verse en la pestaña "Avisos" y en el mapa. Probar también que una foto reenviada y una de calle seca no avisan a nadie. Cada foto gasta cuota de Gemini.
 3. **Probar la clasificación de fotos** con fotos propias tomadas en el distrito (calle mojada, de noche, borrosas): `uv run python scripts/probar_vision.py carpeta_con_fotos`. Con fotos de licencia libre ya va 20 de 20.
 4. **Ver la web en un celular de verdad** (Android y, si se puede, iPhone). Solo se ha visto en la PC simulando un celular.
-5. **Publicar la web** siguiendo `docs/despliegue.md` (Railway, plan gratuito; unos 50 minutos). El servidor ya se armó y corrió en la PC de Eduardo (9 dic), pero no se ha publicado: sigue siendo la parte con más riesgo de sorpresas.
+5. **Terminar de publicar** (la web ya está en línea desde el 9 dic, ver arriba). Falta: el identificador de Google en Railway (punto 1), decidir con Jessica cuándo se cambia el bot de pruebas por el oficial, escribirle al bot publicado (`/start`, `/suscribir Pedregal`) y la prueba del disco (reiniciar en Railway y mandar `/riesgo`).
 6. **Guion de la demo y video** (no están hechos).
 7. **Devpost:** copiar los textos de `docs/devpost.md`, subir las capturas y poner los enlaces del video y de la web. La comparación con SILVIA, Geoquebradas, SISMATE y Yape ya se volvió a comprobar el 9 dic.
 
@@ -322,7 +333,7 @@ Jessica preguntó por qué la web era "solo un mapa" y pidió una web app más c
 ### Lo que falta
 
 - **Pruebas con personas:** identificador de Google y un reporte real desde la web; dos celulares (reportar desde -11.9221, -76.7023 y suscribirse a Pedregal Alto, La Rivera o 3 de Octubre); `vision.py` con fotos propias del distrito; ver la web en un celular de verdad.
-- **Publicar la web** (`docs/despliegue.md`). El servidor ya se armó y corrió en una PC y el "usuario robot" de Earth Engine ya está creado y probado; falta la cuenta de Railway (pasos 2 a 4 de la guía).
+- **Terminar de publicar** (`docs/despliegue.md`). La web ya está en línea en Railway desde el 9 dic; faltan el identificador de Google (paso 3), el bot oficial y las pruebas del bot y del disco en el servidor (paso 4, puntos 6 a 8).
 - **Guion de la demo, video y envío a Devpost** (el texto ya está en `docs/devpost.md`).
 - **Pendientes sueltos:** el guion del video todavía cita AUC 0,889 y "radar de 2023" (los números buenos están en el README y en la página "Cómo funciona la IA").
 

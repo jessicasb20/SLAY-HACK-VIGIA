@@ -26,7 +26,7 @@ si algo no coincide con lo que ves en pantalla, mira primero la sección [Fuente
 | Te toca a ti (nadie más puede: son tus cuentas y tus claves) | Tiempo |
 |---|---|
 | 1. Crear la cuenta de servicio de Earth Engine y su clave (**hecho y probado el 9 dic**; la clave la tiene Eduardo) | 10 min |
-| 2. Crear la cuenta en Railway, conectar el repo y poner las variables | 20 min |
+| 2. Crear la cuenta en Railway, conectar el repo y poner las variables (**hecho el 9 dic** con la cuenta de Eduardo: <https://slay-hack-vigia-production.up.railway.app>) | 20 min |
 | 3. Crear el identificador de Google para "Iniciar sesión con Google" | 10 min |
 | 4. Comprobar que todo quedó bien | 10 min |
 
@@ -58,8 +58,8 @@ Gemini, Telegram, Earth Engine y el SENAMHI. Esto dicen las páginas oficiales d
 | Google Cloud (Cloud Run o la máquina e2-micro) | No: exige cuenta de facturación con tarjeta | — | — | Descartado (decidimos no activar facturación) |
 | Oracle Cloud "Always Free" | No: pide tarjeta para verificar identidad (no cobra) | No | No | Es la mejor máquina gratuita, pero pide tarjeta y hay que administrar un Linux a mano |
 
-Lo que **no** pude comprobar sin crear cuentas: que Railway verifique tu cuenta de GitHub (ver el aviso del
-paso 2) y que el servidor del SENAMHI responda a un servidor que está fuera del Perú.
+Comprobado al publicar (9 dic, cuenta de Eduardo): Railway dejó salir al servidor a Telegram, Gemini y Earth
+Engine, y el servidor del SENAMHI sí responde a un servidor que está fuera del Perú.
 
 ---
 
@@ -136,14 +136,23 @@ Los nombres de los botones pueden variar un poco: no pude abrir el panel porque 
    servicio → **Mount path:** `/data`. La app ya está preparada para guardar la base en `/data/vigia.db`.
 5. **Dirección pública.** En el servicio → **Settings** → **Networking** → **Generate Domain**. Si pregunta
    el puerto, escribe `8000`. Te da algo como `https://algo.up.railway.app`: esa es la dirección de VIGÍA.
+   **Ojo (nos pasó el 9 dic):** si la dirección responde `502 Application failed to respond` aunque el registro
+   diga que la web está en marcha, la dirección apunta a otro puerto (a nosotros nos puso `8080`). Se cambia
+   ahí mismo, en **Networking**, con el lápiz al lado de la dirección: `8000`. No hace falta volver a desplegar.
 6. Opcional: **Settings** → **Deploy** → **Healthcheck Path:** `/api/salud`.
 7. Después de cambiar variables o agregar el disco, Railway vuelve a desplegar solo. Si no, botón **Deploy**.
 
 Desde ese momento, **cada `git push` a `main` vuelve a desplegar** (el servidor se reinicia y el bot pierde
 las conversaciones que tenía en memoria; las suscripciones no, porque están en el disco).
 
+**En nuestro caso NO se despliega solo.** El repo es de la cuenta de GitHub de Jessica y Railway entró con la
+de Eduardo: en **Settings → Source** sale "Could not load branches" y "Auto deploy unavailable". Después de cada
+`git push` hay que entrar ahí y usar **Check for updates**. Lo que creemos que lo arregla (sin comprobar): que
+Jessica instale la app de Railway en su GitHub y le dé acceso a ese repo.
+
 **Apunta esta fecha:** las cuentas nuevas empiezan con una prueba de 30 días. Cuando termina, los servicios se
-detienen: hay que entrar a **Plans**, pasar al plan **Free** y volver a desplegar.
+detienen: hay que entrar a **Plans**, pasar al plan **Free** y volver a desplegar. La nuestra empezó el 9 dic
+(el panel decía "30 days or $4.99 left"): termina hacia el **8 de enero de 2027**, o antes si se gastan los 5 dólares.
 
 ## Paso 3 · Identificador de Google (para "Iniciar sesión con Google")
 
@@ -171,6 +180,9 @@ En tu PC, para probar el botón de Google abre la web con **`http://localhost:80
 ## Paso 4 · Comprobar que quedó bien
 
 Cambia `algo.up.railway.app` por tu dirección.
+
+**Estado al 9 dic** en `slay-hack-vigia-production.up.railway.app`: los puntos 1 a 5 están comprobados. Faltan
+el 6 y el 7 (el bot que corre ahí es el de pruebas de Eduardo, `vigia_dev_edu_bot`) y el 8 (falta el paso 3).
 
 1. `https://algo.up.railway.app/api/salud` → debe salir `{"ok":true,"capas":[...]}`.
 2. `https://algo.up.railway.app/` → carga el mapa con los 44 sectores.

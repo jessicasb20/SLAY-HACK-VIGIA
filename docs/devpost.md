@@ -106,7 +106,7 @@ We found no service in Peru that sends a neighbour's report back to the people d
 - A field test of "La quebrada avisa" with real phones along one ravine. So far it has been tested with simulated services only.
 - A full rainy season of data to calibrate the thresholds, working with people who know the ravines.
 - Quechua and Aymara, reviewed by native speakers before release. A mistranslated warning is worse than none.
-- A public deployment. The container is built and tested locally, and the guide is ready; the app has not been published yet.
+- A host that stays on. The app is live on a free trial host, which switches off when the trial credit runs out.
 - The same pipeline for other districts of the Rímac valley. The data sources cover all of Peru.
 
 ## Built with
@@ -117,7 +117,7 @@ python, fastapi, google-earth-engine, gemini, random-forest, maplibre-gl-js, tel
 
 - Code: https://github.com/jessicasb20/SLAY-HACK-VIGIA
 - Video: (add link)
-- Live app: (add link if deployed)
+- Live app: https://slay-hack-vigia-production.up.railway.app
 
 ## Images, in this order
 
