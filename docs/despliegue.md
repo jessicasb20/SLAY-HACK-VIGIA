@@ -27,7 +27,7 @@ si algo no coincide con lo que ves en pantalla, mira primero la sección [Fuente
 |---|---|
 | 1. Crear la cuenta de servicio de Earth Engine y su clave (**hecho y probado el 9 dic**; la clave la tiene Eduardo) | 10 min |
 | 2. Crear la cuenta en Railway, conectar el repo y poner las variables (**hecho el 9 dic** con la cuenta de Eduardo: <https://slay-hack-vigia-production.up.railway.app>) | 20 min |
-| 3. Crear el identificador de Google para "Iniciar sesión con Google" (**hecho el 9 dic**, Eduardo, en el proyecto `vigia-chosica`; falta comprobar que la app esté "publicada" y no "en pruebas", punto 5 del paso 3) | 10 min |
+| 3. Crear el identificador de Google para "Iniciar sesión con Google" (**hecho el 9 dic**, Eduardo, en el proyecto `vigia-chosica`; la app quedó "En producción") | 10 min |
 | 4. Comprobar que todo quedó bien | 10 min |
 
 Antes de empezar, los archivos de arriba tienen que estar subidos a GitHub (`git push`): Railway arma el servidor
@@ -172,7 +172,11 @@ una clave. Google también muestra un "secreto del cliente": VIGÍA no lo usa, n
    `GOOGLE_CLIENT_ID` de Railway **y** en tu `.env`.
 5. Para que pueda entrar cualquier persona (el jurado) y no solo tú: en **Público** → **Publicar la app**.
    Mientras diga "En pruebas" solo entran los correos que agregues a mano. Según la documentación de Google,
-   una app que solo pide nombre y correo no necesita revisión; no lo pude probar.
+   una app que solo pide nombre y correo no necesita revisión.
+   **Así fue el 9 dic:** el botón "Publicar app" sale apagado hasta llenar, en **Información de la marca**, la
+   página principal (`https://algo.up.railway.app`) y la política de privacidad
+   (`https://algo.up.railway.app/how-it-works#privacidad`). El logotipo se deja vacío: subir uno obliga a
+   enviar la app a verificación. Con eso se publicó sin pedir revisión y quedó "En producción".
 
 En tu PC, para probar el botón de Google abre la web con **`http://localhost:8000`** y no con
 `http://127.0.0.1:8000`: Google solo acepta la dirección tal como la escribiste en el punto 3.
