@@ -230,7 +230,7 @@ Not tested yet:
 - The full report path with two real phones, and Google sign-in with a real account (the browser tests used a simulated sign-in).
 - The photo classifier with our own photos taken in the district, and with more hard cases (very dark or very blurred photos).
 - Real phones, iPhone / Safari, screen readers and slow connections.
-- On the public host: messages to the bot, photo reports from the web (Google sign-in is not set up there yet), whether the database survives a restart, and how long the free credit lasts.
+- On the public host: messages to the bot, a photo report from the web (the Google button shows, but nobody has signed in and sent one yet), whether the database survives a restart, and how long the free credit lasts.
 
 Known limits beyond the model's: the same person reporting from Telegram and from the web counts as two people; Gemini's free tier caps the number of questions and photos per day; "Rayos de Sol" and a few very small ravines cannot be traced with 90 m elevation data.
 
@@ -280,7 +280,7 @@ uv run python scripts/ee_cambios.py               # Sentinel-2 before/after imag
 
 ## Deployment
 
-The repository has a `Dockerfile` and a launcher (`scripts/arrancar_servidor.py`) that runs the web app and the bot together, and Earth Engine can sign in with a service account on a server (`scripts/ee_sesion.py`). The step-by-step guide for a free host is in [docs/despliegue.md](docs/despliegue.md) (in Spanish). The image was built and run on our own PC first and has been deployed on Railway's free trial since 9 Dec 2026, at the address at the top of this page. The bot running there is a test bot, and photo reports from the web are switched off until the Google sign-in is set up.
+The repository has a `Dockerfile` and a launcher (`scripts/arrancar_servidor.py`) that runs the web app and the bot together, and Earth Engine can sign in with a service account on a server (`scripts/ee_sesion.py`). The step-by-step guide for a free host is in [docs/despliegue.md](docs/despliegue.md) (in Spanish). The image was built and run on our own PC first and has been deployed on Railway's free trial since 9 Dec 2026, at the address at the top of this page. The bot running there is a test bot.
 
 ## Structure
 

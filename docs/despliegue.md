@@ -27,7 +27,7 @@ si algo no coincide con lo que ves en pantalla, mira primero la sección [Fuente
 |---|---|
 | 1. Crear la cuenta de servicio de Earth Engine y su clave (**hecho y probado el 9 dic**; la clave la tiene Eduardo) | 10 min |
 | 2. Crear la cuenta en Railway, conectar el repo y poner las variables (**hecho el 9 dic** con la cuenta de Eduardo: <https://slay-hack-vigia-production.up.railway.app>) | 20 min |
-| 3. Crear el identificador de Google para "Iniciar sesión con Google" | 10 min |
+| 3. Crear el identificador de Google para "Iniciar sesión con Google" (**hecho el 9 dic**, Eduardo, en el proyecto `vigia-chosica`; falta comprobar que la app esté "publicada" y no "en pruebas", punto 5 del paso 3) | 10 min |
 | 4. Comprobar que todo quedó bien | 10 min |
 
 Antes de empezar, los archivos de arriba tienen que estar subidos a GitHub (`git push`): Railway arma el servidor
@@ -182,7 +182,8 @@ En tu PC, para probar el botón de Google abre la web con **`http://localhost:80
 Cambia `algo.up.railway.app` por tu dirección.
 
 **Estado al 9 dic** en `slay-hack-vigia-production.up.railway.app`: los puntos 1 a 5 están comprobados. Faltan
-el 6 y el 7 (el bot que corre ahí es el de pruebas de Eduardo, `vigia_dev_edu_bot`) y el 8 (falta el paso 3).
+el 6 y el 7 (el bot que corre ahí es el de pruebas de Eduardo, `vigia_dev_edu_bot`) y el 8: el botón "Sign in
+with Google" ya aparece en la ventana "Reportar", pero nadie ha iniciado sesión ni enviado una foto todavía.
 
 1. `https://algo.up.railway.app/api/salud` → debe salir `{"ok":true,"capas":[...]}`.
 2. `https://algo.up.railway.app/` → carga el mapa con los 44 sectores.
